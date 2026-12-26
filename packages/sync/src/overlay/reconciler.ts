@@ -6,7 +6,7 @@
  * Zero external dependencies.
  */
 
-import type { OverlayReconciler, PendingIntent } from "../adapter/contract.js";
+import type { OverlayReconciler, PendingIntent } from "../contracts.js";
 
 function extractItemIdentifier<T>(item: T): string | undefined {
   if (typeof item === "object" && item !== null) {

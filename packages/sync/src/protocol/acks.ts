@@ -2,9 +2,9 @@
  * @dotmix/sync — Durable ACK Message Ingestion & Stable Frontier Advance
  */
 
-import { canonicalizeValue } from "./apply.js";
+import { canonicalizeValue } from "./primitives.js";
 import { signPayloadAsync, verifySignatureAsync } from "./preverify.js";
-import { recomputeStableFrontier } from "./frontiers.js";
+import { recomputeStableFrontier } from "./state/frontiers.js";
 import { PROTOCOL_FAMILY_PREFIX } from "./types.js";
 import type {
   DurableAckMessage,

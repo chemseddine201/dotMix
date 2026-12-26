@@ -6,10 +6,10 @@
  * Zero external dependencies.
  */
 
-import { compareCausalDots, compareLamportStamps } from "../protocol/apply.js";
+import { compareCausalDots, compareLamportStamps } from "../protocol/primitives.js";
 import { generateKeyBetween } from "../crdt/fractional.js";
 import type { CausalDot, EntryStateRecord, LamportStamp, QuarantineRecord } from "../protocol/types.js";
-import type { OverlayHost } from "./contract.js";
+import type { OverlayHost } from "../contracts.js";
 import { resolveItemIdentifier } from "./compensation.js";
 
 export function computeCommittedItems<T>(

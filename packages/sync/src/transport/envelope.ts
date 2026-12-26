@@ -7,12 +7,14 @@
  */
 
 import {
-  decodeWireOperation,
-  type DecodeResult,
   type EpochMembershipCertificate,
   PROTOCOL_VERSION,
   type ReplicableOperation,
 } from "../protocol/types.js";
+import {
+  decodeWireOperation,
+  type DecodeResult,
+} from "../protocol/wire-decode.js";
 import { SYNC_PROTOCOL_LIMITS } from "../protocol/limits.js";
 import { computeCanonicalByteSize } from "../protocol/canonical.js";
 import type { StreamRangeRequest, StreamRangeResponse } from "../protocol/antientropy.js";

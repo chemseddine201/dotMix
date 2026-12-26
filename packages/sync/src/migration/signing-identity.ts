@@ -6,7 +6,7 @@
  * verifies. No placeholder signatures.
  */
 
-import { createSelfSignedFoundingCertificateAsync } from "../adapter/compensation.js";
+import { createSelfSignedFoundingCertificateAsync } from "../protocol/founding-certificate.js";
 import { computeOperationDigest, computeOperationSigningPayload } from "../protocol/preverify.js";
 import { generateSigningKeyPair, signPayloadAsync } from "../protocol/signing.js";
 import type { EpochMembershipCertificate, ReplicableOperation } from "../protocol/types.js";

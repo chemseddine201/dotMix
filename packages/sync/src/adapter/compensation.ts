@@ -8,16 +8,11 @@
  */
 
 import type { Mutation, MutationId } from "../types.js";
-import {
-  type EntryStateRecord,
-  type EpochMemberKeyBinding,
-  type EpochMembershipCertificate,
-  PROTOCOL_VERSION,
-} from "../protocol/types.js";
+import type { EntryStateRecord } from "../protocol/types.js";
 import type { LocalMutationPayloadInput } from "../protocol/allocate.js";
-import { canonicalizeValue } from "../protocol/canonical.js";
-import { signPayloadAsync, type LocalKeyPair } from "../protocol/signing.js";
-import type { PendingIntent, PendingIntentKind } from "./contract.js";
+import type { PendingIntent, PendingIntentKind } from "../contracts.js";
+
+export * from "../protocol/founding-certificate.js";
 
 export interface RecordedMutationHistoryEntry<T = unknown> {
   readonly mutationRecord: Mutation<T>;
@@ -41,74 +36,6 @@ export function resolveItemIdentifier<T>(
   if (candidateRecord?.id !== undefined) return String(candidateRecord.id);
   if (candidateRecord?.key !== undefined) return String(candidateRecord.key);
   return String(itemRecord);
-}
-
-export async function createSelfSignedFoundingCertificateAsync(
-  collectionIdentifier: string,
-  replicaIdentifier: string,
-  keyPair: LocalKeyPair
-): Promise<EpochMembershipCertificate> {
-  const authorKeyId = `key:${replicaIdentifier}:v1`;
-  const memberBindings: Record<string, EpochMemberKeyBinding> = {
-    [replicaIdentifier]: {
-      role: "WRITER_REPLICA",
-      authorKeyId,
-      authorPublicKeyHex: keyPair.publicKeyHex,
-      signingAlgorithm: "ECDSA_P256",
-    },
-  };
-  const baselineStableFrontier: Record<string, number> = {
-    [`1:${replicaIdentifier}`]: 0,
-  };
-  const unsignedPayload = {
-    protocolVersion: PROTOCOL_VERSION,
-    collectionId: collectionIdentifier,
-    epochNumber: 1,
-    epochCertificateId: `cert:${collectionIdentifier}:1`,
-    coordinatorReplicaId: replicaIdentifier,
-    coordinatorKeyId: authorKeyId,
-    memberBindings,
-    baselineStableFrontier,
-  };
-  const canonicalPayload = canonicalizeValue(unsignedPayload);
-  const coordinatorSignature = await signPayloadAsync(
-    canonicalPayload,
-    keyPair.privateKey,
-    "ECDSA_P256"
-  );
-  return {
-    ...unsignedPayload,
-    coordinatorSignature,
-  };
-}
-
-export function createDefaultFoundingCertificate(
-  collectionIdentifier: string,
-  replicaIdentifier: string,
-  publicKeyHex = "00".repeat(64),
-  coordinatorSignature = "00".repeat(64)
-): EpochMembershipCertificate {
-  const authorKeyId = `key:${replicaIdentifier}:v1`;
-  return {
-    protocolVersion: PROTOCOL_VERSION,
-    collectionId: collectionIdentifier,
-    epochNumber: 1,
-    epochCertificateId: `cert:${collectionIdentifier}:1`,
-    coordinatorReplicaId: replicaIdentifier,
-    coordinatorKeyId: authorKeyId,
-    memberBindings: {
-      [replicaIdentifier]: {
-        role: "WRITER_REPLICA",
-        authorKeyId,
-        authorPublicKeyHex: publicKeyHex,
-        signingAlgorithm: "ECDSA_P256",
-      },
-    },
-    baselineStableFrontier: {
-      [`1:${replicaIdentifier}`]: 0,
-    },
-    coordinatorSignature,
-  };
 }
 
 export function buildMutationRecord<T>(

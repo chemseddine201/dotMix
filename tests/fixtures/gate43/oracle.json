@@ -2,9 +2,9 @@
   "version": 1,
   "engine": "acorn",
   "counts": {
-    "c1": 296,
-    "c1Scripts": 278,
-    "c1Headers": 63,
+    "c1": 280,
+    "c1Scripts": 262,
+    "c1Headers": 50,
     "c2": 357,
     "c3": 69,
     "c3OurOwnMessages": 27,
@@ -120,258 +120,6 @@
         "code": null,
         "treeHash": "f35bbc0777aad13e8779388cfb674109bee15bd28d309ef855911ba8364363c3",
         "tokensHash": "36cd3cc2ae3d65bd96ff0e1021dc6c96373336eafe130942e358dd525cfa4203"
-      },
-      "headers": []
-    },
-    "examples/portfolio/src/App.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "541409ddc8d1f0b02e380b884b246871fc7e8bd3ad0c8f25f7da8309e8ccea40",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "7fee3eb5db3ff6b1483d5d64c84ec80bd5646b2a4c6860be7ba1615b5976c51f",
-        "tokensHash": "21a062c51451b7a217821a239964e30063ae63aadbfb19f2c7c6232f1c9b39d3"
-      },
-      "headers": []
-    },
-    "examples/portfolio/src/components/About.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "d94e6494fdf456937845a3fd126ceee8ba33cb93724ed841525986cda3154bfb",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "43845bfa1c72c66b2a4030dba0459a93e31924b3255428b4c4110bec041b590c",
-        "tokensHash": "f7e65f98aad023c7dab2eb924677a6fcf79a7f050adb3d8f28b61ff4539f632b"
-      },
-      "headers": [
-        {
-          "slice": " (post, i) in props.feed.posts}\n                  <li class=\"feed-item\">\n                    <a href={post.url}>{post.title}</a>\n                    <time class=\"badge\" datetime={post.published}>{day(post.published)}</time>\n                ",
-          "tokensHash": "bc14de998a62d0978eda961bf27d52d67e5503a76c5443fb51abc2d5c8df0b4c"
-        },
-        {
-          "slice": " (item, i) in props.feed.activity}\n                  <li class=\"feed-item\">\n                    <a href={item.url}>{item.summary}</a>\n                    <span class=\"badge\">{item.repo} · {day(item.at)}</span>\n                  </li>\n      ",
-          "tokensHash": "9310c06f82a7fbb2ae59d6498225890f39b7fb676db4ad9413ffff021469db94"
-        }
-      ]
-    },
-    "examples/portfolio/src/components/Contact.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "de3e47973d0e2526ae8536b71e2214e63723e16e9e4dafe56202b43d6e996346",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "64020695b46ed27066f1840046cba8395ee223badf44870c8a66d1725a897931",
-        "tokensHash": "8090dbf4ae9eecf6fac375dfe564d8693e47ce0e7ed13ec4a9afc1c9ce74e759"
-      },
-      "headers": [
-        {
-          "slice": " (c, i) in channels}\n                <li class=\"cx-line\">\n                  {if c.ready}\n                    <a class=\"cx-row\" href={c.href} target={c.external ? \"_blank\" : undefined} rel={c.external ? \"noopener\" : undefined}>\n             ",
-          "tokensHash": "d789a5d3bf4c72ea4ca65088ab5d7daec70e781073ab6dfc43e75059ce14ff50"
-        }
-      ]
-    },
-    "examples/portfolio/src/components/Cursor.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "be6ae7b35d8820f19f7f2af2fe5f28c275ec86666cbf6e5322b77510a41ff5dc",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "459af8f88f10d6ada56d0b8f0a2c98b83f0b146625ea6f6457eed91b4a42715c",
-        "tokensHash": "c07b5a70e769237b6531a24202dcad52f2ff629e50ea51e82fae2334ee144164"
-      },
-      "headers": []
-    },
-    "examples/portfolio/src/components/Dock.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "b7c076aef00a59cf4db3ab92411b837cede9db0e8f29301a5a3ebe35f56911e0",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "a4671d842c8f1c241ed058cef4337334ad4858ed1aa6267e21641642eae3601a",
-        "tokensHash": "02756bad2889310090285b2f8d6dff380d95c48d5ad7cd297590ed5aaeb0dc66"
-      },
-      "headers": [
-        {
-          "slice": " (item, i) in items}\n          <li class=\"dock-item\" data-dock-item>\n            <a class=\"dock-link\" href={item.href} aria-label={item.label}>\n              <svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" aria-hidden=\"true\"><path d={item.i",
-          "tokensHash": "029149bfa9ffb2d568233725e29268e9c33de0c3550ac7c0af96835900a2993e"
-        }
-      ]
-    },
-    "examples/portfolio/src/components/Hero.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "25d0e290954181dede044615e06243bf7278298efffa6d6161c6172669ee7faf",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "5957764ec1dad96dff7c45d44c4378c3d9e562fa4b25b4b63496285a5b188ba5",
-        "tokensHash": "20e6683ca99f077844757ba7526e40bf7b8f70b1e9e5d8ac0875957cb2570e3f"
-      },
-      "headers": [
-        {
-          "slice": " (w, i) in words}\n            <span class=\"fd-word\" aria-hidden=\"true\">{each (l, j) in w.letters}<span class=\"fd-ch\" data-field-ch>{l.ch}</span>{endeach}</span>{\" \"}\n          {endeach}\n        </h1>\n        <p class=\"fd-role\"><span class=\"",
-          "tokensHash": "e8b75605cb17f07ab61f5f41ca627aa61f7166bda7ac03de2245f2f702bab4c3"
-        },
-        {
-          "slice": " (l, j) in w.letters}<span class=\"fd-ch\" data-field-ch>{l.ch}</span>{endeach}</span>{\" \"}\n          {endeach}\n        </h1>\n        <p class=\"fd-role\"><span class=\"type\" style={`--n:${site.roleLine.length}`}>{site.roleLine}</span><span clas",
-          "tokensHash": "d7cd3d12947817af86418f33795d9e8a42e008e50fb28b413b6bccbe36514434"
-        }
-      ]
-    },
-    "examples/portfolio/src/components/Marquee.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "de08b664b0a62131c42dc3108175363d5dc4ebacde359b33f0a8eb1856fc016a",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "62ed3e25f2c51a221d8188f0023f30d6f2458d4d5b725da2116e8ad1c04b7f7a",
-        "tokensHash": "3418382ac787d7abd8dc764a092a70215d9b0cdd0039ed4a1ba4fd872752efe3"
-      },
-      "headers": [
-        {
-          "slice": " (chip, i) in first}\n            <li class=\"marquee-item\">{chip.label}<span class=\"marquee-sep\" aria-hidden=\"true\">/</span></li>\n          {endeach}\n        </ul>\n        <ul class=\"marquee-list\" aria-hidden=\"true\">\n          {each (chip, i",
-          "tokensHash": "af47b5c36f6785735ea3fd47a82919dcc4e8f6d75b9515be150a6f9d6f575233"
-        },
-        {
-          "slice": " (chip, i) in second}\n            <li class=\"marquee-item\">{chip.label}<span class=\"marquee-sep\">/</span></li>\n          {endeach}\n        </ul>\n      </div>\n    </div>\n    \n \n",
-          "tokensHash": "64678ee958740beb4e5312da2a84277036bbd205957c0f7765c89aad245d8e8a"
-        }
-      ]
-    },
-    "examples/portfolio/src/components/Motion.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "fa0367545a87e29e215dde2208019681bc068975f5707deac8934ef01110d54e",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "7e3f2b187a81405159943b48bfc0255157942cdffdac12225ef4e64cbfec237f",
-        "tokensHash": "c5d6869e39e98bae2641353d5bd7b5660d3cc109ecda8e844d3bd1d666506771"
-      },
-      "headers": []
-    },
-    "examples/portfolio/src/components/ProjectCard.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "95e7bcde206a90e725be62ade1d20f0b75a1c423bb7bcb6d595113fd196185c9",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "6779a1bd50be603c15e10f79b7fa14dcd57cf525725c1c0a26d588886ee3143e",
-        "tokensHash": "d4cdca5551b5bda69decdad9bc517f42966461c64fe8f395f9a103f5a434e457"
-      },
-      "headers": [
-        {
-          "slice": " (tech, t) in p.tech}\n            <li class=\"badge tech\">{tech}</li>\n          {endeach}\n        </ul>\n        <p class=\"project-links\">\n          {if hasDemo}\n            <a class=\"text-link\" href={p.links.demo} target=\"_blank\" rel=\"noopen",
-          "tokensHash": "896230d8c51f5197cbdbd46ff4a5ee34214643e578b067c697c7202c9c87a284"
-        }
-      ]
-    },
-    "examples/portfolio/src/components/Projects.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "7951d11aa8fbb834abd07d5dbb4ed964784c9c0378a711442cd6eba097668db2",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "db25323c8ff83a1980c06998180bb2a77f6090a92208a6880937dcd26b880df2",
-        "tokensHash": "b79e518632d7012ffe6519469f0f205a0ae5884bb3035ecc9dca10956f0a171d"
-      },
-      "headers": [
-        {
-          "slice": " (project, i) in projects}\n            <li class=\"project-cell\" data-reveal><ProjectCard project={project} index={i} /></li>\n          {endeach}\n        </ol>\n\n        <header class=\"section-head private-head\" data-reveal>\n          <p clas",
-          "tokensHash": "804761a5e6ad4f80db6ad2e3d28013d646817dc649aa384e4f69b1bdcdf9bf8c"
-        },
-        {
-          "slice": " (project, j) in advancedPrivateProjects}\n            <li class=\"project-cell\" data-reveal><ProjectCard project={project} index={j + 4} /></li>\n          {endeach}\n        </ol>\n      </div>\n    </section>\n    \n \n\n       \n                 \n",
-          "tokensHash": "36f8c8f4d66183b3cf388195c43fbc330f7a1aafda2a72d55b53c9d1a0f8c2f1"
-        }
-      ]
-    },
-    "examples/portfolio/src/components/SignalMeter.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "590af06eacee4909a8c92f2295b226b0cda6c9afd2bad8b2b421b2d7e6616e4f",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "528aafbbcaa3521fc69658d498802cdda984705b330f46b43fb8bf14205d38f2",
-        "tokensHash": "1f4c45aa8ca4d04af898de29b4f9fd47cedbf63f216948478566c1c1d40777a7"
-      },
-      "headers": []
-    },
-    "examples/portfolio/src/components/SiteFooter.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "54bab2968449a3a659359ce543bb45aa447ecdcd815f16febed46dcc8969f5f3",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "426d759b76f7b763ef3d6fdca331e46f930b71e6d838bde77f6eefb76507bda2",
-        "tokensHash": "bd8e540fb081daf773e30ca635babc779f30484f3be70479492ef6e70476f488"
-      },
-      "headers": []
-    },
-    "examples/portfolio/src/components/SiteHeader.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "65faa49cd246fd51f125baef9bdaed3a2f58bb6258112c4e10e6adc509d38eae",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "817c679753a491f6b22a2c0fb053af06799638ede26c18efff006df3ce4afe55",
-        "tokensHash": "4a5b41e8f09e834c0d502d41ed90045014780342b48f733bc1efd184046dd67a"
-      },
-      "headers": []
-    },
-    "examples/portfolio/src/components/Skills.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "9995a2e7f00fc981bc4480200c8f78269b49422a9fb675604b6233f7a177c606",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "e27d57f9465c3164c34943f67f871a3a015e5f047b758be35a83a593146edc5b",
-        "tokensHash": "d3d00ccdb035f9034425ca5b38bb0f042976db5db02c07f3b8f112aeffb119e9"
-      },
-      "headers": [
-        {
-          "slice": " (g, i) in groups}\n              <div class=\"term-group\" data-reveal>\n                <p class=\"term-line\"><span class=\"term-prompt\">$</span> skills --group <span class=\"term-arg\">{g.label}</span></p>\n                <ul class=\"chip-row\" ar",
-          "tokensHash": "41208522ebf78d7ce3d0541cc15c4557385054828b71d0a441b2c1bf96eba2ae"
-        },
-        {
-          "slice": " (s, j) in g.skills}\n                    <li class={isPlaceholder(s.name) ? \"chip chip-todo\" : \"chip\"}>{s.name}</li>\n                  {endeach}\n                </ul>\n              </div>\n            {endeach}\n            <p class=\"term-lin",
-          "tokensHash": "2929b5bf1a73f7f4e9777f6e341fe5e43f16d33aa6e22e4ecc2dc0c449e4a079"
-        }
-      ]
-    },
-    "examples/portfolio/src/pages/404.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "154487a585f72e16bf57de367f1fceedc83abc280e63f4d4a6ae7851b41c5429",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "b70284aab70c712109de96fd1ce91e916866115d1500f83fa1a4b9667ff4c56c",
-        "tokensHash": "78805ba580833463b17052954c45b9e6ba8c20eb22ac5430f9bb31da625f8e87"
-      },
-      "headers": []
-    },
-    "examples/portfolio/src/pages/index.tix": {
-      "accepted": true,
-      "code": null,
-      "treeHash": "9ed9ab29f2a54dba9a8c5758179b9b9e0b005aa2a8d78b95ad9382d19197301b",
-      "script": {
-        "accepted": true,
-        "code": null,
-        "treeHash": "a80f8af7c1ab9ad4dd9a22b9da364f7392f2e1adb4a7acf2be40494a02ebdabf",
-        "tokensHash": "1a4eaea75d6ba58ca74ca91265fa427260f6b22e6760acbd68aa8e96c2a8780b"
       },
       "headers": []
     },
@@ -1456,16 +1204,16 @@
     "examples/showcase/public/demo-sources/sync/TaskListDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "4b699fe252cc06348ff723441a4e1279c856976c115087737732dcb9d86a774e",
+      "treeHash": "b21033b4d04cce350a4dc9fb824c8094272f120ebefba61d042f5c07af7a4320",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "5603451dbf845c41a3a3ed576f01ca0e541d372ad58ea435359b61d18c807e6c",
-        "tokensHash": "da79192f457ba6101e4bf3f9986d361534619e54afedd218a0dac4bb8f98ab91"
+        "treeHash": "d724ef3f2d5c3283a1876b8d420bd079a31d1d9d7c5c814c7068fd1b28965353",
+        "tokensHash": "a7c7d1ba82e7e81e99be3ee66d963e9f12ee8ff565423427f7802cd10017d75a"
       },
       "headers": [
         {
-          "slice": " (task, index, task.id) in taskCollection.items()}\r\n          <li class=\"task-row\">\r\n            <input type=\"checkbox\" checked={task.done} onChange={() => void taskCollection.update(task.id, { done: !task.done })} />\r\n            {if editi",
+          "slice": " (task, index, task.id) in taskCollection.items()}\n          <li class=\"task-row\">\n            <input type=\"checkbox\" checked={task.done} onChange={() => void taskCollection.update(task.id, { done: !task.done })} />\n            {if editingI",
           "tokensHash": "7eea6b42900087f56d77beb03920c506424d563d907421244eb327395bfa2e51"
         }
       ]
@@ -2563,16 +2311,16 @@
     "examples/showcase/src/components/demos/sync/TaskListDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "bea73f6cb0772045aab4d6d9fba22db720aab1e40aaa26da6f5412a48fa1bba2",
+      "treeHash": "e2a7c221deb7fbccaa32d0b98874189765de08fa60b0361b30535a6bd0e02b53",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "b570d8a9345bc2f0195ebfc781fa1bb34c5ad907a70e1fb56b5b7cc21bf5ac27",
-        "tokensHash": "da79192f457ba6101e4bf3f9986d361534619e54afedd218a0dac4bb8f98ab91"
+        "treeHash": "2e531086818cf16c9ea6941b42ada05549144633bb58d84cd5eaf001ff4b6004",
+        "tokensHash": "a7c7d1ba82e7e81e99be3ee66d963e9f12ee8ff565423427f7802cd10017d75a"
       },
       "headers": [
         {
-          "slice": " (task, index, task.id) in taskCollection.items()}\r\n          <li class=\"task-row\">\r\n            <input type=\"checkbox\" checked={task.done} onChange={() => void taskCollection.update(task.id, { done: !task.done })} />\r\n            {if editi",
+          "slice": " (task, index, task.id) in taskCollection.items()}\n          <li class=\"task-row\">\n            <input type=\"checkbox\" checked={task.done} onChange={() => void taskCollection.update(task.id, { done: !task.done })} />\n            {if editingI",
           "tokensHash": "7eea6b42900087f56d77beb03920c506424d563d907421244eb327395bfa2e51"
         }
       ]

@@ -5,8 +5,8 @@
  * G32-1 floor monotonicity (closed-epoch streams omitted), and Risk D-1 non-retryable errors.
  */
 
-import { canonicalizeValue, sha256Hex } from "./apply.js";
-import { validateOperationSize } from "./quarantine.js";
+import { canonicalizeValue, sha256Hex } from "./primitives.js";
+import { validateOperationSize } from "./state/quarantine.js";
 import {
   type EpochMemberKeyBinding as MemberBinding,
   type EpochMembershipCertificate,
@@ -19,7 +19,7 @@ import {
   type VerifiedEnvelope,
 } from "./types.js";
 
-export { validateOperationSize } from "./quarantine.js";
+export { validateOperationSize } from "./state/quarantine.js";
 
 const getSubtle = (): SubtleCrypto => {
   const c = globalThis.crypto;

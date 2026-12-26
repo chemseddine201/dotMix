@@ -466,4 +466,4 @@ export {
   computeSnapshotDigestSync,
   persistEngineToStore,
   recoverFromStoreOnBoot,
-} from "./boot-recovery.js";
+} from "../bootstrap/boot-recovery.js";

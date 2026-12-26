@@ -6,7 +6,7 @@
  * Zero external dependencies.
  */
 
-import type { MigrationStatus } from "../adapter/contract.js";
+import type { MigrationStatus } from "../contracts.js";
 
 export interface LegacyV1EntryPayload {
   readonly id: string;
