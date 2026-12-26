@@ -113,14 +113,46 @@ export function generateBudgetsPayload(measurementRecords) {
   return budgetsRecord;
 }
 
-export function checkSizesAgainstBudget(measurementRecords, budgetFilePathOverride) {
+/**
+ * Budget entries that measured nothing used to pass silently: a package whose dist/ is missing
+ * (broken or skipped build), a budget whose package was removed or renamed, or a budget for a
+ * package that became private. Each is now a violation, as is a measured dist/ without JavaScript.
+ */
+export function findUnmeasuredBudgets(measurementRecords, registeredBudgets, packagesRootOverride) {
+  const packagesRoot = packagesRootOverride || packagesRootDirectory;
+  const measuredNames = new Set(measurementRecords.map((record) => record.packageName));
+  const problems = [];
+  for (const [packageName, packageBudget] of Object.entries(registeredBudgets)) {
+    if (measuredNames.has(packageName)) continue;
+    const directoryPath = path.join(packagesRoot, String(packageBudget.directoryName ?? ''));
+    const manifestPath = path.join(directoryPath, 'package.json');
+    let reason;
+    if (!packageBudget.directoryName || !fs.existsSync(manifestPath)) {
+      reason = `Stale budget: no package at packages/${packageBudget.directoryName ?? '?'}`;
+    } else {
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      if (manifest.name !== packageName) reason = `Stale budget: packages/${packageBudget.directoryName} is now ${manifest.name}`;
+      else if (manifest.private) reason = 'Budget for a private package (never measured)';
+      else reason = 'Budgeted package has no dist/ (not built?)';
+    }
+    problems.push({ packageName, reason });
+  }
+  for (const record of measurementRecords) {
+    if (record.javaScriptFileCount === 0) {
+      problems.push({ packageName: record.packageName, reason: 'dist/ contains no JavaScript (broken build?)' });
+    }
+  }
+  return problems;
+}
+
+export function checkSizesAgainstBudget(measurementRecords, budgetFilePathOverride, packagesRootOverride) {
   const targetBudgetPath = budgetFilePathOverride || budgetFilePath;
   if (!fs.existsSync(targetBudgetPath)) {
     throw new Error(`Size budgets definition file not found at: ${targetBudgetPath}`);
   }
 
   const registeredBudgets = JSON.parse(fs.readFileSync(targetBudgetPath, 'utf8'));
-  const budgetViolations = [];
+  const budgetViolations = [...findUnmeasuredBudgets(measurementRecords, registeredBudgets, packagesRootOverride)];
 
   for (const currentRecord of measurementRecords) {
     const packageBudget = registeredBudgets[currentRecord.packageName];
@@ -200,7 +232,9 @@ async function runCliEntrypoint() {
       console.error('\nERROR: Package bundle size budget violation detected!');
       for (const violation of checkOutcome.violations) {
         console.error(
-          ` - ${violation.packageName}: measured ${violation.measuredGzipBytes} B exceeds budget ${violation.budgetGzipBytes} B (+${violation.excessBytes} B)`
+          violation.excessBytes === undefined
+            ? ` - ${violation.packageName}: ${violation.reason}`
+            : ` - ${violation.packageName}: ${violation.reason}: measured ${violation.measuredGzipBytes} B exceeds budget ${violation.budgetGzipBytes} B (+${violation.excessBytes} B)`
         );
       }
       process.exit(1);
