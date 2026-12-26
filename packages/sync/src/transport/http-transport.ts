@@ -13,7 +13,8 @@ import {
 } from "./envelope.js";
 import { createHttpPrincipal } from "./principal.js";
 import type { StreamRangeRequest, StreamRangeResponse } from "../protocol/antientropy.js";
-import { reportTransportError, runIsolatedListener, type TransportErrorHandler } from "./transport-errors.js";
+import { enforceQueueCap, reportTransportError, runIsolatedListener, type TransportErrorHandler } from "./transport-errors.js";
+import { SYNC_PROTOCOL_LIMITS } from "../protocol/limits.js";
 import { backoffDelayMilliseconds, DEFAULT_BACKOFF_MAX_MILLISECONDS, type BackoffPolicy } from "./backoff.js";
 
 export interface HttpTransportOptions {
@@ -33,6 +34,8 @@ export interface HttpTransportOptions {
   readonly retryMaxMilliseconds?: number | undefined;
   /** Jitter source in [0, 1), for tests (default Math.random). */
   readonly backoffRandom?: (() => number) | undefined;
+  /** Most envelopes held while the endpoint is unreachable (default SYNC_PROTOCOL_LIMITS.MAX_OUTBOX_OPS_SOFT_LIMIT). */
+  readonly maxQueuedEnvelopes?: number | undefined;
 }
 
 export class HttpSyncTransport implements SyncChannel {
@@ -50,6 +53,7 @@ export class HttpSyncTransport implements SyncChannel {
   private readonly retryPolicy: BackoffPolicy;
   private retryTimer: unknown = null;
   private failedAttempts = 0;
+  private readonly maxQueuedEnvelopes: number;
 
   private outgoingEnvelopes: WireEnvelope[] = [];
   private batchFlushTimer: unknown = null;
@@ -69,6 +73,7 @@ export class HttpSyncTransport implements SyncChannel {
     this.batchIntervalMilliseconds = options.batchIntervalMilliseconds ?? 50;
     this.customHeaders = options.customHeaders ?? {};
     this.onTransportError = options.onTransportError;
+    this.maxQueuedEnvelopes = options.maxQueuedEnvelopes ?? SYNC_PROTOCOL_LIMITS.MAX_OUTBOX_OPS_SOFT_LIMIT;
     this.retryPolicy = {
       baseMilliseconds: options.retryBaseMilliseconds ?? 500,
       maxMilliseconds: options.retryMaxMilliseconds ?? DEFAULT_BACKOFF_MAX_MILLISECONDS,
@@ -96,6 +101,7 @@ export class HttpSyncTransport implements SyncChannel {
   public async sendEnvelope(envelope: WireEnvelope): Promise<void> {
     if (this.isClosed) return;
     this.outgoingEnvelopes.push(envelope);
+    enforceQueueCap(this.outgoingEnvelopes, this.maxQueuedEnvelopes, "http", this.onTransportError);
 
     // While a retry is pending the envelope waits for it, so an outage is not hammered per send.
     if (!this.batchFlushTimer && !this.retryTimer) {
@@ -139,6 +145,8 @@ export class HttpSyncTransport implements SyncChannel {
   }
 
   private scheduleRetry(detail: string | undefined, error?: unknown): void {
+    // Sends made during the failed request queued behind the re-queued batch.
+    enforceQueueCap(this.outgoingEnvelopes, this.maxQueuedEnvelopes, "http", this.onTransportError);
     reportTransportError(this.onTransportError, { code: "SYNC_TRANSPORT_SEND_FAILED", transport: "http", error, detail });
     if (this.isClosed || this.retryTimer) return;
     const delay = backoffDelayMilliseconds(this.failedAttempts, this.retryPolicy);

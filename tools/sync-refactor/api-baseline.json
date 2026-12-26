@@ -290,7 +290,7 @@
     },
     "AuthenticatedWebSocketTransport": {
       "kind": "function",
-      "source": "f67de1ffd913d588212cb50b2001e25fa3d23bdc741cb5ef95856c54e77ef2fe"
+      "source": "75398654cd534292743224d80949311ecf3391bf1c7f04b02e4468b32144734d"
     },
     "BroadcastChannelSyncTransport": {
       "kind": "function",
@@ -338,7 +338,7 @@
     },
     "HttpSyncTransport": {
       "kind": "function",
-      "source": "3c6ff13068b2e885199458a1d0f1f5f9ec259cf10af0c1a825f2b6b5aa2167dc"
+      "source": "f4ff6643e95319edd468251dfac618e2ae963d5c3de5327b0bc115569829da9d"
     },
     "IndexedDbDriver": {
       "kind": "function",
@@ -1079,6 +1079,14 @@
     "backoffDelayMilliseconds": {
       "kind": "function",
       "source": "00068e743ed43955598165050807b4c3f5b0a39915ce63a24b2b8bbaa6b328e6"
+    },
+    "enforceQueueCap": {
+      "kind": "function",
+      "source": "b137238b0c758444d21aef4ff9c85e89de859e1157842d2c54dafec52ecba698"
+    },
+    "trimQueueToCap": {
+      "kind": "function",
+      "source": "f06549b4c26b04990c7b817182d788f7e04afdae8ed1191a0e6ced9c8110d070"
     }
   },
   "migration/finalize.js": {
@@ -2455,13 +2463,13 @@
   "transport/http-transport.js": {
     "HttpSyncTransport": {
       "kind": "function",
-      "source": "3c6ff13068b2e885199458a1d0f1f5f9ec259cf10af0c1a825f2b6b5aa2167dc"
+      "source": "f4ff6643e95319edd468251dfac618e2ae963d5c3de5327b0bc115569829da9d"
     }
   },
   "transport/index.js": {
     "AuthenticatedWebSocketTransport": {
       "kind": "function",
-      "source": "f67de1ffd913d588212cb50b2001e25fa3d23bdc741cb5ef95856c54e77ef2fe"
+      "source": "75398654cd534292743224d80949311ecf3391bf1c7f04b02e4468b32144734d"
     },
     "BroadcastChannelSyncTransport": {
       "kind": "function",
@@ -2469,7 +2477,7 @@
     },
     "HttpSyncTransport": {
       "kind": "function",
-      "source": "3c6ff13068b2e885199458a1d0f1f5f9ec259cf10af0c1a825f2b6b5aa2167dc"
+      "source": "f4ff6643e95319edd468251dfac618e2ae963d5c3de5327b0bc115569829da9d"
     },
     "MultiTabCoordinator": {
       "kind": "function",
@@ -2530,6 +2538,14 @@
     "backoffDelayMilliseconds": {
       "kind": "function",
       "source": "00068e743ed43955598165050807b4c3f5b0a39915ce63a24b2b8bbaa6b328e6"
+    },
+    "enforceQueueCap": {
+      "kind": "function",
+      "source": "b137238b0c758444d21aef4ff9c85e89de859e1157842d2c54dafec52ecba698"
+    },
+    "trimQueueToCap": {
+      "kind": "function",
+      "source": "f06549b4c26b04990c7b817182d788f7e04afdae8ed1191a0e6ced9c8110d070"
     }
   },
   "transport/multi-tab.js": {
@@ -2559,7 +2575,7 @@
   "transport/websocket-transport.js": {
     "AuthenticatedWebSocketTransport": {
       "kind": "function",
-      "source": "f67de1ffd913d588212cb50b2001e25fa3d23bdc741cb5ef95856c54e77ef2fe"
+      "source": "75398654cd534292743224d80949311ecf3391bf1c7f04b02e4468b32144734d"
     }
   },
   "types.js": {}

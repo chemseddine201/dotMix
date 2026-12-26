@@ -14,7 +14,8 @@ import {
 } from "./envelope.js";
 import { createWebSocketPrincipal } from "./principal.js";
 import type { StreamRangeRequest } from "../protocol/antientropy.js";
-import { runIsolatedListener, type TransportErrorHandler } from "./transport-errors.js";
+import { enforceQueueCap, runIsolatedListener, type TransportErrorHandler } from "./transport-errors.js";
+import { SYNC_PROTOCOL_LIMITS } from "../protocol/limits.js";
 import { backoffDelayMilliseconds, DEFAULT_BACKOFF_MAX_MILLISECONDS, type BackoffPolicy } from "./backoff.js";
 
 export interface WebSocketTransportOptions {
@@ -29,6 +30,8 @@ export interface WebSocketTransportOptions {
   readonly reconnectMaxMilliseconds?: number | undefined;
   /** Jitter source in [0, 1), for tests (default Math.random). */
   readonly backoffRandom?: (() => number) | undefined;
+  /** Most envelopes (and, separately, packets) held while disconnected (default SYNC_PROTOCOL_LIMITS.MAX_OUTBOX_OPS_SOFT_LIMIT). */
+  readonly maxQueuedEnvelopes?: number | undefined;
   readonly handshakeToken?: string | undefined;
   readonly getResumeRangeRequests?: (() => StreamRangeRequest[]) | undefined;
   readonly webSocketFactory?: ((targetUrl: string) => WebSocket) | undefined;
@@ -50,6 +53,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
   private readonly onTransportError?: TransportErrorHandler | undefined;
   private readonly reconnectPolicy: BackoffPolicy;
   private reconnectAttempts = 0;
+  private readonly maxQueuedEnvelopes: number;
 
   private activeWebSocket: WebSocket | null = null;
   private outgoingEnvelopeQueue: WireEnvelope[] = [];
@@ -75,6 +79,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
     this.getResumeRangeRequests = options.getResumeRangeRequests;
     this.webSocketFactory = options.webSocketFactory;
     this.onTransportError = options.onTransportError;
+    this.maxQueuedEnvelopes = options.maxQueuedEnvelopes ?? SYNC_PROTOCOL_LIMITS.MAX_OUTBOX_OPS_SOFT_LIMIT;
     this.reconnectPolicy = {
       baseMilliseconds: this.reconnectIntervalMilliseconds,
       maxMilliseconds: options.reconnectMaxMilliseconds ?? DEFAULT_BACKOFF_MAX_MILLISECONDS,
@@ -98,6 +103,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
       this.activeWebSocket.send(JSON.stringify(packet));
     } else {
       this.outgoingPacketQueue.push(packet);
+      enforceQueueCap(this.outgoingPacketQueue, this.maxQueuedEnvelopes, "websocket", this.onTransportError);
     }
   }
 
@@ -112,6 +118,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
       this.activeWebSocket.send(JSON.stringify(envelope));
     } else {
       this.outgoingEnvelopeQueue.push(envelope);
+      enforceQueueCap(this.outgoingEnvelopeQueue, this.maxQueuedEnvelopes, "websocket", this.onTransportError);
     }
   }
 

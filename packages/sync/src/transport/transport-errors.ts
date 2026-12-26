@@ -11,13 +11,20 @@ export type TransportErrorCode =
   /** An envelope listener or legacy packet handler threw or rejected. */
   | "SYNC_TRANSPORT_LISTENER_FAILED"
   /** A send failed; the envelopes stay queued and a retry is scheduled. */
-  | "SYNC_TRANSPORT_SEND_FAILED";
+  | "SYNC_TRANSPORT_SEND_FAILED"
+  /**
+   * The outgoing queue reached its cap and its oldest entries were dropped. The operations stay in
+   * the replica's durable outbox and journal; peers get them back through range pulls.
+   */
+  | "SYNC_TRANSPORT_QUEUE_OVERFLOW";
 
 export interface TransportErrorEvent {
   readonly code: TransportErrorCode;
   readonly transport: "http" | "websocket" | "broadcast";
   readonly error?: unknown;
   readonly detail?: string | undefined;
+  /** For SYNC_TRANSPORT_QUEUE_OVERFLOW: how many queued entries were dropped. */
+  readonly dropped?: number | undefined;
 }
 
 export type TransportErrorHandler = (event: TransportErrorEvent) => void;
@@ -29,6 +36,29 @@ export function reportTransportError(handler: TransportErrorHandler | undefined,
     handler(event);
   } catch {
     // The error hook must not break delivery.
+  }
+}
+
+/** Keeps at most `cap` entries, dropping the oldest; returns how many were dropped. */
+export function trimQueueToCap<T>(queue: T[], cap: number): number {
+  const excess = queue.length - Math.max(1, cap);
+  if (excess <= 0) return 0;
+  queue.splice(0, excess);
+  return excess;
+}
+
+/** Trims the queue and reports an overflow, if any. */
+export function enforceQueueCap<T>(
+  queue: T[],
+  cap: number,
+  transport: TransportErrorEvent["transport"],
+  handler: TransportErrorHandler | undefined
+): void {
+  const dropped = trimQueueToCap(queue, cap);
+  if (dropped > 0) {
+    reportTransportError(handler, {
+      code: "SYNC_TRANSPORT_QUEUE_OVERFLOW", transport, dropped, detail: `outgoing queue capped at ${cap}`,
+    });
   }
 }
 
