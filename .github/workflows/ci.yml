@@ -66,6 +66,10 @@ jobs:
       - name: Enforce bundle size budgets
         run: node tools/release/measure-size.mjs --check
 
+      - name: Size report (published tarball and per-entry user cost, report only)
+        if: always()
+        run: node tools/release/size-report.mjs
+
   coverage:
     # Records coverage of packages/** with Node's built-in test coverage, checks the per-package gates in
     # coverage/thresholds.json (sync gated, compiler packages report only for now) and uploads the report.
