@@ -37,6 +37,7 @@ interface SyncCollection<T> {
   readonly pendingCount: () => number;
   readonly status: () => SyncStatus; // "synced" | "offline" | "syncing" | "error"
   readonly errorCode?: () => string | undefined;
+  readonly isReadOnly?: () => boolean; // true in a follower tab of a shared store (see 2.6)
   readonly ready: Promise<void>;
 
   // Synchronous item retrieval
@@ -92,6 +93,18 @@ Requires migration stage `checkpoint_committed` (already `finalized` returns `{ 
 ### 2.5 `errorCode()`
 
 On `engine: "replicated"` collections, `errorCode(): string | undefined` returns the `SYNC_*` code behind an `"error"` status: for example `SYNC_OPFS_NOT_SUPPORTED`, `SYNC_MIGRATION_FAILED` or `SYNC_STORAGE_QUOTA_EXCEEDED`. The value is `undefined` when there is no error.
+
+### 2.6 `isReadOnly()` and `SYNC_TAB_READ_ONLY`
+
+When several tabs open the same `engine: "replicated"` collection on one IndexedDB store, only the primary tab writes. In the others `isReadOnly()` returns `true` (it is reactive and turns `false` when the tab takes over), and every write rejects with an error whose `name` is `SyncReadOnlyTabError` and `code` is `SYNC_TAB_READ_ONLY`; no optimistic item is left behind. `enableRemoteSync` returns `{ ok: false, code: "SYNC_TAB_READ_ONLY" }`. Reads stay current. Collections on a private store (memory, or one store per tab) are never read-only.
+
+```typescript
+try {
+  await todos.insert(todo);
+} catch (error) {
+  if (error.code === "SYNC_TAB_READ_ONLY") showBanner("This tab is read-only; edit in the other tab.");
+}
+```
 
 ## 3. Behavior Changes & Architectural Deltas
 

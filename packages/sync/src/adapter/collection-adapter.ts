@@ -38,6 +38,8 @@ import {
 } from "./projection.js";
 import { bindToSyncEngine } from "./sync-engine-binding.js";
 import { DurableCommitQueue } from "./commit-queue.js";
+import type { TabAccess } from "../bootstrap/tab-access.js";
+import { createReadOnlyTabError } from "../transport/primary-election.js";
 import { enableAdapterRemoteSync, type RemoteSyncMode, type RemoteSyncOptions, type RemoteSyncOutcome } from "./remote-onboarding.js";
 import type { EpochMembershipCertificate, SnapshotRecord } from "../protocol/types.js";
 import {
@@ -59,6 +61,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   private ownsMultiTabCoordinator = false;
   private activeSyncChannel?: SyncChannel | undefined;
   private detachChannel?: (() => void) | undefined;
+  private tabAccess?: TabAccess | undefined;
   private readonly boundSyncEngine?: SyncEngineType | undefined;
   private readonly unregisterSyncStore?: (() => void) | undefined;
   private readonly mutationHistory = new Map<string, RecordedMutationHistoryEntry<T>>();
@@ -66,6 +69,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
 
   private statusSignal = signal<SyncStatus>("synced");
   private errorCodeSignal = signal<string | undefined>(undefined);
+  private readOnlySignal = signal(false);
   private committedItemsSignal = signal<readonly T[]>([]);
   private sequenceCounter = 0;
 
@@ -114,6 +118,12 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     this.ready = this.bootStorageContext();
     this.commitQueue = new DurableCommitQueue({
       whenReady: () => this.ready,
+      assertWritable: () => this.tabAccess?.assertWritable(),
+      onRefused: (item) => {
+        if (!item.intentId) return;
+        this.overlayHost.removeIntent(item.intentId);
+        this.mutationHistory.delete(item.intentId);
+      },
       countTransaction: () => { if (this.storeBackend) this.batchedTransactionCounter++; },
       flush: (newlyCommittedOps) => flushBatchWithBackpressure(
         this.engineInstance, this.storeBackend, this.activeSyncChannel, this.multiTabCoordinator, newlyCommittedOps,
@@ -150,6 +160,12 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     this.ownsMultiTabCoordinator = storageContext.ownsMultiTabCoordinator === true;
     this.activeSyncChannel = storageContext.activeSyncChannel;
     this.detachChannel = storageContext.detachChannel;
+    const tabAccess = storageContext.tabAccess;
+    if (tabAccess) {
+      this.tabAccess = tabAccess;
+      this.readOnlySignal.set(tabAccess.isReadOnly());
+      tabAccess.onChange(() => this.readOnlySignal.set(tabAccess.isReadOnly()));
+    }
 
     if (storageContext.initialErrorStatus) {
       this.statusSignal.set(storageContext.initialErrorStatus);
@@ -168,6 +184,8 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   public readonly items = (): T[] => this.overlayHost.getEffectiveItems(this.committedItemsSignal());
   public readonly status = (): SyncStatus => (this.boundSyncEngine && this.boundSyncEngine.isOnline() === false) ? "offline" : (this.isPending() ? "syncing" : this.statusSignal());
   public readonly errorCode = (): string | undefined => this.errorCodeSignal();
+  /** True in a tab that shares its store with a primary tab: writes there reject with SYNC_TAB_READ_ONLY. */
+  public readonly isReadOnly = (): boolean => this.readOnlySignal();
   public readonly isPending = (): boolean => this.pendingCount() > 0;
   public readonly pendingCount = (): number => this.overlayHost.pendingIntents().length;
   public readonly pendingMutations = (): Mutation<unknown>[] => this.overlayHost.pendingIntents().map((pendingIntent) => pendingIntent.associatedMutation);
@@ -185,6 +203,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   }
 
   public async insert(itemToInsert: T, targetIndex?: number): Promise<Mutation<T>> {
+    this.refuseIfReadOnly();
     const externalIdentifier = resolveItemIdentifier(itemToInsert, this.options.idField);
     const effectiveItems = this.items();
     const computedTargetIndex = targetIndex !== undefined
@@ -235,6 +254,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   }
 
   public async update(itemIdentifier: string, partialUpdate: Partial<T>): Promise<Mutation<Partial<T>>> {
+    this.refuseIfReadOnly();
     const winningEntry = findWinningLiveEntry(this.engineInstance.entriesState, itemIdentifier);
     const recordedPriorFields: Record<string, unknown> = {};
 
@@ -281,6 +301,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   }
 
   public async delete(itemIdentifier: string): Promise<Mutation<string>> {
+    this.refuseIfReadOnly();
     const liveEntries = findAllLiveEntries(this.engineInstance.entriesState, itemIdentifier);
     const winningEntry = findWinningLiveEntry(this.engineInstance.entriesState, itemIdentifier);
     const recordedPriorFields: Record<string, unknown> = {};
@@ -323,6 +344,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   }
 
   public async reorder(fromIndex: number, toIndex: number): Promise<Mutation<unknown>> {
+    this.refuseIfReadOnly();
     const currentEffective = this.items();
     if (fromIndex < 0 || fromIndex >= currentEffective.length || toIndex < 0 || toIndex >= currentEffective.length) {
       throw new Error(`[syncCollection] Invalid fromIndex ${fromIndex}`);
@@ -385,6 +407,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   }
 
   public async clear(): Promise<void> {
+    this.refuseIfReadOnly();
     const liveIncarnations = [...this.engineInstance.entriesState.values()]
       .filter((entryCandidate) => !entryCandidate.deleted)
       .map((entryCandidate) => entryCandidate.targetBirthDot);
@@ -408,6 +431,10 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     }, mutationRecord.idStr);
   }
 
+  private refuseIfReadOnly(): void {
+    if (this.readOnlySignal()) throw createReadOnlyTabError(this.engineInstance.meta.collectionId);
+  }
+
   public rollback(targetMutationIdStr?: string): void {
     if (targetMutationIdStr) {
       let historyEntry = this.mutationHistory.get(targetMutationIdStr);
@@ -421,10 +448,10 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
         const winning = findWinningLiveEntry(this.engineInstance.entriesState, historyEntry.targetExternalId);
         const compensatingInput = createCompensatingAllocationInput(historyEntry, winning);
         if (compensatingInput) {
-          void this.scheduleDurableCommit(async () => {
+          this.scheduleDurableCommit(async () => {
             const outcome = await this.engineInstance.allocateLocalMutation(compensatingInput);
             return outcome.ok ? outcome.op : undefined;
-          });
+          }).catch((error: unknown) => this.errorCodeSignal.set((error as { code?: string }).code ?? "SYNC_ROLLBACK_FAILED"));
         }
         this.overlayHost.removeIntent(foundKey);
         this.mutationHistory.delete(foundKey);
@@ -440,6 +467,11 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     mode: RemoteSyncMode, certificateOrSnapshot?: EpochMembershipCertificate | SnapshotRecord, options?: RemoteSyncOptions
   ): Promise<RemoteSyncOutcome> {
     await this.ready;
+    try {
+      await this.tabAccess?.assertWritable();
+    } catch (error: unknown) {
+      return { ok: false, code: (error as { code?: string }).code, detail: String(error), sentOperations: 0 };
+    }
     return enableAdapterRemoteSync({
       engine: this.engineInstance, store: this.storeBackend, channel: this.activeSyncChannel,
       refreshItems: () => this.committedItemsSignal.set(computeCommittedItems(this.engineInstance.entriesState, this.options.idField)),
@@ -449,6 +481,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   public async close(): Promise<void> {
     await this.ready;
     this.detachChannel?.();
+    this.tabAccess?.dispose();
     this.unregisterSyncStore?.();
     if (this.ownsMultiTabCoordinator) this.multiTabCoordinator?.dispose();
     if (this.storeBackend) await this.storeBackend.close();

@@ -37,7 +37,15 @@ export interface PostCommitNotificationMessage {
   readonly timestamp: number;
 }
 
-export type MultiTabWireMessage = TabHeartbeatMessage | PostCommitNotificationMessage;
+/** lease_query asks a primary to announce itself now; lease_released says a primary stepped down. */
+export interface LeaseSignalMessage {
+  readonly protocolVersion: ProtocolVersion;
+  readonly type: "lease_query" | "lease_released";
+  readonly collectionId: string;
+  readonly tabIdentifier: string;
+}
+
+export type MultiTabWireMessage = TabHeartbeatMessage | PostCommitNotificationMessage | LeaseSignalMessage;
 
 export interface MultiTabCoordinatorOptions {
   readonly collectionId: string;
@@ -71,6 +79,9 @@ export class MultiTabCoordinator {
 
   private refreshListeners = new Set<(message: PostCommitNotificationMessage) => void>();
   private roleChangeListeners = new Set<(newRole: TabRole) => void>();
+  private leaseReleasedListeners = new Set<() => void>();
+  /** Set by assumePrimary: an exclusive lock, not heartbeats, decides this tab's role. */
+  private primaryUnderLock = false;
   private isDisposed = false;
 
   constructor(options: MultiTabCoordinatorOptions) {
@@ -254,10 +265,53 @@ export class MultiTabCoordinator {
   }
 
   /**
+   * Takes the lease at the next fencing term without a stall check. Only for a caller that holds an
+   * exclusive lock shared by every tab (see transport/primary-election.ts).
+   */
+  public assumePrimary(): void {
+    if (this.isDisposed || this.currentRole === "primary") return;
+    const recordedTerm = this.leaseStateMap.get(this.collectionId)?.leaseFencingTerm ?? 0;
+    const term = Math.max(recordedTerm, this.activeFencingTerm) + 1;
+    const now = this.getSystemTime();
+    this.leaseStateMap.set(this.collectionId, {
+      collectionId: this.collectionId, leaseHolderTabId: this.tabIdentifier, leaseFencingTerm: term,
+      leaseAcquiredAtWallMs: now, heartbeatCounter: 1, monotonicHeartbeatObservationMs: 0,
+    });
+    this.tabLeaseMetadata.leaseHolderTabId = this.tabIdentifier;
+    this.tabLeaseMetadata.leaseFencingTerm = term;
+    this.activeFencingTerm = term;
+    this.currentRole = "primary";
+    this.primaryUnderLock = true;
+    this.startHeartbeatBroadcast();
+    this.notifyRoleChange("primary");
+  }
+
+  /** Asks a primary, if any, to announce itself now (it answers with a heartbeat). */
+  public queryPrimary(): void {
+    this.postLeaseSignal("lease_query");
+  }
+
+  /** Registers a listener for another tab stepping down as primary. */
+  public onLeaseReleased(listener: () => void): () => void {
+    this.leaseReleasedListeners.add(listener);
+    return () => {
+      this.leaseReleasedListeners.delete(listener);
+    };
+  }
+
+  private postLeaseSignal(type: LeaseSignalMessage["type"]): void {
+    this.broadcastChannel?.postMessage({
+      protocolVersion: PROTOCOL_VERSION, type, collectionId: this.collectionId, tabIdentifier: this.tabIdentifier,
+    } satisfies LeaseSignalMessage);
+  }
+
+  /**
    * Yields primary lease voluntarily, reverting to follower.
    */
   public releasePrimaryLease(): void {
     if (this.currentRole === "primary") {
+      this.postLeaseSignal("lease_released");
+      this.primaryUnderLock = false;
       this.currentRole = "follower";
       this.stopHeartbeatBroadcast();
       this.tabLeaseMetadata.leaseHolderTabId = null;
@@ -269,6 +323,7 @@ export class MultiTabCoordinator {
    * Disposes coordinator and cleans up intervals and channel listeners.
    */
   public dispose(): void {
+    if (this.currentRole === "primary") this.postLeaseSignal("lease_released");
     this.isDisposed = true;
     this.stopHeartbeatBroadcast();
     this.stopFollowerMonitoring();
@@ -278,6 +333,7 @@ export class MultiTabCoordinator {
     }
     this.refreshListeners.clear();
     this.roleChangeListeners.clear();
+    this.leaseReleasedListeners.clear();
   }
 
   private handleIncomingBroadcastMessage(broadcastMessage: MultiTabWireMessage): void {
@@ -289,6 +345,20 @@ export class MultiTabCoordinator {
       this.handleHeartbeatMessage(broadcastMessage);
     } else if (broadcastMessage.type === "post_commit_refresh") {
       this.handleRefreshNotification(broadcastMessage);
+    } else if (broadcastMessage.tabIdentifier !== this.tabIdentifier) {
+      if (broadcastMessage.type === "lease_query") {
+        if (this.currentRole === "primary") this.emitHeartbeat();
+      } else if (broadcastMessage.type === "lease_released") {
+        // The primary is gone: a stall check would wait for the full stale timeout.
+        this.latestObservedHeartbeatTime = 0;
+        for (const listener of this.leaseReleasedListeners) {
+          try {
+            listener();
+          } catch {
+            // Suppress listener callback errors
+          }
+        }
+      }
     }
   }
 
@@ -308,6 +378,7 @@ export class MultiTabCoordinator {
     const winsTermTie = (recorded: TabLeaseRecord): boolean =>
       heartbeatMessage.leaseFencingTerm === recorded.leaseFencingTerm &&
       heartbeatMessage.tabIdentifier < recorded.leaseHolderTabId;
+    if (this.primaryUnderLock) return;
     if (
       !currentRecordedLease ||
       heartbeatMessage.leaseFencingTerm > currentRecordedLease.leaseFencingTerm ||
@@ -333,7 +404,7 @@ export class MultiTabCoordinator {
       heartbeatMessage.leaseFencingTerm === this.activeFencingTerm &&
       heartbeatMessage.tabIdentifier < this.tabIdentifier;
     if (higherTerm) this.activeFencingTerm = heartbeatMessage.leaseFencingTerm;
-    if ((higherTerm || sameTermTieLost) && this.currentRole === "primary") {
+    if ((higherTerm || sameTermTieLost) && this.currentRole === "primary" && !this.primaryUnderLock) {
       this.currentRole = "follower";
       this.stopHeartbeatBroadcast();
       this.notifyRoleChange("follower");

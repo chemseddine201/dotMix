@@ -28,6 +28,7 @@ import {
 } from "../protocol/founding-certificate.js";
 import { populateInitialEntries } from "../adapter/projection.js";
 import { attachRemoteChannel, sendWireEnvelope } from "./channel-wiring.js";
+import { createTabAccess, type TabAccess } from "./tab-access.js";
 
 function randomSuffix(): string {
   return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
@@ -71,6 +72,8 @@ export interface AdapterStorageContext {
   ownsMultiTabCoordinator?: boolean | undefined;
   /** Unsubscribes the replica from its channel (called on close). */
   detachChannel?: (() => void) | undefined;
+  /** Present when the store is shared across tabs: only the primary tab may write. */
+  tabAccess?: TabAccess | undefined;
 }
 
 export function createInitialTemporaryEngine(
@@ -246,26 +249,34 @@ export async function initializeAdapterStorage<T>(
       // Multi-tab not available in environment
     }
   }
+  const reloadFromStore = async (): Promise<void> => {
+    const refreshResult = await recoverFromStoreOnBoot(store, collectionIdentifier);
+    if (refreshResult.ok && refreshResult.engine) {
+      const refreshedSigningKey = await loadSigningKey(store, collectionIdentifier, refreshResult.engine.meta.replicaId);
+      if (refreshedSigningKey) refreshResult.engine.authorPrivateKey = refreshedSigningKey;
+      currentEngine = refreshResult.engine;
+      onStoreRefresh(refreshResult.engine);
+    }
+  };
+  let tabAccess: TabAccess | undefined;
+  // Reloads run one after another. A follower refresh still running when the tab becomes primary
+  // would otherwise replace the engine after the promotion reload, under the new primary's writes.
+  let reloadChain: Promise<void> = Promise.resolve();
+  const queueReload = (followerOnly: boolean): Promise<void> =>
+    (reloadChain = reloadChain
+      .then(async () => {
+        if (followerOnly && tabAccess && !tabAccess.isReadOnly()) return; // the primary is the writer
+        await reloadFromStore();
+      })
+      .catch(() => undefined)); // Ignore refresh race
   if (multiTabCoordinator && sharesStoreAcrossTabs) {
-    multiTabCoordinator.onFollowerRefresh(async () => {
-      try {
-        const refreshResult = await recoverFromStoreOnBoot(store, collectionIdentifier);
-        if (refreshResult.ok && refreshResult.engine) {
-          const refreshedSigningKey = await loadSigningKey(
-            store,
-            collectionIdentifier,
-            refreshResult.engine.meta.replicaId
-          );
-          if (refreshedSigningKey) refreshResult.engine.authorPrivateKey = refreshedSigningKey;
-          currentEngine = refreshResult.engine;
-          onStoreRefresh(refreshResult.engine);
-        }
-      } catch {
-        // Ignore refresh race
-      }
+    multiTabCoordinator.onFollowerRefresh(() => void queueReload(true));
+    // Only the primary tab writes to a shared store (see bootstrap/tab-access.ts).
+    tabAccess = await createTabAccess({
+      collectionId: collectionIdentifier, coordinator: multiTabCoordinator, elect: ownsMultiTabCoordinator,
+      reloadFromStore: () => queueReload(false),
     });
-  }
-  if (multiTabCoordinator) {
+  } else if (multiTabCoordinator) {
     multiTabCoordinator.acquirePrimaryLease();
     multiTabCoordinator.startFollowerMonitoring();
   }
@@ -276,11 +287,14 @@ export async function initializeAdapterStorage<T>(
     activeSyncChannel = candidateChannel;
     detachChannel = attachRemoteChannel(candidateChannel, {
       getEngine: () => currentEngine,
+      // A follower tab does not ingest: the primary persists what it receives and tells followers to reload.
+      accepts: tabAccess ? () => !tabAccess.isReadOnly() : undefined,
       onProcessed: async (processingOutcome) => {
         if (processingOutcome.topologyError) {
           onTopologyError(processingOutcome.topologyError);
         } else if (processingOutcome.accepted) {
           await persistEngineToStore(store, currentEngine);
+          if (tabAccess) multiTabCoordinator?.broadcastPostCommitRefresh([]);
           await onRemoteMessageAccepted();
         }
       },
@@ -297,6 +311,7 @@ export async function initializeAdapterStorage<T>(
     activeSyncChannel,
     detachChannel,
     diagnosticsController,
+    tabAccess,
   };
 }
 

@@ -52,12 +52,15 @@ export interface ChannelWiringHooks {
   /** The engine to ingest into (it can be replaced after boot, for example by a follower refresh). */
   readonly getEngine: () => ReplicationEngine;
   readonly onProcessed: (outcome: RemoteWireProcessingResult) => Promise<void>;
+  /** When given and false, incoming envelopes are ignored (for example in a read-only tab). */
+  readonly accepts?: (() => boolean) | undefined;
 }
 
 /** Subscribes the replica to the channel; the returned function unsubscribes. */
 export function attachRemoteChannel(channel: SyncChannel, hooks: ChannelWiringHooks): () => void {
   const capable = channel as SyncChannel & EnvelopeCapableChannel;
   const handle = async (candidateEnvelope: unknown, principal: TransportChannelPrincipal | undefined): Promise<void> => {
+    if (hooks.accepts && !hooks.accepts()) return;
     const engine = hooks.getEngine();
     const outcome = await processRemoteWireEnvelope(candidateEnvelope, engine, principal);
     if (outcome.reply) await sendWireEnvelope(channel, engine.meta.replicaId, outcome.reply);

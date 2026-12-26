@@ -92,7 +92,9 @@ describe("replicated adapter tabs sharing one IndexedDB store", () => {
     await waitUntil(() => coordinators.filter((coordinator) => coordinator.isPrimary()).length === 1, "exactly one primary");
     const primary = coordinators[0].isPrimary() ? first : second;
     const follower = primary === first ? second : first;
-    assert.ok(follower.multiTabCoordinator.getFencingTerm() >= 1);
+    // With Web Locks (Node 24, browsers) the follower never takes a term itself; it learns the
+    // primary's from its heartbeat.
+    await waitUntil(() => follower.multiTabCoordinator.getFencingTerm() >= 1, "the follower to know the primary's term");
 
     await primary.insert({ id: "from-primary", n: 1 });
     await waitUntil(() => follower.items().some((item) => item.id === "from-primary"), "the follower to refresh from the shared store");

@@ -2,7 +2,7 @@
   "adapter/collection-adapter.js": {
     "ReplicatedCollectionAdapterImpl": {
       "kind": "function",
-      "source": "ad1e4218dad67eb833df7fc90d8820f79924f9ff02e8fd8d58b8c733ea3f9e54"
+      "source": "6eaa5634f1f3c064d094c4dda120f8f2342ff641144a188eb10b8f734f180872"
     },
     "createReplicatedCollectionAdapter": {
       "kind": "function",
@@ -48,7 +48,7 @@
     },
     "ReplicatedCollectionAdapterImpl": {
       "kind": "function",
-      "source": "ad1e4218dad67eb833df7fc90d8820f79924f9ff02e8fd8d58b8c733ea3f9e54"
+      "source": "6eaa5634f1f3c064d094c4dda120f8f2342ff641144a188eb10b8f734f180872"
     },
     "buildMutationRecord": {
       "kind": "function",
@@ -190,7 +190,7 @@
     },
     "initializeAdapterStorage": {
       "kind": "function",
-      "source": "919de57f4e1c8dc3f9f7adcee29bef41ed8a20b51aef4f3243f10a1c5694722f"
+      "source": "5cde3249553d63c2f19d4b1aee2143756d452612d545c25fb2bf8eedad2353b2"
     },
     "resolveStoreBackend": {
       "kind": "function",
@@ -302,7 +302,7 @@
     },
     "D137CollectionAdapterImpl": {
       "kind": "function",
-      "source": "ad1e4218dad67eb833df7fc90d8820f79924f9ff02e8fd8d58b8c733ea3f9e54"
+      "source": "6eaa5634f1f3c064d094c4dda120f8f2342ff641144a188eb10b8f734f180872"
     },
     "D137Engine": {
       "kind": "function",
@@ -382,7 +382,7 @@
     },
     "MultiTabCoordinator": {
       "kind": "function",
-      "source": "176ccb2676e12ef35b489f3d870b484f13d95fbae46a589f43c1bc1f8eacef08"
+      "source": "e93b0dc5e73a0af8e80d17974e3440ad742690bc5f46c7a6feddea37867e385a"
     },
     "OpfsDriver": {
       "kind": "function",
@@ -410,7 +410,7 @@
     },
     "ReplicatedCollectionAdapterImpl": {
       "kind": "function",
-      "source": "ad1e4218dad67eb833df7fc90d8820f79924f9ff02e8fd8d58b8c733ea3f9e54"
+      "source": "6eaa5634f1f3c064d094c4dda120f8f2342ff641144a188eb10b8f734f180872"
     },
     "ReplicationEngine": {
       "kind": "function",
@@ -1047,6 +1047,22 @@
     "checkCoordinatorTrust": {
       "kind": "function",
       "source": "5d1c44f3bdd79395f9a2542ca5515317e948f6817941436bc85cbded46353bf7"
+    },
+    "SYNC_TAB_READ_ONLY": {
+      "kind": "string",
+      "value": "1c26c5e65a9753963561f9279f97891913160361b962a652c48d17ed35df1c5a"
+    },
+    "createReadOnlyTabError": {
+      "kind": "function",
+      "source": "53dbff52326199c003ea3bed8ab3e180cc00520b66266bc1b05c31fa466dbc6d"
+    },
+    "defaultTabLockManager": {
+      "kind": "function",
+      "source": "cfb40e07e425b688f87f01ff36b79cd36a274ce60ec2f2b02d31156e08bdb0c1"
+    },
+    "electSharedStorePrimary": {
+      "kind": "function",
+      "source": "a5a023c179f4bc95e81cd2c621b793d14d68f2af53ac01454a3e3c9fd6a7d3bf"
     }
   },
   "migration/finalize.js": {
@@ -2441,7 +2457,7 @@
     },
     "MultiTabCoordinator": {
       "kind": "function",
-      "source": "176ccb2676e12ef35b489f3d870b484f13d95fbae46a589f43c1bc1f8eacef08"
+      "source": "e93b0dc5e73a0af8e80d17974e3440ad742690bc5f46c7a6feddea37867e385a"
     },
     "createBroadcastPrincipal": {
       "kind": "function",
@@ -2466,12 +2482,28 @@
     "verifyChannelPrincipal": {
       "kind": "function",
       "source": "b8db9680cf3ef74470fc7dc40f49b0bc213d627499e3533a7712e6ad5ae2934a"
+    },
+    "SYNC_TAB_READ_ONLY": {
+      "kind": "string",
+      "value": "1c26c5e65a9753963561f9279f97891913160361b962a652c48d17ed35df1c5a"
+    },
+    "createReadOnlyTabError": {
+      "kind": "function",
+      "source": "53dbff52326199c003ea3bed8ab3e180cc00520b66266bc1b05c31fa466dbc6d"
+    },
+    "defaultTabLockManager": {
+      "kind": "function",
+      "source": "cfb40e07e425b688f87f01ff36b79cd36a274ce60ec2f2b02d31156e08bdb0c1"
+    },
+    "electSharedStorePrimary": {
+      "kind": "function",
+      "source": "a5a023c179f4bc95e81cd2c621b793d14d68f2af53ac01454a3e3c9fd6a7d3bf"
     }
   },
   "transport/multi-tab.js": {
     "MultiTabCoordinator": {
       "kind": "function",
-      "source": "176ccb2676e12ef35b489f3d870b484f13d95fbae46a589f43c1bc1f8eacef08"
+      "source": "e93b0dc5e73a0af8e80d17974e3440ad742690bc5f46c7a6feddea37867e385a"
     }
   },
   "transport/principal.js": {

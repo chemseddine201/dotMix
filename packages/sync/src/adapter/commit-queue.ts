@@ -18,6 +18,10 @@ export interface QueuedCommit {
 export interface CommitQueueHost {
   /** Read when a batch runs, not when the queue is built: the adapter's ready promise can be replaced. */
   readonly whenReady: () => Promise<void>;
+  /** Rejects when this replica may not write now (for example a read-only tab); checked per write. */
+  readonly assertWritable?: (() => Promise<void> | undefined) | undefined;
+  /** Called for a write refused by assertWritable, before its promise rejects. */
+  readonly onRefused?: ((item: QueuedCommit) => void) | undefined;
   /** Persists and sends the operations committed by one batch. */
   flush(newlyCommittedOps: ReplicableOperation[]): Promise<void>;
   /** Called after a successful flush, before the batch's promises resolve. */
@@ -53,7 +57,16 @@ export class DurableCommitQueue {
     this.queued = [];
     const newlyCommittedOps: ReplicableOperation[] = [];
 
+    const accepted: QueuedCommit[] = [];
     for (const item of currentBatch) {
+      try {
+        await this.host.assertWritable?.();
+      } catch (refusal) {
+        this.host.onRefused?.(item);
+        item.reject(refusal);
+        continue;
+      }
+      accepted.push(item);
       try {
         const committedOp = await item.actionTask();
         if (committedOp) newlyCommittedOps.push(committedOp);
@@ -66,10 +79,10 @@ export class DurableCommitQueue {
 
     try {
       await this.host.flush(newlyCommittedOps);
-      this.host.onFlushed(currentBatch);
-      for (const item of currentBatch) item.resolve();
+      this.host.onFlushed(accepted);
+      for (const item of accepted) item.resolve();
     } catch (flushError: unknown) {
-      for (const item of currentBatch) item.reject(flushError);
+      for (const item of accepted) item.reject(flushError);
     }
   }
 }
