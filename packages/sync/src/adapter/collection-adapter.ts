@@ -36,7 +36,9 @@ import {
   computeCommittedItems, detectConflictedExternalIds, findAllLiveEntries,
   findWinningLiveEntry, populateInitialEntries, resolveNeighborPositions,
 } from "./projection.js";
-import { processRemoteMutation } from "./remote-handler.js";
+import { bindToSyncEngine } from "./sync-engine-binding.js";
+import { enableAdapterRemoteSync, type RemoteSyncMode, type RemoteSyncOutcome } from "./remote-onboarding.js";
+import type { EpochMembershipCertificate, SnapshotRecord } from "../protocol/types.js";
 import {
   createInitialTemporaryEngine, flushBatchOperations, flushBatchWithBackpressure, initializeAdapterStorage,
 } from "../bootstrap/storage-init.js";
@@ -54,6 +56,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   public isBackpressure: boolean = false;
   private multiTabCoordinator?: MultiTabCoordinator | undefined;
   private activeSyncChannel?: SyncChannel | undefined;
+  private detachChannel?: (() => void) | undefined;
   private readonly boundSyncEngine?: SyncEngineType | undefined;
   private readonly unregisterSyncStore?: (() => void) | undefined;
   private readonly mutationHistory = new Map<string, RecordedMutationHistoryEntry<T>>();
@@ -85,37 +88,21 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     // Initial temporary engine so items() is immediately callable synchronously
     this.engineInstance = createInitialTemporaryEngine(collectionIdentifier, options.syncEngine);
 
-    if (options.syncEngine && typeof (options.syncEngine as { registerStore?: unknown }).registerStore === "function") {
-      this.boundSyncEngine = options.syncEngine as SyncEngineType;
-      this.unregisterSyncStore = (options.syncEngine as unknown as {
-        registerStore: (storeKey: string, handler: unknown) => () => void;
-      }).registerStore(collectionIdentifier, {
-        applyRemoteMutation: (remoteMutation: Mutation<unknown>): void => {
-          void processRemoteMutation(remoteMutation, this.engineInstance).then((outcome) => {
-            if (outcome.topologyError) {
-              this.statusSignal.set("error");
-              this.errorCodeSignal.set(outcome.topologyError);
-            } else if (outcome.accepted) {
-              this.committedItemsSignal.set(
-                computeCommittedItems(this.engineInstance.entriesState, this.options.idField)
-              );
-              if (this.storeBackend) {
-                void flushBatchOperations(
-                  this.engineInstance,
-                  this.storeBackend,
-                  this.activeSyncChannel,
-                  this.multiTabCoordinator,
-                  []
-                );
-              }
-            }
-          });
-        },
-        rollbackMutation: (mutationIdStr: string): void => this.rollback(mutationIdStr),
-        commitMutation: (mutationIdStr: string): void => this.overlayHost.removeIntent(mutationIdStr),
-        compact: (_ackWatermarkClock: number): number => this.compact(),
-      });
-    }
+    const binding = bindToSyncEngine(options.syncEngine, collectionIdentifier, {
+      getEngine: () => this.engineInstance,
+      onTopologyError: (code) => { this.statusSignal.set("error"); this.errorCodeSignal.set(code); },
+      onAccepted: () => {
+        this.committedItemsSignal.set(computeCommittedItems(this.engineInstance.entriesState, this.options.idField));
+        if (this.storeBackend) {
+          void flushBatchOperations(this.engineInstance, this.storeBackend, this.activeSyncChannel, this.multiTabCoordinator, []);
+        }
+      },
+      rollback: (mutationIdStr) => this.rollback(mutationIdStr),
+      commit: (mutationIdStr) => this.overlayHost.removeIntent(mutationIdStr),
+      compact: () => this.compact(),
+    });
+    this.boundSyncEngine = binding.boundSyncEngine;
+    this.unregisterSyncStore = binding.unregister;
 
     if (options.initialItems && options.initialItems.length > 0) {
       populateInitialEntries(
@@ -152,6 +139,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     this.engineInstance = storageContext.engineInstance;
     this.multiTabCoordinator = storageContext.multiTabCoordinator;
     this.activeSyncChannel = storageContext.activeSyncChannel;
+    this.detachChannel = storageContext.detachChannel;
 
     if (storageContext.initialErrorStatus) {
       this.statusSignal.set(storageContext.initialErrorStatus);
@@ -483,8 +471,20 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     this.committedItemsSignal.set(computeCommittedItems(this.engineInstance.entriesState, this.options.idField));
   }
 
+  /** Seeds or joins a coordinator's cluster (see remote-onboarding.ts); persists and sends the outbox. */
+  public async enableRemoteSync(
+    mode: RemoteSyncMode, certificateOrSnapshot?: EpochMembershipCertificate | SnapshotRecord, assignedReplicaId?: string
+  ): Promise<RemoteSyncOutcome> {
+    await this.ready;
+    return enableAdapterRemoteSync({
+      engine: this.engineInstance, store: this.storeBackend, channel: this.activeSyncChannel,
+      refreshItems: () => this.committedItemsSignal.set(computeCommittedItems(this.engineInstance.entriesState, this.options.idField)),
+    }, mode, certificateOrSnapshot, assignedReplicaId);
+  }
+
   public async close(): Promise<void> {
     await this.ready;
+    this.detachChannel?.();
     this.unregisterSyncStore?.();
     this.multiTabCoordinator?.dispose();
     if (this.storeBackend) await this.storeBackend.close();

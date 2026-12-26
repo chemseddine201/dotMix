@@ -9,7 +9,7 @@
 
 import type { SyncChannel, SyncCollectionOptions, SyncStatus } from "../types.js";
 import { ReplicationEngine } from "../protocol/engine.js";
-import type { ReplicableOperation, TransportChannelPrincipal } from "../protocol/types.js";
+import type { ReplicableOperation } from "../protocol/types.js";
 import { generateSigningKeyPair } from "../protocol/signing.js";
 import { type StoreBackend, MemoryStoreBackend } from "../storage/memory-backend.js";
 import { IndexedDbStoreBackend } from "../storage/idb-tx.js";
@@ -27,7 +27,7 @@ import {
   createSelfSignedFoundingCertificateAsync,
 } from "../protocol/founding-certificate.js";
 import { populateInitialEntries } from "../adapter/projection.js";
-import { processRemoteWireEnvelope } from "../adapter/remote-handler.js";
+import { attachRemoteChannel, sendWireEnvelope } from "./channel-wiring.js";
 
 export function resolveStoreBackend(driverOption: unknown, collectionIdentifier: string): StoreBackend {
   if (
@@ -61,6 +61,8 @@ export interface AdapterStorageContext {
   initialErrorStatus?: SyncStatus | undefined;
   initialErrorCode?: string | undefined;
   diagnosticsController?: DiagnosticsController | undefined;
+  /** Unsubscribes the replica from its channel (called on close). */
+  detachChannel?: (() => void) | undefined;
 }
 
 export function createInitialTemporaryEngine(
@@ -204,6 +206,9 @@ export async function initializeAdapterStorage<T>(
     await saveSigningKey(store, collectionIdentifier, uniqueReplicaId, keyPair.privateKey);
   }
 
+  // The engine the channel ingests into; a follower refresh replaces it.
+  let currentEngine = activeEngine;
+
   // B3: Multi-tab coordination
   let multiTabCoordinator: MultiTabCoordinator | undefined;
   if (typeof globalThis.BroadcastChannel !== "undefined") {
@@ -223,6 +228,7 @@ export async function initializeAdapterStorage<T>(
               refreshResult.engine.meta.replicaId
             );
             if (refreshedSigningKey) refreshResult.engine.authorPrivateKey = refreshedSigningKey;
+            currentEngine = refreshResult.engine;
             onStoreRefresh(refreshResult.engine);
           }
         } catch {
@@ -240,33 +246,20 @@ export async function initializeAdapterStorage<T>(
     (options.syncEngine as unknown as { channel?: SyncChannel })?.channel;
 
   let activeSyncChannel: SyncChannel | undefined;
+  let detachChannel: (() => void) | undefined;
   if (candidateChannel) {
     activeSyncChannel = candidateChannel;
-    const receiveHandler = async (incomingPacket: unknown) => {
-      const candidateEnvelope =
-        (incomingPacket as { envelope?: unknown }).envelope ?? incomingPacket;
-      const channelPrincipal =
-        (candidateChannel as { principal?: TransportChannelPrincipal })?.principal ??
-        (incomingPacket as { principal?: TransportChannelPrincipal })?.principal;
-      const processingOutcome = await processRemoteWireEnvelope(
-        candidateEnvelope,
-        activeEngine,
-        channelPrincipal
-      );
-
-      if (processingOutcome.topologyError) {
-        onTopologyError(processingOutcome.topologyError);
-      } else if (processingOutcome.accepted) {
-        await persistEngineToStore(store, activeEngine);
-        await onRemoteMessageAccepted();
-      }
-    };
-
-    if (typeof candidateChannel.onReceive === "function") {
-      candidateChannel.onReceive(receiveHandler);
-    } else if (typeof (candidateChannel as { onMessage?: unknown }).onMessage === "function") {
-      (candidateChannel as unknown as { onMessage: (h: typeof receiveHandler) => void }).onMessage(receiveHandler);
-    }
+    detachChannel = attachRemoteChannel(candidateChannel, {
+      getEngine: () => currentEngine,
+      onProcessed: async (processingOutcome) => {
+        if (processingOutcome.topologyError) {
+          onTopologyError(processingOutcome.topologyError);
+        } else if (processingOutcome.accepted) {
+          await persistEngineToStore(store, currentEngine);
+          await onRemoteMessageAccepted();
+        }
+      },
+    });
   }
 
   const diagnosticsController = createDiagnosticsController(activeEngine);
@@ -276,6 +269,7 @@ export async function initializeAdapterStorage<T>(
     engineInstance: activeEngine,
     multiTabCoordinator,
     activeSyncChannel,
+    detachChannel,
     diagnosticsController,
   };
 }
@@ -306,11 +300,7 @@ export async function flushBatchOperations(
         committedOp
       );
       if (activeSyncChannel) {
-        await activeSyncChannel.send({
-          clientId: engineInstance.meta.replicaId,
-          mutations: [],
-          envelope: wireEnvelope,
-        });
+        await sendWireEnvelope(activeSyncChannel, engineInstance.meta.replicaId, wireEnvelope);
       }
     }
     if (multiTabCoordinator) {

@@ -96,7 +96,7 @@ export interface AntiEntropyEngineTarget {
   ingestRemoteOperation(
     op: ReplicableOperation,
     channelPrincipal: TransportChannelPrincipal
-  ): Promise<{ ok: boolean; disposition?: OperationDisposition; code?: string; detail?: string }>;
+  ): Promise<{ ok: boolean; disposition?: OperationDisposition | undefined; code?: string | undefined; detail?: string | undefined }>;
 }
 
 export function createStreamRangeRequest(
