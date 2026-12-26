@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createPreviewServer } from "../../packages/cli/dist/commands/preview.js";
 import { findInstalledBrowser, launchBrowser } from "../../packages/cli/dist/browser/index.js";
+import { browserSkip } from "../helpers/browser-requirement.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../..");
@@ -39,9 +40,7 @@ describe("Gate 39 Real-Browser CDP Verification (examples/marketing-site)", () =
   it(
     "preserves all prerendered nodes (MutationObserver), enforces CSP, avoids head duplicates, ships 0 JS on static routes, and hydrates islands",
     {
-      skip: installedBrowser
-        ? false
-        : "No compatible Chromium browser found; skipping real-browser static site test"
+      skip: browserSkip(installedBrowser, "No compatible Chromium browser found; skipping real-browser static site test")
     },
     async () => {
       const server = await createPreviewServer({ dir: distDir, port: 0, host: "127.0.0.1", silent: true });
@@ -163,9 +162,7 @@ describe("Gate 39 Real-Browser CDP Verification (examples/marketing-site)", () =
   it(
     "renders examples/marketing-site cleanly in full client CSR mode without reconciler key errors",
     {
-      skip: installedBrowser
-        ? false
-        : "No compatible Chromium browser found; skipping real-browser CSR test"
+      skip: browserSkip(installedBrowser, "No compatible Chromium browser found; skipping real-browser CSR test")
     },
     async () => {
       const csrDist = fs.mkdtempSync(path.join(os.tmpdir(), "dotmix-csr-browser-"));

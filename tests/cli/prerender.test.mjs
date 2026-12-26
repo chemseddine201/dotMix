@@ -9,6 +9,7 @@ import { spawnSync } from "node:child_process";
 import { build } from "@dotmix/cli";
 import { createPreviewServer } from "../../packages/cli/dist/commands/preview.js";
 import { findInstalledBrowser, launchBrowser } from "../../packages/cli/dist/browser/index.js";
+import { browserSkip } from "../helpers/browser-requirement.mjs";
 
 const repositoryRoot = path.resolve(import.meta.dirname, "../..");
 const cliBinary = path.join(repositoryRoot, "packages/cli/dist/bin.js");
@@ -181,9 +182,7 @@ describe("static route prerendering", () => {
   it(
     "prerenders / and /about into static HTML and replaces markup cleanly on client boot",
     {
-      skip: installedBrowser
-        ? false
-        : "No compatible Chromium browser found (set MIX_BROWSER_PATH); skipping prerender browser test"
+      skip: browserSkip(installedBrowser, "No compatible Chromium browser found (set MIX_BROWSER_PATH); skipping prerender browser test")
     },
     async () => {
       const fixture = createRouterPrerenderFixture();
@@ -281,9 +280,7 @@ describe("static route prerendering", () => {
   it(
     "fails the build with the route and error message when a route logs a console error",
     {
-      skip: installedBrowser
-        ? false
-        : "No compatible Chromium browser found (set MIX_BROWSER_PATH); skipping prerender console error test"
+      skip: browserSkip(installedBrowser, "No compatible Chromium browser found (set MIX_BROWSER_PATH); skipping prerender console error test")
     },
     async () => {
       const fixture = createRouterPrerenderFixture({ failRouteOnAbout: true });
