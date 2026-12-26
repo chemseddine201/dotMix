@@ -168,7 +168,9 @@ export async function validateEpochMembershipCertificate(
     };
   }
   const coordBinding = cert.memberBindings[cert.coordinatorReplicaId];
-  if (!coordBinding || coordBinding.role !== "WRITER_REPLICA" || cert.coordinatorKeyId !== coordBinding.authorKeyId) {
+  // A dedicated coordinator is bound with role COORDINATOR (as tools/sync-coordinator issues it); in a
+  // self-coordinated cluster the coordinating member is a WRITER_REPLICA. No other role may sign.
+  if (!coordBinding || (coordBinding.role !== "WRITER_REPLICA" && coordBinding.role !== "COORDINATOR") || cert.coordinatorKeyId !== coordBinding.authorKeyId) {
     return {
       ok: false,
       code: "SYNC_COORDINATOR_BINDING_INVALID",
