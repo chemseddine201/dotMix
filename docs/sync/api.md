@@ -62,7 +62,7 @@ interface SyncCollection<T> {
 |---|---|---|---|
 | `key` | `string` | `"default_collection"` | Unique collection storage and stream identifier. |
 | `engine` | `"replicated" \| "legacy"` | `"replicated"` | Replication engine selector. Defaults to replicated engine. |
-| `driver` | `"indexeddb" \| "memory" \| "opfs"` | `"indexeddb"` | Storage driver backend. OPFS is restricted to legacy engine in release 1. |
+| `driver` | `"indexeddb" \| "memory" \| "opfs"` | `"indexeddb"` | Storage driver backend. OPFS is restricted to the legacy engine in release 1: with no `engine`, `"opfs"` selects the legacy engine and prints a console warning (pass `engine: "legacy"` to choose it explicitly); with `engine: "replicated"` it is not persisted (status `"error"`, `SYNC_OPFS_NOT_SUPPORTED`) and also warns. |
 | `idField` | `keyof T \| ((item: T) => string)` | `"id"` | Property or resolver extracting the unique item identifier. |
 | `initialItems` | `readonly T[]` | `[]` | Seed records materialized synchronously on initial uninitialized startup. |
 | `syncEngine` | `SyncEngine` | Global Default | Custom or shared `SyncEngine` instance managing transports. |

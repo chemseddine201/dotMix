@@ -190,7 +190,7 @@
     },
     "initializeAdapterStorage": {
       "kind": "function",
-      "source": "5cde3249553d63c2f19d4b1aee2143756d452612d545c25fb2bf8eedad2353b2"
+      "source": "4b4df4490b753aadecf37e51b65b8cd7759dfcd3b0b38f54765e9927f6821e6e"
     },
     "resolveStoreBackend": {
       "kind": "function",
@@ -990,11 +990,11 @@
     },
     "syncCollection": {
       "kind": "function",
-      "source": "83dc51ff7524cbf91e58c417a9a6b66fcb723e01142592d2dcc454166c98dd9c"
+      "source": "74cb7228e6b3cb605b32789e4be0060c417e2e53eba4c48634d8556619f743a5"
     },
     "syncSignal": {
       "kind": "function",
-      "source": "133f3e8190586ecf2306f52e8ed18ffd0ba7e1021b86073d2abe661e90ce7218"
+      "source": "335bfe73ddd8ea3793cb3767f03c8fb7b2e082ed909861dd4612c9b39575f965"
     },
     "toIncarnationId": {
       "kind": "function",
@@ -1177,13 +1177,13 @@
   "primitives/syncCollection.js": {
     "syncCollection": {
       "kind": "function",
-      "source": "83dc51ff7524cbf91e58c417a9a6b66fcb723e01142592d2dcc454166c98dd9c"
+      "source": "74cb7228e6b3cb605b32789e4be0060c417e2e53eba4c48634d8556619f743a5"
     }
   },
   "primitives/syncSignal.js": {
     "syncSignal": {
       "kind": "function",
-      "source": "133f3e8190586ecf2306f52e8ed18ffd0ba7e1021b86073d2abe661e90ce7218"
+      "source": "335bfe73ddd8ea3793cb3767f03c8fb7b2e082ed909861dd4612c9b39575f965"
     }
   },
   "protocol/acks.js": {

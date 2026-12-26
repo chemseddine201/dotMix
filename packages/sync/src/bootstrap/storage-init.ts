@@ -29,6 +29,7 @@ import {
 import { populateInitialEntries } from "../adapter/projection.js";
 import { attachRemoteChannel, sendWireEnvelope } from "./channel-wiring.js";
 import { createTabAccess, type TabAccess } from "./tab-access.js";
+import { warnReplicatedOpfsNotPersisted } from "../storage/opfs-notice.js";
 
 function randomSuffix(): string {
   return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
@@ -105,6 +106,7 @@ export async function initializeAdapterStorage<T>(
 
   // C4: OPFS persistence is legacy-engine only in release 1
   if (options.driver === "opfs") {
+    warnReplicatedOpfsNotPersisted(collectionIdentifier);
     return {
       storeBackend: new MemoryStoreBackend(),
       engineInstance: createInitialTemporaryEngine(collectionIdentifier, options.syncEngine),

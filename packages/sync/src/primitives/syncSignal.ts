@@ -10,6 +10,7 @@ import { getDefaultSyncEngine, SyncEngine } from "../engine/engine.js";
 import { IndexedDbDriver } from "../storage/indexeddb.js";
 import { OpfsDriver } from "../storage/opfs.js";
 import { createReplicatedSignalAdapter } from "../adapter/signal-adapter.js";
+import { warnImplicitLegacyOpfs } from "../storage/opfs-notice.js";
 
 function resolveDriver(
   driverOpt: SyncDriver | "memory" | "indexeddb" | "opfs" | undefined,
@@ -36,6 +37,7 @@ export function syncSignal<T>(
   let selectedEngine = options.engine === "d137" ? "replicated" : options.engine;
   if (!selectedEngine) {
     selectedEngine = options.driver === "opfs" ? "legacy" : "replicated";
+    if (options.driver === "opfs") warnImplicitLegacyOpfs("syncSignal", key);
   }
   if (selectedEngine === "replicated") {
     return engine.getOrCreateSignal(key, () => createReplicatedSignalAdapter<T>(initialValue, options));
