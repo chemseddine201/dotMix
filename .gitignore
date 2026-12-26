@@ -3,7 +3,8 @@ dist/
 dist-web/
 build/
 !tests/build/
-coverage/
+coverage/*
+!coverage/thresholds.json
 .turbo/
 .cache/
 *.tsbuildinfo
