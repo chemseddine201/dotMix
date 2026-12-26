@@ -49,6 +49,9 @@ jobs:
       - name: Run linter
         run: npm run lint
 
+      - name: Check package manifests against imports
+        run: npm run check:manifests
+
       - name: Run test suites
         # Each failed test is also reported as an annotation on the run.
         run: npm run test:ci
