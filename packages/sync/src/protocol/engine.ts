@@ -2,6 +2,7 @@
  * @dotmix/sync — Production Protocol Engine & Facade
  */
 
+import type { CoordinatorTrustAnchor } from "./coordinator-trust.js";
 import {
   allocateLocalMutation as allocateLocal,
   enqueueCollectionAllocation,
@@ -131,9 +132,10 @@ export class ReplicationEngine {
   }
 
   public async resumeActivation(
-    coordinatorCert?: EpochMembershipCertificate | undefined
+    coordinatorCert?: EpochMembershipCertificate | undefined,
+    trustedCoordinator?: CoordinatorTrustAnchor | undefined
   ): Promise<{ ok: boolean; code?: string | undefined; detail?: string | undefined }> {
-    return resumeAct(this, coordinatorCert);
+    return resumeAct(this, coordinatorCert, trustedCoordinator);
   }
 
   public getTxContext(): InTransactionContext {
@@ -177,8 +179,9 @@ export class ReplicationEngine {
   public async enableRemoteSync(
     mode: "SEED_NEW_REMOTE_EPOCH" | "JOIN_EXISTING_REMOTE_CLUSTER",
     coordinatorCertOrRemoteSnapshot?: EpochMembershipCertificate | SnapshotRecord | undefined,
-    assignedReplicaId?: string | undefined
+    assignedReplicaId?: string | undefined,
+    trustedCoordinator?: CoordinatorTrustAnchor | undefined
   ): Promise<{ ok: boolean; code?: string | undefined; detail?: string | undefined }> {
-    return executeEnableRemoteSync(this, mode, coordinatorCertOrRemoteSnapshot, assignedReplicaId);
+    return executeEnableRemoteSync(this, mode, coordinatorCertOrRemoteSnapshot, assignedReplicaId, trustedCoordinator);
   }
 }

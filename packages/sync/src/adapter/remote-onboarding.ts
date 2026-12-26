@@ -13,6 +13,7 @@
 import type { SyncChannel } from "../types.js";
 import type { ReplicationEngine } from "../protocol/engine.js";
 import type { EpochMembershipCertificate, SnapshotRecord } from "../protocol/types.js";
+import type { CoordinatorTrustAnchor } from "../protocol/coordinator-trust.js";
 import type { StoreBackend } from "../storage/memory-backend.js";
 import { persistEngineToStore } from "../bootstrap/boot-recovery.js";
 import { sendWireEnvelope } from "../bootstrap/channel-wiring.js";
@@ -34,6 +35,17 @@ export interface RemoteSyncOutcome {
   readonly snapshot?: SnapshotRecord | undefined;
 }
 
+export interface RemoteSyncOptions {
+  /** The replica id the coordinator assigned (join only). */
+  readonly assignedReplicaId?: string | undefined;
+  /**
+   * The coordinator this replica trusts, obtained out of band (for example shipped with the app):
+   * replica id, key id and public key. Required to seed or resume unless the replica coordinates
+   * itself; checked on join when given. It is pinned in the replica's meta once accepted.
+   */
+  readonly trustedCoordinator?: CoordinatorTrustAnchor | undefined;
+}
+
 export interface RemoteOnboardingTarget {
   readonly engine: ReplicationEngine;
   readonly store: StoreBackend | undefined;
@@ -45,12 +57,12 @@ export async function enableAdapterRemoteSync(
   target: RemoteOnboardingTarget,
   mode: RemoteSyncMode,
   certificateOrSnapshot?: EpochMembershipCertificate | SnapshotRecord,
-  assignedReplicaId?: string
+  options: RemoteSyncOptions = {}
 ): Promise<RemoteSyncOutcome> {
   const { engine } = target;
   // Not wrapped in the allocation queue: a join replays local state through allocateLocalMutation,
   // which takes that queue itself.
-  const outcome = await engine.enableRemoteSync(mode, certificateOrSnapshot, assignedReplicaId);
+  const outcome = await engine.enableRemoteSync(mode, certificateOrSnapshot, options.assignedReplicaId, options.trustedCoordinator);
   if (!outcome.ok) return { ...outcome, sentOperations: 0 };
   if (mode === "SEED_NEW_REMOTE_EPOCH" && engine.meta.lifecycleState === "ACTIVE") {
     // The seed staged its founding checkpoint under the replica's own certificate, then installed the

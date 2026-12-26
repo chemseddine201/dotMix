@@ -37,7 +37,7 @@ import {
   findWinningLiveEntry, populateInitialEntries, resolveNeighborPositions,
 } from "./projection.js";
 import { bindToSyncEngine } from "./sync-engine-binding.js";
-import { enableAdapterRemoteSync, type RemoteSyncMode, type RemoteSyncOutcome } from "./remote-onboarding.js";
+import { enableAdapterRemoteSync, type RemoteSyncMode, type RemoteSyncOptions, type RemoteSyncOutcome } from "./remote-onboarding.js";
 import type { EpochMembershipCertificate, SnapshotRecord } from "../protocol/types.js";
 import {
   createInitialTemporaryEngine, flushBatchOperations, flushBatchWithBackpressure, initializeAdapterStorage,
@@ -475,13 +475,13 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
 
   /** Seeds or joins a coordinator's cluster (see remote-onboarding.ts); persists and sends the outbox. */
   public async enableRemoteSync(
-    mode: RemoteSyncMode, certificateOrSnapshot?: EpochMembershipCertificate | SnapshotRecord, assignedReplicaId?: string
+    mode: RemoteSyncMode, certificateOrSnapshot?: EpochMembershipCertificate | SnapshotRecord, options?: RemoteSyncOptions
   ): Promise<RemoteSyncOutcome> {
     await this.ready;
     return enableAdapterRemoteSync({
       engine: this.engineInstance, store: this.storeBackend, channel: this.activeSyncChannel,
       refreshItems: () => this.committedItemsSignal.set(computeCommittedItems(this.engineInstance.entriesState, this.options.idField)),
-    }, mode, certificateOrSnapshot, assignedReplicaId);
+    }, mode, certificateOrSnapshot, options);
   }
 
   public async close(): Promise<void> {

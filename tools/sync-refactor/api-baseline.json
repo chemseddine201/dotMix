@@ -2,7 +2,7 @@
   "adapter/collection-adapter.js": {
     "ReplicatedCollectionAdapterImpl": {
       "kind": "function",
-      "source": "bfd0109ac3ee3f881ec7ed84c7e75525bc63f5b30cfb554caabde35dd7437e0a"
+      "source": "a4ddaaabfd50a61f1c714491fd6fe6b16db0bd5053449ba49932b284413b7b2c"
     },
     "createReplicatedCollectionAdapter": {
       "kind": "function",
@@ -48,7 +48,7 @@
     },
     "ReplicatedCollectionAdapterImpl": {
       "kind": "function",
-      "source": "bfd0109ac3ee3f881ec7ed84c7e75525bc63f5b30cfb554caabde35dd7437e0a"
+      "source": "a4ddaaabfd50a61f1c714491fd6fe6b16db0bd5053449ba49932b284413b7b2c"
     },
     "buildMutationRecord": {
       "kind": "function",
@@ -302,11 +302,11 @@
     },
     "D137CollectionAdapterImpl": {
       "kind": "function",
-      "source": "bfd0109ac3ee3f881ec7ed84c7e75525bc63f5b30cfb554caabde35dd7437e0a"
+      "source": "a4ddaaabfd50a61f1c714491fd6fe6b16db0bd5053449ba49932b284413b7b2c"
     },
     "D137Engine": {
       "kind": "function",
-      "source": "0b4b7f530cafb3d96ade7ae2eabdf5ffa2d05f9ec081b8e0293322a11aeeecb6"
+      "source": "efaf28063e3c020affc7f295d0442123cd6f23fb0bbf4a4cf0a18bff27a6259c"
     },
     "D137_V331_LIMITS": {
       "kind": "object",
@@ -410,11 +410,11 @@
     },
     "ReplicatedCollectionAdapterImpl": {
       "kind": "function",
-      "source": "bfd0109ac3ee3f881ec7ed84c7e75525bc63f5b30cfb554caabde35dd7437e0a"
+      "source": "a4ddaaabfd50a61f1c714491fd6fe6b16db0bd5053449ba49932b284413b7b2c"
     },
     "ReplicationEngine": {
       "kind": "function",
-      "source": "0b4b7f530cafb3d96ade7ae2eabdf5ffa2d05f9ec081b8e0293322a11aeeecb6"
+      "source": "efaf28063e3c020affc7f295d0442123cd6f23fb0bbf4a4cf0a18bff27a6259c"
     },
     "STORE_NAMES": {
       "kind": "object",
@@ -726,7 +726,7 @@
     },
     "executeEnableRemoteSync": {
       "kind": "function",
-      "source": "9f024d89a8ae51326c4052ade930fe000e694087f83ad6788de60f3417d017e2"
+      "source": "ddeea349e37bb432f3a497febebd9c7cf0cb1f4bd6bbb9be793b1530a5e58ed5"
     },
     "executeReplayPlan": {
       "kind": "function",
@@ -918,7 +918,7 @@
     },
     "resumeActivation": {
       "kind": "function",
-      "source": "c6127c1751ec21c4fd3beeb4d9cdfb66ddd7b13fa0b7697712a878b6302aa7d6"
+      "source": "e58e0fb62200826b928652e9b0fa50c261151d6f457664ab33ee3105bcfbdf04"
     },
     "revalidateFencingAndMembership": {
       "kind": "function",
@@ -1043,6 +1043,10 @@
     "visibleDigest": {
       "kind": "function",
       "source": "3edf5fcaf4caca17bdc4a96bdefc0914793ef29714f121351ac01d3a71a31ddf"
+    },
+    "checkCoordinatorTrust": {
+      "kind": "function",
+      "source": "5d1c44f3bdd79395f9a2542ca5515317e948f6817941436bc85cbded46353bf7"
     }
   },
   "migration/finalize.js": {
@@ -1335,7 +1339,7 @@
     },
     "executeEnableRemoteSync": {
       "kind": "function",
-      "source": "9f024d89a8ae51326c4052ade930fe000e694087f83ad6788de60f3417d017e2"
+      "source": "ddeea349e37bb432f3a497febebd9c7cf0cb1f4bd6bbb9be793b1530a5e58ed5"
     },
     "executeSelfCertifiedEpochAdvance": {
       "kind": "function",
@@ -1351,11 +1355,15 @@
     },
     "resumeActivation": {
       "kind": "function",
-      "source": "c6127c1751ec21c4fd3beeb4d9cdfb66ddd7b13fa0b7697712a878b6302aa7d6"
+      "source": "e58e0fb62200826b928652e9b0fa50c261151d6f457664ab33ee3105bcfbdf04"
     },
     "validateEpochMembershipCertificate": {
       "kind": "function",
       "source": "5398d6415d9df3fa6a2946eea78aeeea345171622ed59dfe0b4f81ecd5e4cefc"
+    },
+    "checkCoordinatorTrust": {
+      "kind": "function",
+      "source": "5d1c44f3bdd79395f9a2542ca5515317e948f6817941436bc85cbded46353bf7"
     }
   },
   "protocol/dependency.js": {
@@ -1383,7 +1391,7 @@
   "protocol/engine.js": {
     "ReplicationEngine": {
       "kind": "function",
-      "source": "0b4b7f530cafb3d96ade7ae2eabdf5ffa2d05f9ec081b8e0293322a11aeeecb6"
+      "source": "efaf28063e3c020affc7f295d0442123cd6f23fb0bbf4a4cf0a18bff27a6259c"
     },
     "makeReactiveMeta": {
       "kind": "function",
@@ -1437,7 +1445,7 @@
     },
     "ReplicationEngine": {
       "kind": "function",
-      "source": "0b4b7f530cafb3d96ade7ae2eabdf5ffa2d05f9ec081b8e0293322a11aeeecb6"
+      "source": "efaf28063e3c020affc7f295d0442123cd6f23fb0bbf4a4cf0a18bff27a6259c"
     },
     "SYNC_PROTOCOL_LIMITS": {
       "kind": "object",
@@ -1581,7 +1589,7 @@
     },
     "executeEnableRemoteSync": {
       "kind": "function",
-      "source": "9f024d89a8ae51326c4052ade930fe000e694087f83ad6788de60f3417d017e2"
+      "source": "ddeea349e37bb432f3a497febebd9c7cf0cb1f4bd6bbb9be793b1530a5e58ed5"
     },
     "executeReplayPlan": {
       "kind": "function",
@@ -1693,7 +1701,7 @@
     },
     "resumeActivation": {
       "kind": "function",
-      "source": "c6127c1751ec21c4fd3beeb4d9cdfb66ddd7b13fa0b7697712a878b6302aa7d6"
+      "source": "e58e0fb62200826b928652e9b0fa50c261151d6f457664ab33ee3105bcfbdf04"
     },
     "sha256Hex": {
       "kind": "function",
@@ -1742,6 +1750,10 @@
     "visibleDigest": {
       "kind": "function",
       "source": "3edf5fcaf4caca17bdc4a96bdefc0914793ef29714f121351ac01d3a71a31ddf"
+    },
+    "checkCoordinatorTrust": {
+      "kind": "function",
+      "source": "5d1c44f3bdd79395f9a2542ca5515317e948f6817941436bc85cbded46353bf7"
     }
   },
   "protocol/ingest.js": {
@@ -1775,7 +1787,7 @@
     },
     "executeEnableRemoteSync": {
       "kind": "function",
-      "source": "9f024d89a8ae51326c4052ade930fe000e694087f83ad6788de60f3417d017e2"
+      "source": "ddeea349e37bb432f3a497febebd9c7cf0cb1f4bd6bbb9be793b1530a5e58ed5"
     },
     "executeSelfCertifiedEpochAdvance": {
       "kind": "function",
@@ -1791,11 +1803,15 @@
     },
     "resumeActivation": {
       "kind": "function",
-      "source": "c6127c1751ec21c4fd3beeb4d9cdfb66ddd7b13fa0b7697712a878b6302aa7d6"
+      "source": "e58e0fb62200826b928652e9b0fa50c261151d6f457664ab33ee3105bcfbdf04"
     },
     "validateEpochMembershipCertificate": {
       "kind": "function",
       "source": "5398d6415d9df3fa6a2946eea78aeeea345171622ed59dfe0b4f81ecd5e4cefc"
+    },
+    "checkCoordinatorTrust": {
+      "kind": "function",
+      "source": "5d1c44f3bdd79395f9a2542ca5515317e948f6817941436bc85cbded46353bf7"
     }
   },
   "protocol/limits.js": {

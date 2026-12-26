@@ -49,12 +49,19 @@ async function formCluster(coordinator, founder, joiners) {
     const binding = epochMemberBindings[replicaId];
     await coordinator.registerClient(binding.authorKeyId, binding.authorPublicKeyHex, "WRITER_REPLICA", replicaId);
   }
-  const seeded = await founder.enableRemoteSync("SEED_NEW_REMOTE_EPOCH", coordinator.getCertificate());
+  // The coordinator's identity reaches each replica out of band (here: from the test's own
+  // coordinator object), never from the certificate being installed.
+  const trustedCoordinator = {
+    coordinatorReplicaId: coordinator.coordinatorReplicaId,
+    coordinatorKeyId: coordinator.coordinatorKeyId,
+    authorPublicKeyHex: coordinator.getCertificate().memberBindings[coordinator.coordinatorReplicaId].authorPublicKeyHex,
+  };
+  const seeded = await founder.enableRemoteSync("SEED_NEW_REMOTE_EPOCH", coordinator.getCertificate(), { trustedCoordinator });
   assert.equal(seeded.ok, true, `seed: ${seeded.code} ${seeded.detail}`);
   const founderSnapshot = seeded.snapshot;
   assert.equal(founderSnapshot.epochCertificate.epochCertificateId, coordinator.getCertificate().epochCertificateId);
   for (const joiner of joiners) {
-    const joined = await joiner.enableRemoteSync("JOIN_EXISTING_REMOTE_CLUSTER", founderSnapshot);
+    const joined = await joiner.enableRemoteSync("JOIN_EXISTING_REMOTE_CLUSTER", founderSnapshot, { trustedCoordinator });
     assert.equal(joined.ok, true, `join: ${joined.code} ${joined.detail}`);
   }
 }

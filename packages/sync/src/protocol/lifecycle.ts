@@ -3,6 +3,7 @@
  * Enforces Option A Risk D-1, Defect 7, Defect 8.
  */
 
+import { checkCoordinatorTrust, type CoordinatorTrustAnchor } from "./coordinator-trust.js";
 import { toIncarnationId } from "./primitives.js";
 import {
   computeCertificateSigningPayload,
@@ -27,6 +28,7 @@ import type {
 } from "./types.js";
 
 export { validateEpochMembershipCertificate };
+export { checkCoordinatorTrust, type CoordinatorTrustAnchor } from "./coordinator-trust.js";
 
 export function createInitialReplicaMeta(
   collectionId: string,
@@ -298,7 +300,8 @@ export async function executeEnableRemoteSync(
   engine: LifecycleEngineTarget,
   mode: "SEED_NEW_REMOTE_EPOCH" | "JOIN_EXISTING_REMOTE_CLUSTER",
   coordinatorCertOrRemoteSnapshot?: EpochMembershipCertificate | SnapshotRecord,
-  assignedReplicaId?: string
+  assignedReplicaId?: string,
+  trustedCoordinator?: CoordinatorTrustAnchor
 ): Promise<{ ok: boolean; code?: string | undefined; detail?: string | undefined }> {
   if (mode === "SEED_NEW_REMOTE_EPOCH") {
     engine.meta.lifecycleState = "FOUNDING_SNAPSHOT_STAGED";
@@ -310,8 +313,11 @@ export async function executeEnableRemoteSync(
       const foundingSnap = engine.snapshotsV2.get(engine.meta.activeSnapshotSeq);
       const valRes = await validateEpochMembershipCertificate(cert, engine.meta.collectionId, foundingSnap);
       if (!valRes.ok) return valRes;
+      const trustRes = checkCoordinatorTrust(engine, cert, trustedCoordinator);
+      if (!trustRes.ok) return trustRes;
 
       installEpochCertificate(engine.meta, cert);
+      if (trustedCoordinator) engine.meta.trustedCoordinator = trustedCoordinator;
       engine.meta.remoteSyncEnabled = true;
       engine.meta.lifecycleState = "ACTIVE";
       return { ok: true };
@@ -328,6 +334,11 @@ export async function executeEnableRemoteSync(
 
   const valCertRes = await validateEpochMembershipCertificate(remoteSnap.epochCertificate, engine.meta.collectionId, remoteSnap);
   if (!valCertRes.ok) return valCertRes;
+  // A join binds the joiner's own key below; the coordinator is checked when one is pinned.
+  if (trustedCoordinator ?? engine.meta.trustedCoordinator) {
+    const trustRes = checkCoordinatorTrust(engine, remoteSnap.epochCertificate, trustedCoordinator, { requireLocalBinding: false });
+    if (!trustRes.ok) return trustRes;
+  }
 
   const expectedSnapDigest = computeCanonicalSnapshotDigest(remoteSnap);
   if (remoteSnap.snapshotDigest !== expectedSnapDigest) {
@@ -408,6 +419,7 @@ export async function executeEnableRemoteSync(
     }
   }
   engine.meta.localLamport = Math.max(engine.meta.localLamport, maxLamport);
+  if (trustedCoordinator) engine.meta.trustedCoordinator = trustedCoordinator;
   engine.meta.remoteSyncEnabled = true;
   engine.meta.lifecycleState = "ACTIVE";
   engine.meta.activeReplayPlan = replayPlan;
@@ -420,7 +432,8 @@ export async function executeEnableRemoteSync(
 
 export async function resumeActivation(
   engine: LifecycleEngineTarget,
-  coordinatorCert?: EpochMembershipCertificate
+  coordinatorCert?: EpochMembershipCertificate,
+  trustedCoordinator?: CoordinatorTrustAnchor
 ): Promise<{ ok: boolean; code?: string | undefined; detail?: string | undefined }> {
   if (engine.meta.activeReplayPlan) {
     await executeReplayPlan(engine, engine.meta.activeReplayPlan);
@@ -435,7 +448,10 @@ export async function resumeActivation(
       const foundingSnap = engine.snapshotsV2.get(engine.meta.activeSnapshotSeq);
       const valRes = await validateEpochMembershipCertificate(coordinatorCert, engine.meta.collectionId, foundingSnap);
       if (!valRes.ok) return valRes;
+      const trustRes = checkCoordinatorTrust(engine, coordinatorCert, trustedCoordinator);
+      if (!trustRes.ok) return trustRes;
       installEpochCertificate(engine.meta, coordinatorCert);
+      if (trustedCoordinator) engine.meta.trustedCoordinator = trustedCoordinator;
       engine.meta.remoteSyncEnabled = true;
       engine.meta.lifecycleState = "ACTIVE";
       return { ok: true };
