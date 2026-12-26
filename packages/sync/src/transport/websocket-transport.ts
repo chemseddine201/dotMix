@@ -15,6 +15,7 @@ import {
 import { createWebSocketPrincipal } from "./principal.js";
 import type { StreamRangeRequest } from "../protocol/antientropy.js";
 import { runIsolatedListener, type TransportErrorHandler } from "./transport-errors.js";
+import { backoffDelayMilliseconds, DEFAULT_BACKOFF_MAX_MILLISECONDS, type BackoffPolicy } from "./backoff.js";
 
 export interface WebSocketTransportOptions {
   readonly serverWebSocketUrl?: string | undefined;
@@ -24,6 +25,10 @@ export interface WebSocketTransportOptions {
   readonly connectionIdentifier?: string | undefined;
   readonly reconnectIntervalMilliseconds?: number | undefined;
   readonly reconnectIntervalMs?: number | undefined;
+  /** Longest reconnect delay (default 30 s): the delay doubles from the interval up to this. */
+  readonly reconnectMaxMilliseconds?: number | undefined;
+  /** Jitter source in [0, 1), for tests (default Math.random). */
+  readonly backoffRandom?: (() => number) | undefined;
   readonly handshakeToken?: string | undefined;
   readonly getResumeRangeRequests?: (() => StreamRangeRequest[]) | undefined;
   readonly webSocketFactory?: ((targetUrl: string) => WebSocket) | undefined;
@@ -43,6 +48,8 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
   private readonly getResumeRangeRequests?: (() => StreamRangeRequest[]) | undefined;
   private readonly webSocketFactory?: ((targetUrl: string) => WebSocket) | undefined;
   private readonly onTransportError?: TransportErrorHandler | undefined;
+  private readonly reconnectPolicy: BackoffPolicy;
+  private reconnectAttempts = 0;
 
   private activeWebSocket: WebSocket | null = null;
   private outgoingEnvelopeQueue: WireEnvelope[] = [];
@@ -68,6 +75,11 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
     this.getResumeRangeRequests = options.getResumeRangeRequests;
     this.webSocketFactory = options.webSocketFactory;
     this.onTransportError = options.onTransportError;
+    this.reconnectPolicy = {
+      baseMilliseconds: this.reconnectIntervalMilliseconds,
+      maxMilliseconds: options.reconnectMaxMilliseconds ?? DEFAULT_BACKOFF_MAX_MILLISECONDS,
+      random: options.backoffRandom,
+    };
 
     this.setupSocket();
   }
@@ -168,6 +180,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
   }
 
   private handleSocketOpen(): void {
+    this.reconnectAttempts = 0;
     if (this.handshakeToken) {
       const handshakeEnvelope = createWireEnvelope(
         "serverAck",
@@ -265,11 +278,14 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
     this.scheduleReconnect();
   }
 
+  /** Reconnects with exponential backoff and jitter; a successful open resets the backoff. */
   private scheduleReconnect(): void {
     if (this.isClosed || this.reconnectTimer) return;
+    const delay = backoffDelayMilliseconds(this.reconnectAttempts, this.reconnectPolicy);
+    this.reconnectAttempts += 1;
     this.reconnectTimer = globalThis.setTimeout(() => {
       this.reconnectTimer = null;
       this.setupSocket();
-    }, this.reconnectIntervalMilliseconds);
+    }, delay);
   }
 }

@@ -12,6 +12,8 @@ function createTransport(sockets, options = {}) {
     localReplicaId: "local",
     connectionIdentifier: "conn-1",
     reconnectIntervalMilliseconds: 250,
+    // Jitter pinned to the top of each backoff step so timings are exact (see websocket-backoff.test.mjs).
+    backoffRandom: () => 1,
     webSocketFactory: sockets.factory,
     ...options,
   });
@@ -73,7 +75,7 @@ describe("WebSocket transport contract", () => {
     transport.close();
   });
 
-  it("reconnects after a drop at the fixed interval (no exponential backoff) and resumes with range requests", () => {
+  it("reconnects after a drop at the base interval (the backoff resets on every open) and resumes with range requests", () => {
     let resumeCalls = 0;
     const transport = createTransport(sockets, {
       handshakeToken: "t",
@@ -122,7 +124,9 @@ describe("WebSocket transport contract", () => {
     assert.equal(sockets.sockets.length, 0);
     mock.timers.tick(250);
     assert.equal(sockets.sockets.length, 0, "second construction failed too");
-    mock.timers.tick(250);
+    mock.timers.tick(499);
+    assert.equal(sockets.sockets.length, 0, "the second retry waits twice as long");
+    mock.timers.tick(1);
     assert.equal(sockets.sockets.length, 1);
     await transport.sendEnvelope(ackEnvelope({ timestamp: 5 }));
     sockets.last.open();

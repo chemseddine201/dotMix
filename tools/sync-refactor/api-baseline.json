@@ -290,7 +290,7 @@
     },
     "AuthenticatedWebSocketTransport": {
       "kind": "function",
-      "source": "4fb3f17a81d9c7a152b7c58596ccfea56a74883609515408196b32716eb74a78"
+      "source": "f67de1ffd913d588212cb50b2001e25fa3d23bdc741cb5ef95856c54e77ef2fe"
     },
     "BroadcastChannelSyncTransport": {
       "kind": "function",
@@ -2461,7 +2461,7 @@
   "transport/index.js": {
     "AuthenticatedWebSocketTransport": {
       "kind": "function",
-      "source": "4fb3f17a81d9c7a152b7c58596ccfea56a74883609515408196b32716eb74a78"
+      "source": "f67de1ffd913d588212cb50b2001e25fa3d23bdc741cb5ef95856c54e77ef2fe"
     },
     "BroadcastChannelSyncTransport": {
       "kind": "function",
@@ -2559,7 +2559,7 @@
   "transport/websocket-transport.js": {
     "AuthenticatedWebSocketTransport": {
       "kind": "function",
-      "source": "4fb3f17a81d9c7a152b7c58596ccfea56a74883609515408196b32716eb74a78"
+      "source": "f67de1ffd913d588212cb50b2001e25fa3d23bdc741cb5ef95856c54e77ef2fe"
     }
   },
   "types.js": {}
