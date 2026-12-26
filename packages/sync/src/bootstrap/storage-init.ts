@@ -29,6 +29,12 @@ import {
 import { populateInitialEntries } from "../adapter/projection.js";
 import { attachRemoteChannel, sendWireEnvelope } from "./channel-wiring.js";
 
+function randomSuffix(): string {
+  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID().slice(0, 8)
+    : Math.random().toString(36).slice(2, 10);
+}
+
 export function resolveStoreBackend(driverOption: unknown, collectionIdentifier: string): StoreBackend {
   if (
     driverOption &&
@@ -61,6 +67,8 @@ export interface AdapterStorageContext {
   initialErrorStatus?: SyncStatus | undefined;
   initialErrorCode?: string | undefined;
   diagnosticsController?: DiagnosticsController | undefined;
+  /** False when the coordinator belongs to the BroadcastChannel transport (the transport disposes it). */
+  ownsMultiTabCoordinator?: boolean | undefined;
   /** Unsubscribes the replica from its channel (called on close). */
   detachChannel?: (() => void) | undefined;
 }
@@ -209,41 +217,58 @@ export async function initializeAdapterStorage<T>(
   // The engine the channel ingests into; a follower refresh replaces it.
   let currentEngine = activeEngine;
 
-  // B3: Multi-tab coordination
-  let multiTabCoordinator: MultiTabCoordinator | undefined;
-  if (typeof globalThis.BroadcastChannel !== "undefined") {
-    try {
-      const tabIdentifier = `tab_${activeEngine.meta.replicaId}_${Date.now()}`;
-      multiTabCoordinator = new MultiTabCoordinator({
-        collectionId: collectionIdentifier,
-        tabIdentifier,
-      });
-      multiTabCoordinator.onFollowerRefresh(async () => {
-        try {
-          const refreshResult = await recoverFromStoreOnBoot(store, collectionIdentifier);
-          if (refreshResult.ok && refreshResult.engine) {
-            const refreshedSigningKey = await loadSigningKey(
-              store,
-              collectionIdentifier,
-              refreshResult.engine.meta.replicaId
-            );
-            if (refreshedSigningKey) refreshResult.engine.authorPrivateKey = refreshedSigningKey;
-            currentEngine = refreshResult.engine;
-            onStoreRefresh(refreshResult.engine);
-          }
-        } catch {
-          // Ignore refresh race
-        }
-      });
-    } catch {
-      // Multi-tab not available in environment
-    }
-  }
-
   // C6 S1: Take channel strictly from options.syncEngine
   const candidateChannel =
     (options.syncEngine as unknown as { getChannel?: () => SyncChannel })?.getChannel?.() ??
     (options.syncEngine as unknown as { channel?: SyncChannel })?.channel;
+
+  // B3: Multi-tab coordination. A BroadcastChannel transport already runs a coordinator for this
+  // collection (its principals depend on that coordinator's lease), so it is reused rather than
+  // starting a second contender in the same tab. The lease is taken at boot and followers watch
+  // for a stalled primary; equal terms resolve by tab identifier (see transport/multi-tab.ts).
+  // Tabs share state only through an IndexedDB store; a memory store is private to its instance,
+  // so a follower refresh from it would reload nothing another tab wrote.
+  const sharesStoreAcrossTabs = store instanceof IndexedDbStoreBackend;
+  let multiTabCoordinator: MultiTabCoordinator | undefined;
+  let ownsMultiTabCoordinator = false;
+  const transportCoordinator = (candidateChannel as { coordinator?: unknown } | undefined)?.coordinator;
+  if (transportCoordinator instanceof MultiTabCoordinator && transportCoordinator.collectionId === collectionIdentifier) {
+    multiTabCoordinator = transportCoordinator;
+  } else if (sharesStoreAcrossTabs && typeof globalThis.BroadcastChannel !== "undefined") {
+    try {
+      const tabIdentifier = `tab_${activeEngine.meta.replicaId}_${Date.now()}_${randomSuffix()}`;
+      multiTabCoordinator = new MultiTabCoordinator({
+        collectionId: collectionIdentifier,
+        tabIdentifier,
+      });
+      ownsMultiTabCoordinator = true;
+    } catch {
+      // Multi-tab not available in environment
+    }
+  }
+  if (multiTabCoordinator && sharesStoreAcrossTabs) {
+    multiTabCoordinator.onFollowerRefresh(async () => {
+      try {
+        const refreshResult = await recoverFromStoreOnBoot(store, collectionIdentifier);
+        if (refreshResult.ok && refreshResult.engine) {
+          const refreshedSigningKey = await loadSigningKey(
+            store,
+            collectionIdentifier,
+            refreshResult.engine.meta.replicaId
+          );
+          if (refreshedSigningKey) refreshResult.engine.authorPrivateKey = refreshedSigningKey;
+          currentEngine = refreshResult.engine;
+          onStoreRefresh(refreshResult.engine);
+        }
+      } catch {
+        // Ignore refresh race
+      }
+    });
+  }
+  if (multiTabCoordinator) {
+    multiTabCoordinator.acquirePrimaryLease();
+    multiTabCoordinator.startFollowerMonitoring();
+  }
 
   let activeSyncChannel: SyncChannel | undefined;
   let detachChannel: (() => void) | undefined;
@@ -268,6 +293,7 @@ export async function initializeAdapterStorage<T>(
     storeBackend: store,
     engineInstance: activeEngine,
     multiTabCoordinator,
+    ownsMultiTabCoordinator,
     activeSyncChannel,
     detachChannel,
     diagnosticsController,

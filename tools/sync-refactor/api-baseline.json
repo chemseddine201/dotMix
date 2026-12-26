@@ -2,7 +2,7 @@
   "adapter/collection-adapter.js": {
     "ReplicatedCollectionAdapterImpl": {
       "kind": "function",
-      "source": "823372ad6d460e157d4f4579841d72e15aac19fd0c92beff320f7f68df016c34"
+      "source": "bfd0109ac3ee3f881ec7ed84c7e75525bc63f5b30cfb554caabde35dd7437e0a"
     },
     "createReplicatedCollectionAdapter": {
       "kind": "function",
@@ -48,7 +48,7 @@
     },
     "ReplicatedCollectionAdapterImpl": {
       "kind": "function",
-      "source": "823372ad6d460e157d4f4579841d72e15aac19fd0c92beff320f7f68df016c34"
+      "source": "bfd0109ac3ee3f881ec7ed84c7e75525bc63f5b30cfb554caabde35dd7437e0a"
     },
     "buildMutationRecord": {
       "kind": "function",
@@ -190,7 +190,7 @@
     },
     "initializeAdapterStorage": {
       "kind": "function",
-      "source": "142946d84028ae3aa1c9e9f40449a0ce6d45f15edb22af2e333e4928bef812ce"
+      "source": "919de57f4e1c8dc3f9f7adcee29bef41ed8a20b51aef4f3243f10a1c5694722f"
     },
     "resolveStoreBackend": {
       "kind": "function",
@@ -302,7 +302,7 @@
     },
     "D137CollectionAdapterImpl": {
       "kind": "function",
-      "source": "823372ad6d460e157d4f4579841d72e15aac19fd0c92beff320f7f68df016c34"
+      "source": "bfd0109ac3ee3f881ec7ed84c7e75525bc63f5b30cfb554caabde35dd7437e0a"
     },
     "D137Engine": {
       "kind": "function",
@@ -382,7 +382,7 @@
     },
     "MultiTabCoordinator": {
       "kind": "function",
-      "source": "c66ddf2ce001eb588bbe860077a95b4e7143a51ad84e4b9fd29dad795e906797"
+      "source": "176ccb2676e12ef35b489f3d870b484f13d95fbae46a589f43c1bc1f8eacef08"
     },
     "OpfsDriver": {
       "kind": "function",
@@ -410,7 +410,7 @@
     },
     "ReplicatedCollectionAdapterImpl": {
       "kind": "function",
-      "source": "823372ad6d460e157d4f4579841d72e15aac19fd0c92beff320f7f68df016c34"
+      "source": "bfd0109ac3ee3f881ec7ed84c7e75525bc63f5b30cfb554caabde35dd7437e0a"
     },
     "ReplicationEngine": {
       "kind": "function",
@@ -1761,7 +1761,7 @@
     },
     "acquireOrRenewTabLease": {
       "kind": "function",
-      "source": "2e3a6d0d6bd50b642b1ed7a3b7db041cc004d8b977bcbb7ee70d06a48694eeb7"
+      "source": "3c8e7f7055483241d036369ba673f31d56debf8b7d9e47ea9d87d8e443fce742"
     },
     "assertActiveLeaseFencing": {
       "kind": "function",
@@ -2425,7 +2425,7 @@
     },
     "MultiTabCoordinator": {
       "kind": "function",
-      "source": "c66ddf2ce001eb588bbe860077a95b4e7143a51ad84e4b9fd29dad795e906797"
+      "source": "176ccb2676e12ef35b489f3d870b484f13d95fbae46a589f43c1bc1f8eacef08"
     },
     "createBroadcastPrincipal": {
       "kind": "function",
@@ -2455,7 +2455,7 @@
   "transport/multi-tab.js": {
     "MultiTabCoordinator": {
       "kind": "function",
-      "source": "c66ddf2ce001eb588bbe860077a95b4e7143a51ad84e4b9fd29dad795e906797"
+      "source": "176ccb2676e12ef35b489f3d870b484f13d95fbae46a589f43c1bc1f8eacef08"
     }
   },
   "transport/principal.js": {

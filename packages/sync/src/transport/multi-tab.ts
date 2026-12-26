@@ -142,7 +142,8 @@ export class MultiTabCoordinator {
       this.tabLeaseMetadata,
       this.tabIdentifier,
       currentTimestamp,
-      observedContenderStallMilliseconds
+      observedContenderStallMilliseconds,
+      this.staleTimeoutMilliseconds
     );
 
     if (acquisitionResult.ok) {
@@ -300,9 +301,19 @@ export class MultiTabCoordinator {
     this.latestObservedHeartbeatTime = currentTimestamp;
     this.latestObservedHeartbeatCounter = heartbeatMessage.heartbeatCounter;
 
-    // Record remote primary lease state
+    // Record remote primary lease state. Two tabs can both hold the same term (each took term 1
+    // before seeing the other); the smaller tab identifier wins that tie on every tab, so the
+    // recorded holder and the surviving primary agree.
     const currentRecordedLease = this.leaseStateMap.get(this.collectionId);
-    if (!currentRecordedLease || heartbeatMessage.leaseFencingTerm >= currentRecordedLease.leaseFencingTerm) {
+    const winsTermTie = (recorded: TabLeaseRecord): boolean =>
+      heartbeatMessage.leaseFencingTerm === recorded.leaseFencingTerm &&
+      heartbeatMessage.tabIdentifier < recorded.leaseHolderTabId;
+    if (
+      !currentRecordedLease ||
+      heartbeatMessage.leaseFencingTerm > currentRecordedLease.leaseFencingTerm ||
+      currentRecordedLease.leaseHolderTabId === heartbeatMessage.tabIdentifier ||
+      winsTermTie(currentRecordedLease)
+    ) {
       this.leaseStateMap.set(this.collectionId, {
         collectionId: this.collectionId,
         leaseHolderTabId: heartbeatMessage.tabIdentifier,
@@ -315,15 +326,17 @@ export class MultiTabCoordinator {
       this.tabLeaseMetadata.leaseFencingTerm = heartbeatMessage.leaseFencingTerm;
     }
 
-    // Fencing check: if remote peer has a strictly higher fencing term, demote local tab
-    if (heartbeatMessage.leaseFencingTerm > this.activeFencingTerm) {
-      this.activeFencingTerm = heartbeatMessage.leaseFencingTerm;
-
-      if (this.currentRole === "primary") {
-        this.currentRole = "follower";
-        this.stopHeartbeatBroadcast();
-        this.notifyRoleChange("follower");
-      }
+    // Fencing check: a remote primary with a strictly higher term, or with the same term and a
+    // smaller tab identifier, demotes the local tab.
+    const higherTerm = heartbeatMessage.leaseFencingTerm > this.activeFencingTerm;
+    const sameTermTieLost =
+      heartbeatMessage.leaseFencingTerm === this.activeFencingTerm &&
+      heartbeatMessage.tabIdentifier < this.tabIdentifier;
+    if (higherTerm) this.activeFencingTerm = heartbeatMessage.leaseFencingTerm;
+    if ((higherTerm || sameTermTieLost) && this.currentRole === "primary") {
+      this.currentRole = "follower";
+      this.stopHeartbeatBroadcast();
+      this.notifyRoleChange("follower");
     }
   }
 

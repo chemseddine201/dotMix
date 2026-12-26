@@ -55,6 +55,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   private storeBackend?: StoreBackend | undefined;
   public isBackpressure: boolean = false;
   private multiTabCoordinator?: MultiTabCoordinator | undefined;
+  private ownsMultiTabCoordinator = false;
   private activeSyncChannel?: SyncChannel | undefined;
   private detachChannel?: (() => void) | undefined;
   private readonly boundSyncEngine?: SyncEngineType | undefined;
@@ -138,6 +139,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     this.storeBackend = storageContext.storeBackend;
     this.engineInstance = storageContext.engineInstance;
     this.multiTabCoordinator = storageContext.multiTabCoordinator;
+    this.ownsMultiTabCoordinator = storageContext.ownsMultiTabCoordinator === true;
     this.activeSyncChannel = storageContext.activeSyncChannel;
     this.detachChannel = storageContext.detachChannel;
 
@@ -486,7 +488,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     await this.ready;
     this.detachChannel?.();
     this.unregisterSyncStore?.();
-    this.multiTabCoordinator?.dispose();
+    if (this.ownsMultiTabCoordinator) this.multiTabCoordinator?.dispose();
     if (this.storeBackend) await this.storeBackend.close();
   }
 }

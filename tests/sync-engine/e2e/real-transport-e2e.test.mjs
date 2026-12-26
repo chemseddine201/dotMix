@@ -1,6 +1,7 @@
 /* global setTimeout */
-// Two replicated collections converge over a real transport (SY-1): a real WebSocket connection
-// (Node's WebSocket client, TCP) to a relay server in front of the reference coordinator. Nothing here
+// Two replicated collections converge over real transports (SY-1): Node's BroadcastChannel, and a
+// real WebSocket connection (Node's WebSocket client, TCP) to a relay server in front of the
+// reference coordinator. Nothing here
 // is a mock channel: the adapter is reached only through syncCollection({ syncEngine }) as an
 // application would, the transports are the package's own, and every operation is signed by its
 // replica and verified by the other one.
@@ -8,6 +9,7 @@ import { afterEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   AuthenticatedWebSocketTransport,
+  BroadcastChannelSyncTransport,
   MemoryDriver,
   MemoryStoreBackend,
   SyncEngine,
@@ -76,6 +78,19 @@ async function exerciseConvergence(alpha, beta) {
 }
 
 describe("replicated sync end to end over real transports (SY-1)", () => {
+  it("BroadcastChannel: two replicas exchange signed operations and converge", async () => {
+    const collectionId = "e2e-broadcast";
+    const coordinator = new SyncReferenceCoordinator({ collectionId });
+    await coordinator.initialize();
+    // Node's own BroadcastChannel; the transport's tab coordinator takes its lease at boot, which
+    // is what makes its principal authenticated (SY-2).
+    const channelFor = (tab) => new BroadcastChannelSyncTransport({ collectionId, tabIdentifier: tab, channelName: "e2e-broadcast-channel" });
+    const alpha = await openReplica("alpha", collectionId, channelFor("tab-alpha"));
+    const beta = await openReplica("beta", collectionId, channelFor("tab-beta"));
+    await formCluster(coordinator, alpha, [beta]);
+    await exerciseConvergence(alpha, beta);
+  });
+
   it("WebSocket: two replicas converge through the coordinator relay, and server acks drain the outbox", async () => {
     const collectionId = "e2e-websocket";
     const coordinator = new SyncReferenceCoordinator({ collectionId });
