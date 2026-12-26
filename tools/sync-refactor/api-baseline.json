@@ -902,7 +902,7 @@
     },
     "recoverFromStoreOnBoot": {
       "kind": "function",
-      "source": "c09b0db994c43f73c706b594a567e31468f586ff9d0328db5be23f000fc70fd6"
+      "source": "052b46d60faadeb3b1339f258b4e3e246023270a40e370ccf0cb84ba45a47ee6"
     },
     "reqToPromise": {
       "kind": "function",
@@ -2039,7 +2039,7 @@
     },
     "recoverFromStoreOnBoot": {
       "kind": "function",
-      "source": "c09b0db994c43f73c706b594a567e31468f586ff9d0328db5be23f000fc70fd6"
+      "source": "052b46d60faadeb3b1339f258b4e3e246023270a40e370ccf0cb84ba45a47ee6"
     }
   },
   "storage/idb-schema.js": {
@@ -2159,7 +2159,7 @@
     },
     "recoverFromStoreOnBoot": {
       "kind": "function",
-      "source": "c09b0db994c43f73c706b594a567e31468f586ff9d0328db5be23f000fc70fd6"
+      "source": "052b46d60faadeb3b1339f258b4e3e246023270a40e370ccf0cb84ba45a47ee6"
     },
     "revalidateFencingAndMembership": {
       "kind": "function",
@@ -2329,7 +2329,7 @@
     },
     "recoverFromStoreOnBoot": {
       "kind": "function",
-      "source": "c09b0db994c43f73c706b594a567e31468f586ff9d0328db5be23f000fc70fd6"
+      "source": "052b46d60faadeb3b1339f258b4e3e246023270a40e370ccf0cb84ba45a47ee6"
     },
     "reqToPromise": {
       "kind": "function",
