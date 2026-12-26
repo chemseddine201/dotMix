@@ -786,7 +786,7 @@
     },
     "ingestEpochTransitionCertificate": {
       "kind": "function",
-      "source": "9a1989b176c0b20eaab3a0b6484976f42d5884775466a828450535aeb0727913"
+      "source": "709b6f78c7018517d5816d6d69f0acc1f3ac6013e79c195adb4a24816226d4a5"
     },
     "ingestRemoteOperation": {
       "kind": "function",
@@ -1387,7 +1387,7 @@
     },
     "ingestEpochTransitionCertificate": {
       "kind": "function",
-      "source": "9a1989b176c0b20eaab3a0b6484976f42d5884775466a828450535aeb0727913"
+      "source": "709b6f78c7018517d5816d6d69f0acc1f3ac6013e79c195adb4a24816226d4a5"
     },
     "installEpochCertificate": {
       "kind": "function",
@@ -1657,7 +1657,7 @@
     },
     "ingestEpochTransitionCertificate": {
       "kind": "function",
-      "source": "9a1989b176c0b20eaab3a0b6484976f42d5884775466a828450535aeb0727913"
+      "source": "709b6f78c7018517d5816d6d69f0acc1f3ac6013e79c195adb4a24816226d4a5"
     },
     "ingestRemoteOperation": {
       "kind": "function",
@@ -1835,7 +1835,7 @@
     },
     "ingestEpochTransitionCertificate": {
       "kind": "function",
-      "source": "9a1989b176c0b20eaab3a0b6484976f42d5884775466a828450535aeb0727913"
+      "source": "709b6f78c7018517d5816d6d69f0acc1f3ac6013e79c195adb4a24816226d4a5"
     },
     "installEpochCertificate": {
       "kind": "function",

@@ -10,6 +10,7 @@ import {
   signPayloadAsync,
   verifySignatureAsync,
   validateEpochMembershipCertificate,
+  validateTransitionCertificateInvariants,
 } from "./preverify.js";
 import { planClusterExportReplay, executeReplayPlan } from "./replay.js";
 import {
@@ -120,74 +121,9 @@ export async function ingestEpochTransitionCertificate(
       };
     }
 
-    // Risk D-1 (Permanent Case 2): Non-member check
-    if (!(engine.meta.replicaId in engine.meta.epochCertificate.memberBindings)) {
-      return {
-        ok: false,
-        code: "SYNC_CERTIFICATE_NOT_A_MEMBER",
-        detail: `Receiving replica ${engine.meta.replicaId} is not a member of current certificate`,
-      };
-    }
-
-    const currentCoordId = engine.meta.epochCertificate.coordinatorReplicaId;
-    const currentCoordBinding = engine.meta.epochCertificate.memberBindings[currentCoordId];
-
-    if (!currentCoordBinding || !cert.coordinatorSignature) {
-      return {
-        ok: false,
-        code: "SYNC_CERTIFICATE_SIGNATURE_INVALID",
-        detail: "Current coordinator binding missing or signature missing on transition certificate",
-      };
-    }
-
-    const signingPayload = computeCertificateSigningPayload(cert);
-    const isValidSig = await verifySignatureAsync(
-      signingPayload,
-      cert.coordinatorSignature,
-      currentCoordBinding.authorPublicKeyHex,
-      currentCoordBinding.signingAlgorithm ?? "Ed25519"
-    );
-
-    if (!isValidSig) {
-      return {
-        ok: false,
-        code: "SYNC_CERTIFICATE_SIGNATURE_INVALID",
-        detail: `Coordinator signature verification failed against current coordinator ${currentCoordId}`,
-      };
-    }
-
-    // G32-1 & Risk D-1 (Permanent Case 1): Monotonicity check on listed streams
-    for (const [streamKey, currentFloor] of Object.entries(engine.meta.epochCertificate.baselineStableFrontier)) {
-      if (!(streamKey in cert.baselineStableFrontier)) continue;
-      const newFloor = cert.baselineStableFrontier[streamKey] ?? 0;
-      if (newFloor < currentFloor) {
-        return {
-          ok: false,
-          code: "SYNC_CERTIFICATE_FLOOR_REGRESSION",
-          detail: `Baseline floor for stream ${streamKey} decreased from ${currentFloor} to ${newFloor}`,
-        };
-      }
-    }
-
-    // Readiness: new floor must be <= localDurableFrontier for every stream in new certificate
-    for (const [streamKey, newFloor] of Object.entries(cert.baselineStableFrontier)) {
-      const durable = engine.meta.frontiers.localDurableFrontier[streamKey] ?? 0;
-      if (newFloor > durable) {
-        return {
-          ok: false,
-          code: "SYNC_EPOCH_TRANSITION_NOT_READY",
-          detail: `Baseline floor ${newFloor} for stream ${streamKey} exceeds local durable frontier ${durable}`,
-        };
-      }
-      const currentFloor = engine.meta.epochCertificate.baselineStableFrontier[streamKey] ?? 0;
-      if (newFloor < currentFloor) {
-        return {
-          ok: false,
-          code: "SYNC_CERTIFICATE_FLOOR_REGRESSION",
-          detail: `Baseline floor for stream ${streamKey} decreased from ${currentFloor} to ${newFloor}`,
-        };
-      }
-    }
+    // Membership, current-coordinator signature, floor monotonicity and durable readiness.
+    const invariants = await validateTransitionCertificateInvariants(engine.meta, cert);
+    if (!invariants.ok) return { ok: false, code: invariants.code, detail: invariants.detail };
 
     const baselineSnap = commitBaselineSnapshot(
       engine.meta,
