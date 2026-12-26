@@ -13,10 +13,13 @@ import {
 } from "./envelope.js";
 import { createBroadcastPrincipal } from "./principal.js";
 import { MultiTabCoordinator, type MultiTabCoordinatorOptions } from "./multi-tab.js";
+import { runIsolatedListener, type TransportErrorHandler } from "./transport-errors.js";
 
 export interface BroadcastTransportOptions extends MultiTabCoordinatorOptions {
   readonly channelName?: string | undefined;
   readonly broadcastChannelFactory?: ((channelName: string) => BroadcastChannel) | undefined;
+  /** Receives a listener that threw or rejected (the other listeners still run). */
+  readonly onTransportError?: TransportErrorHandler | undefined;
 }
 
 export class BroadcastChannelSyncTransport implements SyncChannel {
@@ -30,9 +33,11 @@ export class BroadcastChannelSyncTransport implements SyncChannel {
     (envelope: WireEnvelope, principal: TransportChannelPrincipal) => Promise<void> | void
   >();
   private isClosed = false;
+  private readonly onTransportError?: TransportErrorHandler | undefined;
 
   constructor(options: BroadcastTransportOptions) {
     this.coordinator = new MultiTabCoordinator(options);
+    this.onTransportError = options.onTransportError;
     const channelName = options.channelName ?? `dotmix_sync_broadcast_${options.collectionId}`;
 
     if (options.broadcastChannelFactory) {
@@ -118,11 +123,7 @@ export class BroadcastChannelSyncTransport implements SyncChannel {
       );
 
       for (const listener of this.envelopeListeners) {
-        try {
-          void Promise.resolve(listener(decodedEnvelope, principal)).catch(() => undefined);
-        } catch {
-          // Suppress unhandled listener error
-        }
+        runIsolatedListener(() => listener(decodedEnvelope, principal), "broadcast", this.onTransportError);
       }
       return;
     }
@@ -131,11 +132,7 @@ export class BroadcastChannelSyncTransport implements SyncChannel {
     const candidatePacket = rawMessage as Partial<SyncPacket>;
     if (Array.isArray(candidatePacket.mutations) || Array.isArray(candidatePacket.acks)) {
       for (const handler of this.legacyPacketHandlers) {
-        try {
-          void Promise.resolve(handler(rawMessage as SyncPacket)).catch(() => undefined);
-        } catch {
-          // Suppress unhandled handler error
-        }
+        runIsolatedListener(() => handler(rawMessage as SyncPacket), "broadcast", this.onTransportError);
       }
     }
   }

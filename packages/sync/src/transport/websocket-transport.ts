@@ -14,6 +14,7 @@ import {
 } from "./envelope.js";
 import { createWebSocketPrincipal } from "./principal.js";
 import type { StreamRangeRequest } from "../protocol/antientropy.js";
+import { runIsolatedListener, type TransportErrorHandler } from "./transport-errors.js";
 
 export interface WebSocketTransportOptions {
   readonly serverWebSocketUrl?: string | undefined;
@@ -26,6 +27,8 @@ export interface WebSocketTransportOptions {
   readonly handshakeToken?: string | undefined;
   readonly getResumeRangeRequests?: (() => StreamRangeRequest[]) | undefined;
   readonly webSocketFactory?: ((targetUrl: string) => WebSocket) | undefined;
+  /** Receives a listener that threw or rejected (the other listeners still run). */
+  readonly onTransportError?: TransportErrorHandler | undefined;
 }
 
 export class AuthenticatedWebSocketTransport implements SyncChannel {
@@ -39,6 +42,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
   private readonly handshakeToken?: string | undefined;
   private readonly getResumeRangeRequests?: (() => StreamRangeRequest[]) | undefined;
   private readonly webSocketFactory?: ((targetUrl: string) => WebSocket) | undefined;
+  private readonly onTransportError?: TransportErrorHandler | undefined;
 
   private activeWebSocket: WebSocket | null = null;
   private outgoingEnvelopeQueue: WireEnvelope[] = [];
@@ -63,6 +67,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
     this.handshakeToken = options.handshakeToken;
     this.getResumeRangeRequests = options.getResumeRangeRequests;
     this.webSocketFactory = options.webSocketFactory;
+    this.onTransportError = options.onTransportError;
 
     this.setupSocket();
   }
@@ -237,11 +242,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
       if (decodeResult.ok) {
         const principal = this.getPrincipal();
         for (const listener of this.envelopeListeners) {
-          try {
-            void Promise.resolve(listener(decodeResult.value, principal)).catch(() => undefined);
-          } catch {
-            // Suppress unhandled listener error
-          }
+          runIsolatedListener(() => listener(decodeResult.value, principal), "websocket", this.onTransportError);
         }
         return;
       }
@@ -250,11 +251,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
       const candidatePacket = parsedJson as Partial<SyncPacket>;
       if (Array.isArray(candidatePacket.mutations) || Array.isArray(candidatePacket.acks)) {
         for (const handler of this.legacyPacketHandlers) {
-          try {
-            void Promise.resolve(handler(parsedJson as SyncPacket)).catch(() => undefined);
-          } catch {
-            // Suppress unhandled handler error
-          }
+          runIsolatedListener(() => handler(parsedJson as SyncPacket), "websocket", this.onTransportError);
         }
       }
     } catch {

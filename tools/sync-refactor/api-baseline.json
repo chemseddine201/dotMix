@@ -290,11 +290,11 @@
     },
     "AuthenticatedWebSocketTransport": {
       "kind": "function",
-      "source": "0a90f14ecbd105a8d8f28ff30adc26d4918fbb665aa1751be90771e5130d5369"
+      "source": "4fb3f17a81d9c7a152b7c58596ccfea56a74883609515408196b32716eb74a78"
     },
     "BroadcastChannelSyncTransport": {
       "kind": "function",
-      "source": "3bedd66f271f64ee15ae0a1910b5352be3d53e4c6329d59330e165ad562cf160"
+      "source": "053dda944426cf80ed4d3438cbda6247985c55677a044b041a34528f65692437"
     },
     "BroadcastChannelTransport": {
       "kind": "function",
@@ -338,7 +338,7 @@
     },
     "HttpSyncTransport": {
       "kind": "function",
-      "source": "25554a0a0b2aa23fbfefe12a0ba8ccd1c54c233b7600b0833f23c103a25ead19"
+      "source": "8ffc144c30e52debf8aab04817b8e6c5124bf4c24f8d58d7be89d3454aaabca0"
     },
     "IndexedDbDriver": {
       "kind": "function",
@@ -1063,6 +1063,14 @@
     "electSharedStorePrimary": {
       "kind": "function",
       "source": "a5a023c179f4bc95e81cd2c621b793d14d68f2af53ac01454a3e3c9fd6a7d3bf"
+    },
+    "reportTransportError": {
+      "kind": "function",
+      "source": "3863aa9ddeb51445fa99e39c5a89f6ad1fcb3f48c8a82a0ce7cda13607f5ade4"
+    },
+    "runIsolatedListener": {
+      "kind": "function",
+      "source": "91ca8d053a0b111f3e351d94ea60936c87d55113b1d998e127ae96c7a533cf57"
     }
   },
   "migration/finalize.js": {
@@ -2423,7 +2431,7 @@
   "transport/broadcast-transport.js": {
     "BroadcastChannelSyncTransport": {
       "kind": "function",
-      "source": "3bedd66f271f64ee15ae0a1910b5352be3d53e4c6329d59330e165ad562cf160"
+      "source": "053dda944426cf80ed4d3438cbda6247985c55677a044b041a34528f65692437"
     }
   },
   "transport/envelope.js": {
@@ -2439,21 +2447,21 @@
   "transport/http-transport.js": {
     "HttpSyncTransport": {
       "kind": "function",
-      "source": "25554a0a0b2aa23fbfefe12a0ba8ccd1c54c233b7600b0833f23c103a25ead19"
+      "source": "8ffc144c30e52debf8aab04817b8e6c5124bf4c24f8d58d7be89d3454aaabca0"
     }
   },
   "transport/index.js": {
     "AuthenticatedWebSocketTransport": {
       "kind": "function",
-      "source": "0a90f14ecbd105a8d8f28ff30adc26d4918fbb665aa1751be90771e5130d5369"
+      "source": "4fb3f17a81d9c7a152b7c58596ccfea56a74883609515408196b32716eb74a78"
     },
     "BroadcastChannelSyncTransport": {
       "kind": "function",
-      "source": "3bedd66f271f64ee15ae0a1910b5352be3d53e4c6329d59330e165ad562cf160"
+      "source": "053dda944426cf80ed4d3438cbda6247985c55677a044b041a34528f65692437"
     },
     "HttpSyncTransport": {
       "kind": "function",
-      "source": "25554a0a0b2aa23fbfefe12a0ba8ccd1c54c233b7600b0833f23c103a25ead19"
+      "source": "8ffc144c30e52debf8aab04817b8e6c5124bf4c24f8d58d7be89d3454aaabca0"
     },
     "MultiTabCoordinator": {
       "kind": "function",
@@ -2498,6 +2506,14 @@
     "electSharedStorePrimary": {
       "kind": "function",
       "source": "a5a023c179f4bc95e81cd2c621b793d14d68f2af53ac01454a3e3c9fd6a7d3bf"
+    },
+    "reportTransportError": {
+      "kind": "function",
+      "source": "3863aa9ddeb51445fa99e39c5a89f6ad1fcb3f48c8a82a0ce7cda13607f5ade4"
+    },
+    "runIsolatedListener": {
+      "kind": "function",
+      "source": "91ca8d053a0b111f3e351d94ea60936c87d55113b1d998e127ae96c7a533cf57"
     }
   },
   "transport/multi-tab.js": {
@@ -2527,7 +2543,7 @@
   "transport/websocket-transport.js": {
     "AuthenticatedWebSocketTransport": {
       "kind": "function",
-      "source": "0a90f14ecbd105a8d8f28ff30adc26d4918fbb665aa1751be90771e5130d5369"
+      "source": "4fb3f17a81d9c7a152b7c58596ccfea56a74883609515408196b32716eb74a78"
     }
   },
   "types.js": {}

@@ -13,6 +13,7 @@ import {
 } from "./envelope.js";
 import { createHttpPrincipal } from "./principal.js";
 import type { StreamRangeRequest, StreamRangeResponse } from "../protocol/antientropy.js";
+import { runIsolatedListener, type TransportErrorHandler } from "./transport-errors.js";
 
 export interface HttpTransportOptions {
   readonly endpointUrl: string;
@@ -23,6 +24,8 @@ export interface HttpTransportOptions {
   readonly batchIntervalMilliseconds?: number | undefined;
   readonly customFetchFunction?: typeof fetch | undefined;
   readonly customHeaders?: Record<string, string> | undefined;
+  /** Receives a listener that threw or rejected (the other listeners still run). */
+  readonly onTransportError?: TransportErrorHandler | undefined;
 }
 
 export class HttpSyncTransport implements SyncChannel {
@@ -36,6 +39,7 @@ export class HttpSyncTransport implements SyncChannel {
   private readonly batchIntervalMilliseconds: number;
   private readonly performFetch: typeof fetch;
   private readonly customHeaders: Record<string, string>;
+  private readonly onTransportError?: TransportErrorHandler | undefined;
 
   private outgoingEnvelopes: WireEnvelope[] = [];
   private batchFlushTimer: unknown = null;
@@ -54,6 +58,7 @@ export class HttpSyncTransport implements SyncChannel {
     this.bearerSessionToken = options.bearerSessionToken;
     this.batchIntervalMilliseconds = options.batchIntervalMilliseconds ?? 50;
     this.customHeaders = options.customHeaders ?? {};
+    this.onTransportError = options.onTransportError;
     this.performFetch =
       options.customFetchFunction ??
       (typeof fetch !== "undefined" ? fetch : (null as unknown as typeof fetch));
@@ -179,11 +184,7 @@ export class HttpSyncTransport implements SyncChannel {
       const decodeResult = decodeWireEnvelope(rawEnvelope);
       if (decodeResult.ok) {
         for (const listener of this.envelopeListeners) {
-          try {
-            void Promise.resolve(listener(decodeResult.value, principal)).catch(() => undefined);
-          } catch {
-            // Suppress unhandled listener error
-          }
+          runIsolatedListener(() => listener(decodeResult.value, principal), "http", this.onTransportError);
         }
       }
     }
