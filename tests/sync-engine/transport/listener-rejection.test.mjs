@@ -1,8 +1,8 @@
 /* global process */
-// Known defect (open): a rejected promise from an async envelope listener escapes every transport as an
-// unhandled rejection, although each call site says listener errors are suppressed. Under Node's default
-// --unhandled-rejections=throw that ends the process. Kept as todo until the owner decides on the fix,
-// because fixing it changes three class sources recorded in tools/sync-refactor/api-baseline.json.
+// Regression test: a rejected promise from an async listener must stay inside the transport, as every call
+// site says ("Suppress unhandled listener error"). Before the fix it escaped as an unhandled rejection,
+// which under Node's default --unhandled-rejections=throw ends the process. Each case runs in a child
+// process so the unhandled rejection can be observed. Other listeners must still run synchronously.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
@@ -19,10 +19,18 @@ function runWith(kind) {
 }
 
 describe("async listener rejections stay inside the transport", () => {
-  for (const kind of ["websocket", "http", "broadcast"]) {
-    it(`${kind}: a rejecting async envelope listener does not produce an unhandled rejection`, { todo: "open defect: void listener() inside try/catch does not catch async rejections" }, () => {
+  const cases = [
+    ["websocket", "envelope listener"],
+    ["websocket-legacy", "legacy packet handler"],
+    ["http", "envelope listener"],
+    ["broadcast", "envelope listener"],
+    ["broadcast-legacy", "legacy packet handler"],
+  ];
+  for (const [kind, what] of cases) {
+    it(`${kind}: a rejecting async ${what} produces no unhandled rejection and the next listener still runs synchronously`, () => {
       const result = runWith(kind);
       assert.equal(result.status, 0, result.output);
+      assert.match(result.output, /escaped=0 callsRightAfterDelivery=1/);
     });
   }
 });

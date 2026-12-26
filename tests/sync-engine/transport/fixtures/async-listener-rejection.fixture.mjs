@@ -1,6 +1,8 @@
 /* global console, process, setTimeout */
-// Child process for listener-rejection.test.mjs: registers an async listener that rejects on one transport,
-// delivers one valid envelope, and exits 0 only if the rejection did not escape as an unhandled rejection.
+// Child process for listener-rejection.test.mjs: registers a rejecting async listener (envelope listener, or
+// legacy packet handler for the "-legacy" kinds) and a second recording listener on one transport, delivers
+// one message, and exits 0 only if the rejection did not escape as an unhandled rejection and the second
+// listener was called synchronously during delivery.
 import { AuthenticatedWebSocketTransport } from "../../../../packages/sync/dist/transport/websocket-transport.js";
 import { HttpSyncTransport } from "../../../../packages/sync/dist/transport/http-transport.js";
 import { BroadcastChannelSyncTransport } from "../../../../packages/sync/dist/transport/broadcast-transport.js";
@@ -13,31 +15,50 @@ process.on("unhandledRejection", () => {
 const rejecting = async () => {
   throw new Error("async listener failed");
 };
+let calls = 0;
+const recording = () => {
+  calls += 1;
+};
+const register = (transport, legacy) => {
+  if (legacy) {
+    transport.onReceive(rejecting);
+    transport.onReceive(recording);
+  } else {
+    transport.onReceiveEnvelope(rejecting);
+    transport.onReceiveEnvelope(recording);
+  }
+};
 
 const kind = process.argv[2];
+const legacy = kind.endsWith("-legacy");
+const legacyPacket = { mutations: [] };
 let transport;
-if (kind === "websocket") {
+let callsRightAfterDelivery;
+if (kind.startsWith("websocket")) {
   const sockets = createSocketFactory();
   transport = new AuthenticatedWebSocketTransport({ collectionId: "items", localReplicaId: "l", webSocketFactory: sockets.factory });
-  transport.onReceiveEnvelope(rejecting);
+  register(transport, legacy);
   sockets.last.open();
-  sockets.last.deliver(JSON.stringify(serverAckEnvelope()));
+  sockets.last.deliver(JSON.stringify(legacy ? legacyPacket : serverAckEnvelope()));
+  callsRightAfterDelivery = calls;
 } else if (kind === "http") {
   const stub = createFetchStub();
   stub.respondOnce(() => jsonResponse({ incomingEnvelopes: [serverAckEnvelope()] }));
   transport = new HttpSyncTransport({ endpointUrl: "https://sync", collectionId: "items", localReplicaId: "l", customFetchFunction: stub.fetch });
-  transport.onReceiveEnvelope(rejecting);
+  register(transport, false);
   await transport.sendEnvelope(serverAckEnvelope());
   await transport.flushBatch();
-} else if (kind === "broadcast") {
+  callsRightAfterDelivery = calls;
+} else if (kind.startsWith("broadcast")) {
   const hub = createBroadcastHub();
   transport = new BroadcastChannelSyncTransport({ collectionId: "items", tabIdentifier: "tab-a", broadcastChannelFactory: hub.factory });
-  transport.onReceiveEnvelope(rejecting);
-  hub.inject("dotmix_sync_broadcast_items", serverAckEnvelope());
+  register(transport, legacy);
+  hub.inject("dotmix_sync_broadcast_items", legacy ? legacyPacket : serverAckEnvelope());
+  callsRightAfterDelivery = calls;
 } else {
   throw new Error(`unknown transport ${kind}`);
 }
 await new Promise((resolve) => setTimeout(resolve, 20));
 transport.close();
-console.log(`escaped=${escaped}`);
-process.exit(escaped === 0 ? 0 : 1);
+console.log(`escaped=${escaped} callsRightAfterDelivery=${callsRightAfterDelivery}`);
+process.exit(escaped === 0 && callsRightAfterDelivery === 1 ? 0 : 1);

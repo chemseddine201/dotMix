@@ -180,7 +180,7 @@ export class HttpSyncTransport implements SyncChannel {
       if (decodeResult.ok) {
         for (const listener of this.envelopeListeners) {
           try {
-            void listener(decodeResult.value, principal);
+            void Promise.resolve(listener(decodeResult.value, principal)).catch(() => undefined);
           } catch {
             // Suppress unhandled listener error
           }

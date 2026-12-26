@@ -238,7 +238,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
         const principal = this.getPrincipal();
         for (const listener of this.envelopeListeners) {
           try {
-            void listener(decodeResult.value, principal);
+            void Promise.resolve(listener(decodeResult.value, principal)).catch(() => undefined);
           } catch {
             // Suppress unhandled listener error
           }
@@ -251,7 +251,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
       if (Array.isArray(candidatePacket.mutations) || Array.isArray(candidatePacket.acks)) {
         for (const handler of this.legacyPacketHandlers) {
           try {
-            void handler(parsedJson as SyncPacket);
+            void Promise.resolve(handler(parsedJson as SyncPacket)).catch(() => undefined);
           } catch {
             // Suppress unhandled handler error
           }

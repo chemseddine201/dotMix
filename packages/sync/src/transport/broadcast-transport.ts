@@ -119,7 +119,7 @@ export class BroadcastChannelSyncTransport implements SyncChannel {
 
       for (const listener of this.envelopeListeners) {
         try {
-          void listener(decodedEnvelope, principal);
+          void Promise.resolve(listener(decodedEnvelope, principal)).catch(() => undefined);
         } catch {
           // Suppress unhandled listener error
         }
@@ -132,7 +132,7 @@ export class BroadcastChannelSyncTransport implements SyncChannel {
     if (Array.isArray(candidatePacket.mutations) || Array.isArray(candidatePacket.acks)) {
       for (const handler of this.legacyPacketHandlers) {
         try {
-          void handler(rawMessage as SyncPacket);
+          void Promise.resolve(handler(rawMessage as SyncPacket)).catch(() => undefined);
         } catch {
           // Suppress unhandled handler error
         }
