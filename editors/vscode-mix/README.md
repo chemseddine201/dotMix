@@ -18,8 +18,10 @@ npm run build
 # Package and install
 cd editors/vscode-mix
 npm run package
-code --install-extension vscode-mix-0.2.0.vsix --force
+code --install-extension vscode-mix-*.vsix --force
 ```
+
+`vscode-mix-*.vsix` stands for the file that `npm run package` just wrote (its name carries the extension's version). Remove older `.vsix` files from the folder first; in Windows PowerShell, type the file name instead.
 
 Then run **Developer: Reload Window**. TypeScript projects also need `src/env.d.ts` with `/// <reference types="@dotmix/runtime/client" />` (`mix create --ts` adds it).
 

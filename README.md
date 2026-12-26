@@ -121,8 +121,10 @@ cd editors/vscode-mix
 npm run package
 
 # Install it, replacing any older version
-code --install-extension vscode-mix-0.5.0.vsix --force
+code --install-extension vscode-mix-*.vsix --force
 ```
+
+`vscode-mix-*.vsix` stands for the file that `npm run package` just wrote (its name carries the extension's version). Remove older `.vsix` files from the folder first; in Windows PowerShell, type the file name instead.
 
 Then run **Developer: Reload Window** (Ctrl+Shift+P, or Cmd+Shift+P on macOS).
 
