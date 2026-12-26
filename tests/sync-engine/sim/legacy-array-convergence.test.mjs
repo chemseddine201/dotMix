@@ -1,3 +1,4 @@
+/* global process */
 // Seeded simulation of the legacy v1 ReplicableArray (the CRDT behind legacy syncCollection): replicas make
 // local edits, every operation is broadcast with causal delivery, random interleaving and duplication, and
 // every replica must end with the same items. Remote application mirrors syncCollection's applyRemoteMutation.

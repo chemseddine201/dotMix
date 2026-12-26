@@ -1,3 +1,4 @@
+/* global process */
 // Known defect (open): a rejected promise from an async envelope listener escapes every transport as an
 // unhandled rejection, although each call site says listener errors are suppressed. Under Node's default
 // --unhandled-rejections=throw that ends the process. Kept as todo until the owner decides on the fix,

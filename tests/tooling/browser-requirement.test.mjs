@@ -1,3 +1,4 @@
+/* global process */
 // MIX_REQUIRE_BROWSER=1 turns a skipped real-browser suite into a failure.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";

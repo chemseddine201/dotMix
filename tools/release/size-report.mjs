@@ -1,4 +1,4 @@
-/* global process, console */
+/* global process, console, Buffer */
 // Size report (report only, never fails, never writes budgets): what a user downloads and what they ship.
 //
 //   node tools/release/size-report.mjs                 table for every public package with a dist

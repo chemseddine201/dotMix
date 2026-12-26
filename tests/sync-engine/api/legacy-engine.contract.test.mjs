@@ -1,3 +1,4 @@
+/* global setImmediate, setTimeout, structuredClone */
 // Contract tests for the legacy v1 SyncEngine with legacy syncCollection and syncSignal, wired over paired
 // MockTransportChannels: replication and acks, offline queueing, server rejection rollback, duplicate
 // packets, restart from the driver, peer watermarks and compaction, send failures and teardown.

@@ -1,3 +1,4 @@
+/* global structuredClone */
 // Deterministic test doubles for the environment the sync transports run in (sockets, fetch, broadcast
 // channels). They stand in for the browser/network only; the transports under test are the real dist code.
 import { PROTOCOL_VERSION } from "../../../packages/sync/dist/protocol/types.js";

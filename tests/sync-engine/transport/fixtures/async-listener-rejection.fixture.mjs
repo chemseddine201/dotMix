@@ -1,3 +1,4 @@
+/* global console, process, setTimeout */
 // Child process for listener-rejection.test.mjs: registers an async listener that rejects on one transport,
 // delivers one valid envelope, and exits 0 only if the rejection did not escape as an unhandled rejection.
 import { AuthenticatedWebSocketTransport } from "../../../../packages/sync/dist/transport/websocket-transport.js";

@@ -1,3 +1,4 @@
+/* global queueMicrotask, setTimeout, structuredClone */
 // Deterministic doubles for the browser storage APIs the legacy drivers use: indexedDB (object stores with
 // keyPath, transactions, injected request faults, close), localStorage (quota, corrupt values) and OPFS
 // (directory handles, writable streams that commit on close, injected faults). Only the environment is
