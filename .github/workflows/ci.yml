@@ -49,3 +49,39 @@ jobs:
 
       - name: Enforce bundle size budgets
         run: node tools/release/measure-size.mjs --check
+
+  coverage:
+    # Records coverage of packages/** with Node's built-in test coverage, checks the per-package gates in
+    # coverage/thresholds.json (sync gated, compiler packages report only for now) and uploads the report.
+    name: Coverage report (ubuntu-latest, Node 24)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build packages
+        run: npm run build
+
+      - name: Run test suites with coverage
+        run: npm run test:coverage
+
+      - name: Check per-package coverage gates
+        run: npm run coverage:check
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+          if-no-files-found: warn
