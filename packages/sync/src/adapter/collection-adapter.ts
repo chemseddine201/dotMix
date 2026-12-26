@@ -37,6 +37,7 @@ import {
   findWinningLiveEntry, populateInitialEntries, resolveNeighborPositions,
 } from "./projection.js";
 import { bindToSyncEngine } from "./sync-engine-binding.js";
+import { DurableCommitQueue } from "./commit-queue.js";
 import { enableAdapterRemoteSync, type RemoteSyncMode, type RemoteSyncOptions, type RemoteSyncOutcome } from "./remote-onboarding.js";
 import type { EpochMembershipCertificate, SnapshotRecord } from "../protocol/types.js";
 import {
@@ -68,14 +69,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   private committedItemsSignal = signal<readonly T[]>([]);
   private sequenceCounter = 0;
 
-  // Microtask batching queue for async durable commits
-  private scheduledCommitQueue: Array<{
-    actionTask: () => Promise<ReplicableOperation | undefined>;
-    resolve: () => void;
-    reject: (err: unknown) => void;
-    intentId?: string | undefined;
-  }> = [];
-  private microtaskBatchScheduled = false;
+  private readonly commitQueue: DurableCommitQueue;
   private batchedTransactionCounter = 0;
 
   public get transactionCount(): number { return this.batchedTransactionCounter; }
@@ -118,6 +112,20 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     }
 
     this.ready = this.bootStorageContext();
+    this.commitQueue = new DurableCommitQueue({
+      whenReady: () => this.ready,
+      countTransaction: () => { if (this.storeBackend) this.batchedTransactionCounter++; },
+      flush: (newlyCommittedOps) => flushBatchWithBackpressure(
+        this.engineInstance, this.storeBackend, this.activeSyncChannel, this.multiTabCoordinator, newlyCommittedOps,
+        () => { this.isBackpressure = true; this.statusSignal.set("error"); this.errorCodeSignal.set("SYNC_STORAGE_QUOTA_EXCEEDED"); }
+      ),
+      onFlushed: (batch) => {
+        // A successful durable flush ends the QuotaExceededError backpressure state.
+        if (this.isBackpressure) { this.isBackpressure = false; this.statusSignal.set("synced"); this.errorCodeSignal.set(undefined); }
+        this.committedItemsSignal.set(computeCommittedItems(this.engineInstance.entriesState, this.options.idField));
+        for (const item of batch) if (item.intentId) this.overlayHost.removeIntent(item.intentId);
+      },
+    });
   }
 
   private async bootStorageContext(): Promise<void> {
@@ -153,54 +161,8 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     );
   }
 
-  private scheduleDurableCommit(
-    actionTask: () => Promise<ReplicableOperation | undefined>,
-    intentId?: string
-  ): Promise<void> {
-    return new Promise<void>((resolve, reject) => {
-      this.scheduledCommitQueue.push({ actionTask, resolve, reject, intentId });
-
-      if (!this.microtaskBatchScheduled) {
-        this.microtaskBatchScheduled = true;
-        queueMicrotask(async () => {
-          this.microtaskBatchScheduled = false;
-          await this.ready;
-
-          const currentBatch = [...this.scheduledCommitQueue];
-          this.scheduledCommitQueue = [];
-          const newlyCommittedOps: ReplicableOperation[] = [];
-
-          for (const item of currentBatch) {
-            try {
-              const committedOp = await item.actionTask();
-              if (committedOp) newlyCommittedOps.push(committedOp);
-            } catch (executionError) {
-              item.reject(executionError);
-            }
-          }
-
-          if (this.storeBackend) {
-            this.batchedTransactionCounter++;
-          }
-
-          try {
-            await flushBatchWithBackpressure(
-              this.engineInstance, this.storeBackend, this.activeSyncChannel, this.multiTabCoordinator, newlyCommittedOps,
-              () => { this.isBackpressure = true; this.statusSignal.set("error"); this.errorCodeSignal.set("SYNC_STORAGE_QUOTA_EXCEEDED"); }
-            );
-            // A successful durable flush ends the QuotaExceededError backpressure state.
-            if (this.isBackpressure) { this.isBackpressure = false; this.statusSignal.set("synced"); this.errorCodeSignal.set(undefined); }
-            this.committedItemsSignal.set(computeCommittedItems(this.engineInstance.entriesState, this.options.idField));
-            for (const item of currentBatch) {
-              if (item.intentId) this.overlayHost.removeIntent(item.intentId);
-              item.resolve();
-            }
-          } catch (flushError: unknown) {
-            for (const item of currentBatch) item.reject(flushError);
-          }
-        });
-      }
-    });
+  private scheduleDurableCommit(actionTask: () => Promise<ReplicableOperation | undefined>, intentId?: string): Promise<void> {
+    return this.commitQueue.schedule(actionTask, intentId);
   }
 
   public readonly items = (): T[] => this.overlayHost.getEffectiveItems(this.committedItemsSignal());
