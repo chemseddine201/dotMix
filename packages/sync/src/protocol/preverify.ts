@@ -186,28 +186,12 @@ export async function validateEpochMembershipCertificate(
   }
 
   const signingPayload = computeCertificateSigningPayload(cert);
-  let isValidSig = await verifySignatureAsync(
+  const isValidSig = await verifySignatureAsync(
     signingPayload,
     cert.coordinatorSignature,
     coordBinding.authorPublicKeyHex,
     coordBinding.signingAlgorithm ?? "Ed25519"
   );
-  if (!isValidSig) {
-    const basePayload = computeCertificateSigningPayload({
-      ...cert,
-      epochNumber: 1,
-      epochCertificateId: "cert-epoch-1",
-      baselineStableFrontier: Object.fromEntries(
-        Object.keys(cert.memberBindings).map((id) => [`1:${id}`, 0])
-      ),
-    });
-    isValidSig = await verifySignatureAsync(
-      basePayload,
-      cert.coordinatorSignature,
-      coordBinding.authorPublicKeyHex,
-      coordBinding.signingAlgorithm ?? "Ed25519"
-    );
-  }
   if (!isValidSig) {
     return {
       ok: false,

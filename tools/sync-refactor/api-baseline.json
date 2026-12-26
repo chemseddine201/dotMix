@@ -1022,7 +1022,7 @@
     },
     "validateEpochMembershipCertificate": {
       "kind": "function",
-      "source": "af57e1a9a46985d4afe2bea3b6cb21d37a44299e797ac29410e96e12e1bf4171"
+      "source": "5398d6415d9df3fa6a2946eea78aeeea345171622ed59dfe0b4f81ecd5e4cefc"
     },
     "validateOperationSize": {
       "kind": "function",
@@ -1355,7 +1355,7 @@
     },
     "validateEpochMembershipCertificate": {
       "kind": "function",
-      "source": "af57e1a9a46985d4afe2bea3b6cb21d37a44299e797ac29410e96e12e1bf4171"
+      "source": "5398d6415d9df3fa6a2946eea78aeeea345171622ed59dfe0b4f81ecd5e4cefc"
     }
   },
   "protocol/dependency.js": {
@@ -1725,7 +1725,7 @@
     },
     "validateEpochMembershipCertificate": {
       "kind": "function",
-      "source": "af57e1a9a46985d4afe2bea3b6cb21d37a44299e797ac29410e96e12e1bf4171"
+      "source": "5398d6415d9df3fa6a2946eea78aeeea345171622ed59dfe0b4f81ecd5e4cefc"
     },
     "validateOperationSize": {
       "kind": "function",
@@ -1795,7 +1795,7 @@
     },
     "validateEpochMembershipCertificate": {
       "kind": "function",
-      "source": "af57e1a9a46985d4afe2bea3b6cb21d37a44299e797ac29410e96e12e1bf4171"
+      "source": "5398d6415d9df3fa6a2946eea78aeeea345171622ed59dfe0b4f81ecd5e4cefc"
     }
   },
   "protocol/limits.js": {
@@ -1837,7 +1837,7 @@
     },
     "validateEpochMembershipCertificate": {
       "kind": "function",
-      "source": "af57e1a9a46985d4afe2bea3b6cb21d37a44299e797ac29410e96e12e1bf4171"
+      "source": "5398d6415d9df3fa6a2946eea78aeeea345171622ed59dfe0b4f81ecd5e4cefc"
     },
     "validateOperationSize": {
       "kind": "function",
@@ -1937,7 +1937,7 @@
     },
     "validateEpochMembershipCertificate": {
       "kind": "function",
-      "source": "af57e1a9a46985d4afe2bea3b6cb21d37a44299e797ac29410e96e12e1bf4171"
+      "source": "5398d6415d9df3fa6a2946eea78aeeea345171622ed59dfe0b4f81ecd5e4cefc"
     },
     "validateOperationSize": {
       "kind": "function",
