@@ -5,6 +5,18 @@
 import type { Mutation, SyncDriver } from "../types.js";
 import { IndexedDbDriver } from "./indexeddb.js";
 
+/**
+ * Snapshot written to IndexedDB when the OPFS write or delete for a key failed. It is kept under its
+ * own key (never the plain key, which the IndexedDB-only mode uses for raw values) and is removed as
+ * soon as a later OPFS write or delete for the same key succeeds.
+ */
+interface OpfsOverride {
+  readonly value?: unknown;
+  readonly deleted?: true;
+}
+
+const overrideKey = (key: string): string => `opfs-override:${key}`;
+
 export class OpfsDriver implements SyncDriver {
   readonly name = "opfs";
   private rootDir: FileSystemDirectoryHandle | null = null;
@@ -28,6 +40,10 @@ export class OpfsDriver implements SyncDriver {
 
   async getItem<T>(key: string): Promise<T | null> {
     if (!this.rootDir) return this.fallback.getItem<T>(key);
+    // A record under the override key means the newest write or delete for this key could not reach
+    // OPFS and went to IndexedDB instead; it wins over whatever (stale) file OPFS still holds.
+    const override = await this.readOverride(key);
+    if (override) return override.deleted ? null : (override.value as T);
     try {
       const fileHandle = await this.rootDir.getFileHandle(`snapshot_${key}.json`);
       const file = await fileHandle.getFile();
@@ -48,17 +64,28 @@ export class OpfsDriver implements SyncDriver {
       await writable.write(JSON.stringify(value));
       await writable.close();
     } catch {
-      await this.fallback.setItem<T>(key, value);
+      await this.fallback.setItem<OpfsOverride>(overrideKey(key), { value });
+      return;
     }
+    await this.fallback.removeItem(overrideKey(key));
   }
 
   async removeItem(key: string): Promise<void> {
     if (!this.rootDir) return this.fallback.removeItem(key);
     try {
       await this.rootDir.removeEntry(`snapshot_${key}.json`);
-    } catch {
-      await this.fallback.removeItem(key);
+    } catch (error) {
+      if ((error as { name?: string } | null)?.name !== "NotFoundError") {
+        await this.fallback.setItem<OpfsOverride>(overrideKey(key), { deleted: true });
+        return;
+      }
     }
+    await this.fallback.removeItem(overrideKey(key));
+  }
+
+  private async readOverride(key: string): Promise<OpfsOverride | null> {
+    const override = await this.fallback.getItem<OpfsOverride>(overrideKey(key));
+    return override !== null && typeof override === "object" ? override : null;
   }
 
   async appendMutation(mutation: Mutation<unknown>): Promise<void> {

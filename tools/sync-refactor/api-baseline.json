@@ -386,7 +386,7 @@
     },
     "OpfsDriver": {
       "kind": "function",
-      "source": "2fda3cfd01c43f8e20cb48f26723296dd791699da862c3b9ba030b9a73740bbb"
+      "source": "0c30d24ca409f5208dadf061b4ccdad82c71c461366d5bf9c3ec1986874f5e22"
     },
     "PROTOCOL_FAMILY_PREFIX": {
       "kind": "string",
@@ -2385,7 +2385,7 @@
   "storage/opfs.js": {
     "OpfsDriver": {
       "kind": "function",
-      "source": "2fda3cfd01c43f8e20cb48f26723296dd791699da862c3b9ba030b9a73740bbb"
+      "source": "0c30d24ca409f5208dadf061b4ccdad82c71c461366d5bf9c3ec1986874f5e22"
     }
   },
   "transport/broadcast-transport.js": {
