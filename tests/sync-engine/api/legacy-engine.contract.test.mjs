@@ -1,7 +1,7 @@
 // Contract tests for the legacy v1 SyncEngine with legacy syncCollection and syncSignal, wired over paired
 // MockTransportChannels: replication and acks, offline queueing, server rejection rollback, duplicate
 // packets, restart from the driver, peer watermarks and compaction, send failures and teardown.
-import { describe, it } from "node:test";
+import { describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { SyncEngine, getDefaultSyncEngine } from "../../../packages/sync/dist/engine/engine.js";
 import { MockTransportChannel } from "../../../packages/sync/dist/engine/channel.js";
@@ -187,9 +187,11 @@ describe("legacy SyncEngine + syncCollection", () => {
 
 describe("legacy syncSignal", () => {
   it("replicates last-writer-wins values, keeps optimistic history and commits on ack", async () => {
+    mock.timers.enable({ apis: ["Date"], now: 1_000_000 });
     const { alice, bob } = pair();
     const aliceTheme = syncSignal("light", { key: "theme", engine: "legacy", syncEngine: alice });
     const bobTheme = syncSignal("light", { key: "theme", engine: "legacy", syncEngine: bob });
+    mock.timers.tick(10); // the edit happens after both replicas opened the signal
     aliceTheme.set("dark");
     assert.equal(aliceTheme(), "dark");
     assert.equal(aliceTheme.isPending(), true);
@@ -204,7 +206,29 @@ describe("legacy syncSignal", () => {
     assert.equal(syncSignal("ignored", { key: "theme", engine: "legacy", syncEngine: alice }), aliceTheme);
     alice.destroy();
     bob.destroy();
+    mock.timers.reset();
   });
+
+  it(
+    "applies a peer's edit made in the same millisecond in which this replica opened the signal",
+    { todo: "open finding: the opening replica's initial value gets a real mutation id; on a timestamp tie the client id decides, so the peer's edit can be dropped for good" },
+    async () => {
+      mock.timers.enable({ apis: ["Date"], now: 2_000_000 });
+      try {
+        const { alice, bob } = pair();
+        const aliceTheme = syncSignal("light", { key: "tie", engine: "legacy", syncEngine: alice });
+        mock.timers.tick(1);
+        const bobTheme = syncSignal("light", { key: "tie", engine: "legacy", syncEngine: bob });
+        aliceTheme.set("dark");
+        await settle();
+        assert.equal(bobTheme(), aliceTheme(), "both replicas show the same value");
+        alice.destroy();
+        bob.destroy();
+      } finally {
+        mock.timers.reset();
+      }
+    }
+  );
 
   it("rolls back locally or on server rejection, and commit clears history", async () => {
     const channel = new MockTransportChannel();
