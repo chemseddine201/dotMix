@@ -9,7 +9,9 @@
 
 export type TransportErrorCode =
   /** An envelope listener or legacy packet handler threw or rejected. */
-  | "SYNC_TRANSPORT_LISTENER_FAILED";
+  | "SYNC_TRANSPORT_LISTENER_FAILED"
+  /** A send failed; the envelopes stay queued and a retry is scheduled. */
+  | "SYNC_TRANSPORT_SEND_FAILED";
 
 export interface TransportErrorEvent {
   readonly code: TransportErrorCode;

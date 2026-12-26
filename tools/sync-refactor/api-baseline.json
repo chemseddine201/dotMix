@@ -338,7 +338,7 @@
     },
     "HttpSyncTransport": {
       "kind": "function",
-      "source": "8ffc144c30e52debf8aab04817b8e6c5124bf4c24f8d58d7be89d3454aaabca0"
+      "source": "3c6ff13068b2e885199458a1d0f1f5f9ec259cf10af0c1a825f2b6b5aa2167dc"
     },
     "IndexedDbDriver": {
       "kind": "function",
@@ -1071,6 +1071,14 @@
     "runIsolatedListener": {
       "kind": "function",
       "source": "91ca8d053a0b111f3e351d94ea60936c87d55113b1d998e127ae96c7a533cf57"
+    },
+    "DEFAULT_BACKOFF_MAX_MILLISECONDS": {
+      "kind": "number",
+      "value": "891937cb335016e9c7074c3781dcb1364e0c660733a8889bbeae83e6aa759be6"
+    },
+    "backoffDelayMilliseconds": {
+      "kind": "function",
+      "source": "00068e743ed43955598165050807b4c3f5b0a39915ce63a24b2b8bbaa6b328e6"
     }
   },
   "migration/finalize.js": {
@@ -2447,7 +2455,7 @@
   "transport/http-transport.js": {
     "HttpSyncTransport": {
       "kind": "function",
-      "source": "8ffc144c30e52debf8aab04817b8e6c5124bf4c24f8d58d7be89d3454aaabca0"
+      "source": "3c6ff13068b2e885199458a1d0f1f5f9ec259cf10af0c1a825f2b6b5aa2167dc"
     }
   },
   "transport/index.js": {
@@ -2461,7 +2469,7 @@
     },
     "HttpSyncTransport": {
       "kind": "function",
-      "source": "8ffc144c30e52debf8aab04817b8e6c5124bf4c24f8d58d7be89d3454aaabca0"
+      "source": "3c6ff13068b2e885199458a1d0f1f5f9ec259cf10af0c1a825f2b6b5aa2167dc"
     },
     "MultiTabCoordinator": {
       "kind": "function",
@@ -2514,6 +2522,14 @@
     "runIsolatedListener": {
       "kind": "function",
       "source": "91ca8d053a0b111f3e351d94ea60936c87d55113b1d998e127ae96c7a533cf57"
+    },
+    "DEFAULT_BACKOFF_MAX_MILLISECONDS": {
+      "kind": "number",
+      "value": "891937cb335016e9c7074c3781dcb1364e0c660733a8889bbeae83e6aa759be6"
+    },
+    "backoffDelayMilliseconds": {
+      "kind": "function",
+      "source": "00068e743ed43955598165050807b4c3f5b0a39915ce63a24b2b8bbaa6b328e6"
     }
   },
   "transport/multi-tab.js": {
