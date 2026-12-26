@@ -29,7 +29,7 @@ import type { CssCompileResult } from "@dotmix/compiler-css";
 import type { SsrOptions, SsrCompilationResult } from "./types.js";
 import { buildSsrImplicitPrimitives, escapeHtml, SSR_RUNTIME_PREAMBLE } from "./escape.js";
 import { transformSsrExpression } from "./expression-rewriter.js";
-import { createSsrEmitContext, emitSsrComponentSectionsAndChildren, emitSsrDirectiveAttributes, emitSsrDirectiveNode, renderUsedSsrHelpers, hasSsrDirectiveModifiers, rewriteBareGettersForSsr, type SsrHelperId } from "./directives/index.js";
+import { createSsrEmitContext, emitSsrComponentSectionsAndChildren, emitSsrDirectiveAttributes, emitSsrDirectiveNode, unhandledSsrNodeError, renderUsedSsrHelpers, hasSsrDirectiveModifiers, rewriteBareGettersForSsr, type SsrHelperId } from "./directives/index.js";
 import { analyzeSsrHydrationMeta } from "./directives/island-ssr.js";
 import { buildSsrSourceMap, SSR_MARK_END, SSR_MARK_MID, SSR_MARK_START, type SsrExprAnchor } from "./sourcemap-ssr.js";
 
@@ -331,8 +331,12 @@ export function compileToSsr(
         break;
       }
 
+      case "Comment":
+        // Template comments are not written to server HTML (unchanged behaviour, now explicit).
+        break;
+
       default:
-        emitSsrDirectiveNode(ssrCtx, node, shadowed);
+        if (!emitSsrDirectiveNode(ssrCtx, node, shadowed)) throw unhandledSsrNodeError(node);
         break;
     }
   }
