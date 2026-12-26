@@ -2,6 +2,10 @@
  * @dotmix/diagnostics — Common zero-dependency diagnostic error classes, codes, and spans.
  */
 
+import { CORE_DIAGNOSTIC_METADATA } from "./core-metadata.js";
+
+export { CORE_DIAGNOSTIC_METADATA } from "./core-metadata.js";
+
 export type DiagnosticSeverity = "error" | "warning" | "info";
 
 export interface SourceLocation {
@@ -197,6 +201,7 @@ export const DIRECTIVE_DIAGNOSTIC_METADATA: Readonly<Record<string, DiagnosticMe
 });
 
 export const GENERAL_DIAGNOSTIC_METADATA: Readonly<Record<string, DiagnosticMetadata>> = Object.freeze({
+  ...Object.fromEntries(CORE_DIAGNOSTIC_METADATA.map((metadata) => [metadata.code, metadata])),
   [DiagnosticCodes.MIX_ERR_INVALID_KEY]: Object.freeze({
     code: DiagnosticCodes.MIX_ERR_INVALID_KEY,
     severity: "error",
