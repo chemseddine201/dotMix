@@ -4,6 +4,9 @@
 //   node tools/coverage/check.mjs                 check coverage/lcov.info against coverage/thresholds.json
 //   node tools/coverage/check.mjs --suggest       also print each package's measured value rounded down
 //   node tools/coverage/check.mjs --lcov <file> --thresholds <file>
+//   node tools/coverage/check.mjs --ratchet-ref <git ref>         compare thresholds with the merge base (default
+//                                                               COVERAGE_RATCHET_REF, else origin/master)
+//   node tools/coverage/check.mjs --ratchet-thresholds <file>     compare thresholds with a file instead
 //
 // Rules:
 // - Every .ts file under packages/<package>/src counts. A file that no test loaded is missing from the
@@ -14,10 +17,17 @@
 // - A "gate" package fails when lines, branches or functions fall below its threshold. Thresholds only
 //   move up: when a measured value is a whole point or more above its threshold, the new value is printed.
 // - A "report" package is printed and never fails.
+// - Every packages/<name> with a src directory must be classified (gate or report with a reason).
+// - An exclusion must be verifiably re-export-only (no code of its own); anything else fails.
+// - The lcov report may hold one record per source file: a second SF for the same file fails, because it
+//   would silently overwrite the first.
+// - Ratchet: a gate threshold lower than at the reference, a gate turned into a report, or a classified
+//   package or threshold removed since the reference fails. An unreadable reference fails.
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { fileURLToPath } from "node:url";
+import { classificationFailures, exclusionFailures, ratchetFailures, readRatchetReference } from "./rules.mjs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const argumentList = process.argv.slice(2);
@@ -29,6 +39,8 @@ const lcovPath = path.resolve(repositoryRoot, optionValue("--lcov", "coverage/lc
 const thresholdsPath = path.resolve(repositoryRoot, optionValue("--thresholds", "coverage/thresholds.json"));
 const suggest = argumentList.includes("--suggest");
 const METRICS = ["lines", "branches", "functions"];
+const ratchetFile = optionValue("--ratchet-thresholds", null);
+const ratchetRef = optionValue("--ratchet-ref", process.env.COVERAGE_RATCHET_REF || "origin/master");
 const COVERAGE_IGNORE = /(node:coverage\s+(ignore|disable))|((c8|v8|istanbul)\s+ignore)/;
 
 const failures = [];
@@ -48,6 +60,7 @@ function readLcov(filePath) {
     if (key === "SF") {
       const sourcePath = toPosix(path.isAbsolute(value) ? path.relative(repositoryRoot, value) : value);
       current = { lines: [0, 0], branches: [0, 0], functions: [0, 0] };
+      if (records.has(sourcePath)) failures.push(`duplicate lcov record for ${sourcePath}: a second SF would overwrite the first`);
       records.set(sourcePath, current);
     } else if (current) {
       if (key === "LH") current.lines[0] = Number(value);
@@ -121,6 +134,16 @@ for (const sourceFile of listSourceFiles(path.join(repositoryRoot, "packages")).
   lines.forEach((line, index) => {
     if (COVERAGE_IGNORE.test(line)) failures.push(`coverage-ignore comment at ${sourceFile}:${index + 1}`);
   });
+}
+
+failures.push(...classificationFailures(repositoryRoot, thresholds));
+failures.push(...exclusionFailures(repositoryRoot, exclusions));
+const reference = readRatchetReference(repositoryRoot, { file: ratchetFile && path.resolve(repositoryRoot, ratchetFile), ref: ratchetRef });
+if (reference.failure) failures.push(reference.failure);
+else if (!reference.thresholds) console.log(`Ratchet: no coverage/thresholds.json at ${reference.source}; nothing to compare against.`);
+else {
+  console.log(`Ratchet: thresholds compared with ${reference.source}.`);
+  failures.push(...ratchetFailures(thresholds, reference.thresholds));
 }
 
 const records = readLcov(lcovPath);

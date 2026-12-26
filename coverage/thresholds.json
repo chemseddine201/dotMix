@@ -34,6 +34,50 @@
     "compiler-ssr": {
       "mode": "report",
       "reason": "Report only until a baseline is measured with a full npm ci: without css-tree and happy-dom most compiler tests could not run, so the measured numbers are too low to gate on."
+    },
+    "cli": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "helpers": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "image": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "interop": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "language-server": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "router": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "runtime": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "sanitizer-dompurify": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "server-node": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "stream": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "vite-plugin": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
     }
   },
   "exclusions": [
