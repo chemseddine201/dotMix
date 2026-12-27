@@ -26,6 +26,15 @@ export function lookupInScope(scope: Scope, name: string): SymbolBinding | undef
   return undefined;
 }
 
+/** Child scope binding one loop-style identifier, or the parent scope when there is none. */
+export function withBindingScope(parent: Scope, ident: string | null | undefined, span: SourceSpan): Scope {
+  if (!ident) return parent;
+  return {
+    parent,
+    bindings: new Map<string, SymbolBinding>([[ident, { name: ident, kind: "loop", span }]])
+  };
+}
+
 export function collectPatternIdentifiers(patternNode: unknown, out: Set<string>): void {
   if (!patternNode || typeof patternNode !== "object") return;
   const node = patternNode as Record<string, unknown>;
@@ -57,6 +66,10 @@ export function collectPatternIdentifiers(patternNode: unknown, out: Set<string>
   }
 }
 
+const REACTIVE_CALL_NAMES = new Set([
+  "signal", "createSignal", "computed", "createComputed", "createEffect",
+  "effect", "createResource", "createStore", "syncSignal", "syncCollection"
+]);
 const TS_EXPR_WRAPPERS = new Set(["TSAsExpression", "TSSatisfiesExpression", "TSNonNullExpression", "TSTypeAssertion"]);
 const SKIPPED_ESTREE_KEYS = new Set(["type", "loc", "range", "start", "end", "typeAnnotation", "typeParameters"]);
 
@@ -198,18 +211,6 @@ export function analyzeScriptBlock(
 
   let hasReactiveState = false;
   let hasOnMount = false;
-  const REACTIVE_CALL_NAMES = new Set([
-    "signal",
-    "createSignal",
-    "computed",
-    "createComputed",
-    "createEffect",
-    "effect",
-    "createResource",
-    "createStore",
-    "syncSignal",
-    "syncCollection"
-  ]);
   const scanScriptNode = (tsNode: ts.Node): void => {
     if (ts.isCallExpression(tsNode) && ts.isIdentifier(tsNode.expression)) {
       const calleeName = tsNode.expression.text;
@@ -343,6 +344,8 @@ export function analyze(ast: ComponentNode, options?: AnalyzeOptions): Component
 
   function analyzeTemplateNodes(nodes: readonly TemplateNode[], currentScope: Scope): void {
     for (const node of nodes) {
+      const verify = (expr: ESTreeNode, span: SourceSpan = node.span, scope: Scope = currentScope): void =>
+        verifyExpressionIdentifiers(expr, scope, diagnostics, span);
       switch (node.type) {
         case "Element":
         case "ComponentCall":
@@ -356,18 +359,18 @@ export function analyze(ast: ComponentNode, options?: AnalyzeOptions): Component
             });
           }
           if (node.type === "DynamicElement") {
-            verifyExpressionIdentifiers(node.tagExpression, currentScope, diagnostics, node.span);
+            verify(node.tagExpression);
           }
           for (const attr of node.attributes) {
             if (attr.type === "DynamicAttribute") {
               if (attr.templateValue) analyzeTemplateNodes(attr.templateValue, currentScope);
-              else verifyExpressionIdentifiers(attr.expression, currentScope, diagnostics, attr.span);
+              else verify(attr.expression, attr.span);
             } else if (attr.type === "DirectiveAttribute") {
-              verifyExpressionIdentifiers(attr.expression, currentScope, diagnostics, attr.span);
+              verify(attr.expression, attr.span);
             } else if (attr.type === "EventBinding") {
-              verifyExpressionIdentifiers(attr.handler, currentScope, diagnostics, attr.span);
+              verify(attr.handler, attr.span);
             } else if (attr.type === "RefBinding" || attr.type === "BindBinding") {
-              verifyExpressionIdentifiers(attr.target, currentScope, diagnostics, attr.span);
+              verify(attr.target, attr.span);
             }
           }
           validateElementDirectiveAttributes(node, currentScope, diagnostics, warnings);
@@ -375,7 +378,7 @@ export function analyze(ast: ComponentNode, options?: AnalyzeOptions): Component
           break;
         }
         case "Interpolation":
-          verifyExpressionIdentifiers(node.expression, currentScope, diagnostics, node.span);
+          verify(node.expression);
           break;
         case "IfBlock": {
           if (node.legacySyntax) {
@@ -384,7 +387,7 @@ export function analyze(ast: ComponentNode, options?: AnalyzeOptions): Component
               node.span
             );
           }
-          verifyExpressionIdentifiers(node.condition, currentScope, diagnostics, node.span);
+          verify(node.condition);
           analyzeTemplateNodes(node.consequent, currentScope);
           if (node.alternate) {
             analyzeTemplateNodes(
@@ -401,15 +404,13 @@ export function analyze(ast: ComponentNode, options?: AnalyzeOptions): Component
               node.span
             );
           }
-          verifyExpressionIdentifiers(node.collection, currentScope, diagnostics, node.span);
-          const loopBindings = new Map<string, SymbolBinding>([
-            [node.itemIdentifier, { name: node.itemIdentifier, kind: "loop", span: node.span }]
-          ]);
-          if (node.indexIdentifier) {
-            loopBindings.set(node.indexIdentifier, { name: node.indexIdentifier, kind: "loop", span: node.span });
-          }
-          const loopScope: Scope = { parent: currentScope, bindings: loopBindings };
-          verifyExpressionIdentifiers(node.keyExpression, loopScope, diagnostics, node.span);
+          verify(node.collection);
+          const loopScope = withBindingScope(
+            withBindingScope(currentScope, node.itemIdentifier, node.span),
+            node.indexIdentifier,
+            node.span
+          );
+          verify(node.keyExpression, node.span, loopScope);
           analyzeTemplateNodes(node.children, loopScope);
           break;
         }
@@ -426,21 +427,11 @@ export function analyze(ast: ComponentNode, options?: AnalyzeOptions): Component
               node.span
             );
           }
-          verifyExpressionIdentifiers(node.expression, currentScope, diagnostics, node.span);
+          verify(node.expression);
           analyzeTemplateNodes(node.pending, currentScope);
-          const thenScope: Scope = node.thenIdentifier
-            ? {
-                parent: currentScope,
-                bindings: new Map([[node.thenIdentifier, { name: node.thenIdentifier, kind: "loop", span: node.span }]])
-              }
-            : currentScope;
+          const thenScope = withBindingScope(currentScope, node.thenIdentifier, node.span);
           analyzeTemplateNodes(node.thenBranch, thenScope);
-          const catchScope: Scope = node.catchIdentifier
-            ? {
-                parent: currentScope,
-                bindings: new Map([[node.catchIdentifier, { name: node.catchIdentifier, kind: "loop", span: node.span }]])
-              }
-            : currentScope;
+          const catchScope = withBindingScope(currentScope, node.catchIdentifier, node.span);
           analyzeTemplateNodes(node.catchBranch, catchScope);
           break;
         }

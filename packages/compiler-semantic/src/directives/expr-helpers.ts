@@ -13,7 +13,7 @@ import {
   type EachExtNode,
   type IfBlockNode
 } from "@dotmix/ast";
-import { collectShadowedForNode, markBareGetterIdents } from "./bare-getter-tracking.js";
+import { collectShadowedForNode, markBareGetterIdents, rewriteExpressionText } from "./bare-getter-tracking.js";
 
 export * from "./script-directive-hints.js";
 export { markBareGetterIdents, hasBareGetterRef, getBareGetterIdents, transformWithBareGetters } from "./bare-getter-tracking.js";
@@ -272,44 +272,7 @@ export function rewriteIdentifiersToString(
   renameMap: ReadonlyMap<string, string>,
   shadowed: ReadonlySet<string>
 ): string {
-  const baseOffset = expressionAst.start ?? 0;
-  function visit(node: ESTreeNode, activeShadowed: ReadonlySet<string>): string {
-    const relStart = (node.start ?? baseOffset) - baseOffset;
-    const relEnd = (node.end ?? baseOffset + rawExpression.length) - baseOffset;
-    if (node.type === "Identifier" && typeof node.name === "string") {
-      if (!activeShadowed.has(node.name) && renameMap.has(node.name)) {
-        return renameMap.get(node.name)!;
-      }
-      return rawExpression.slice(relStart, relEnd);
-    }
-    const nextShadowed = collectShadowedForNode(node, activeShadowed);
-    const replacements: Array<{ start: number; end: number; text: string }> = [];
-    for (const [propKey, propValue] of Object.entries(node)) {
-      if (propKey === "type" || propKey === "start" || propKey === "end" || propKey === "loc" || propKey === "range" || propKey === "typeAnnotation" || propKey === "typeParameters" || propKey === "returnType") continue;
-      if (node.type === "MemberExpression" && propKey === "property" && node.computed === false) continue;
-      if ((node.type === "Property" || node.type === "ObjectProperty") && propKey === "key" && node.computed === false && node.shorthand !== true) continue;
-      if (Array.isArray(propValue)) {
-        for (const elem of propValue) {
-          if (isESTreeNode(elem) && typeof elem.start === "number" && typeof elem.end === "number") {
-            replacements.push({ start: elem.start - baseOffset, end: elem.end - baseOffset, text: visit(elem, nextShadowed) });
-          }
-        }
-      } else if (isESTreeNode(propValue) && typeof propValue.start === "number" && typeof propValue.end === "number") {
-        replacements.push({ start: propValue.start - baseOffset, end: propValue.end - baseOffset, text: visit(propValue, nextShadowed) });
-      }
-    }
-    if (replacements.length === 0) return rawExpression.slice(relStart, relEnd);
-    replacements.sort((left, right) => left.start - right.start);
-    let out = "";
-    let cursor = relStart;
-    for (const rep of replacements) {
-      if (rep.start < cursor || rep.end > relEnd) continue;
-      out += rawExpression.slice(cursor, rep.start) + rep.text;
-      cursor = rep.end;
-    }
-    return out + rawExpression.slice(cursor, relEnd);
-  }
-  return visit(expressionAst, shadowed);
+  return rewriteExpressionText(rawExpression, expressionAst, shadowed, (name) => renameMap.get(name));
 }
 
 export type { EachBlockNode, EachExtNode, IfBlockNode };

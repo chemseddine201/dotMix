@@ -87,6 +87,29 @@ export function pushDirectiveError(
   diagnostics.push({ code, message, severity: "error", span });
 }
 
+/**
+ * The expression slice of a required directive prop, or null after pushing the standard
+ * "'<Name>' requires a '<prop>' prop." diagnostic.
+ */
+export function requireAttrExpression(
+  node: ComponentCallNode,
+  diagnostics: Diagnostic[],
+  componentName: string,
+  propName: string,
+  article: "a" | "an" = "a"
+): { expression: ESTreeNode; raw: string } | null {
+  const slice = extractAttrExpression(findAttr(node, propName), node.span);
+  if (!slice) {
+    pushDirectiveError(
+      diagnostics,
+      DiagnosticCodes.MIX_ERR_PARSE_SYNTAX,
+      `'<${componentName}>' requires ${article} '${propName}' prop.`,
+      node.span
+    );
+  }
+  return slice;
+}
+
 export function findAttr(node: ComponentCallNode, attrName: string): AttributeNode | undefined {
   return node.attributes.find(
     (attr) =>
@@ -159,7 +182,7 @@ export function extractChildRenderOrNodes(
   paramTypes: readonly (ParameterTypeAnnotation | null)[];
   nodes: readonly TemplateNode[];
 } {
-  const nonWs = children.filter((child) => !(child.type === "Text" && child.value.trim() === ""));
+  const nonWs = children.filter(isNonWhitespaceText);
   if (nonWs.length === 1 && nonWs[0]!.type === "TemplateRenderFunction") {
     const renderFn = nonWs[0] as TemplateRenderFunctionNode;
     return {

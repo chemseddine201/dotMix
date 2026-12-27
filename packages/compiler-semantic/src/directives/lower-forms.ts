@@ -18,7 +18,8 @@ import {
   extractAttrExpression,
   extractChildRenderOrNodes,
   findAttr,
-  pushDirectiveError
+  pushDirectiveError,
+  requireAttrExpression
 } from "./directive-component-reader.js";
 
 export function lowerFormsDirectiveComponent(
@@ -51,11 +52,8 @@ export function lowerFormsDirectiveComponent(
     }
 
     case "FormErrors": {
-      const formSlice = extractAttrExpression(findAttr(node, "form"), node.span);
-      if (!formSlice) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<FormErrors>' requires a 'form' prop.", node.span);
-        return node;
-      }
+      const formSlice = requireAttrExpression(node, diagnostics, "FormErrors", "form");
+      if (!formSlice) return node;
       const { params, nodes } = extractChildRenderOrNodes(node.children, lowerList);
       const boundIdent = params[0] ?? null;
       return createDirectiveNode<FormErrorsNode>({
@@ -92,11 +90,8 @@ export function lowerFormsDirectiveComponent(
       return createDirectiveNode<CsrfNode>({ type: "Csrf", form: "component", span: node.span });
 
     case "Method": {
-      const valSlice = extractAttrExpression(findAttr(node, "value"), node.span);
-      if (!valSlice) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<Method>' requires a 'value' prop.", node.span);
-        return node;
-      }
+      const valSlice = requireAttrExpression(node, diagnostics, "Method", "value");
+      if (!valSlice) return node;
       return createDirectiveNode<MethodNode>({
         type: "Method",
         form: "component",

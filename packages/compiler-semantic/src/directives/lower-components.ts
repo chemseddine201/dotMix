@@ -33,7 +33,8 @@ import {
   findAttr,
   pushDirectiveError,
   splitPrimaryAndElseChildren,
-  unpackArrayOrCommaExpressions
+  unpackArrayOrCommaExpressions,
+  requireAttrExpression
 } from "./directive-component-reader.js";
 import { lowerIfComponent } from "./lower-conditionals.js";
 import { lowerEachComponent } from "./lower-loops.js";
@@ -118,11 +119,8 @@ export function lowerDirectiveComponents(
 
     if (importedName === "Unless" || importedName === "IsSet" || importedName === "IsEmpty") {
       const propName = importedName === "Unless" ? "condition" : "value";
-      const exprSlice = extractAttrExpression(findAttr(node, propName), node.span);
-      if (!exprSlice) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, `'<${importedName}>' requires a '${propName}' prop.`, node.span);
-        return node;
-      }
+      const exprSlice = requireAttrExpression(node, diagnostics, importedName, propName);
+      if (!exprSlice) return node;
       const { primaryChildren, elseNodes } = splitPrimaryAndElseChildren(node, lookup, diagnostics, lowerList);
       if (importedName === "Unless") {
         return createDirectiveNode<UnlessBlockNode>({ type: "UnlessBlock", form: "component", condition: exprSlice.expression, rawCondition: exprSlice.raw, consequent: lowerList(primaryChildren), alternate: elseNodes, span: node.span });
@@ -165,11 +163,8 @@ export function lowerDirectiveComponents(
     }
 
     if (importedName === "Await") {
-      const promiseSlice = extractAttrExpression(findAttr(node, "promise"), node.span);
-      if (!promiseSlice) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<Await>' requires a 'promise' prop.", node.span);
-        return node;
-      }
+      const promiseSlice = requireAttrExpression(node, diagnostics, "Await", "promise");
+      if (!promiseSlice) return node;
       const pendingProp = extractPropAsTemplateNodes(findAttr(node, "pending"));
       const catchProp = extractPropAsTemplateNodes(findAttr(node, "catch"));
       const { params, nodes } = extractChildRenderOrNodes(node.children, lowerList);
@@ -204,11 +199,8 @@ export function lowerDirectiveComponents(
     }
 
     if (importedName === "Cannot" || importedName === "CanAny") {
-      const actionSlice = extractAttrExpression(findAttr(node, "I"), node.span);
-      if (!actionSlice) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, `'<${importedName}>' requires an 'I' prop.`, node.span);
-        return node;
-      }
+      const actionSlice = requireAttrExpression(node, diagnostics, importedName, "I", "an");
+      if (!actionSlice) return node;
       const thisSlice = extractAttrExpression(findAttr(node, "this"), node.span);
       const typeSlice = extractAttrExpression(findAttr(node, "a") ?? findAttr(node, "an"), node.span);
       const fieldSlice = extractAttrExpression(findAttr(node, "field"), node.span);

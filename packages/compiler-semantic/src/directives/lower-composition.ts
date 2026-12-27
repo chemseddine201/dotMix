@@ -10,14 +10,14 @@ import {
   type IncludeNode,
   type TemplateNode
 } from "@dotmix/ast";
-import { DiagnosticCodes, type Diagnostic } from "@dotmix/diagnostics";
+import { type Diagnostic } from "@dotmix/diagnostics";
 import {
   extractAttrExpression,
   extractPropAsTemplateNodes,
   findAttr,
-  pushDirectiveError,
   splitPrimaryAndElseChildren,
-  type ImportedDirectiveTarget
+  type ImportedDirectiveTarget,
+  requireAttrExpression
 } from "./directive-component-reader.js";
 
 export function lowerCompositionDirectiveComponent(
@@ -29,11 +29,8 @@ export function lowerCompositionDirectiveComponent(
 ): TemplateNode | null {
   switch (importedName) {
     case "Include": {
-      const compSlice = extractAttrExpression(findAttr(node, "component"), node.span);
-      if (!compSlice) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<Include>' requires a 'component' prop.", node.span);
-        return node;
-      }
+      const compSlice = requireAttrExpression(node, diagnostics, "Include", "component");
+      if (!compSlice) return node;
       const propsSlice = extractAttrExpression(findAttr(node, "props"), node.span);
       const condSlice = extractAttrExpression(findAttr(node, "condition"), node.span);
       const unlessSlice = extractAttrExpression(findAttr(node, "unless"), node.span);
@@ -57,11 +54,8 @@ export function lowerCompositionDirectiveComponent(
     }
 
     case "IncludeFirst": {
-      const candSlice = extractAttrExpression(findAttr(node, "candidates"), node.span);
-      if (!candSlice) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<IncludeFirst>' requires a 'candidates' prop.", node.span);
-        return node;
-      }
+      const candSlice = requireAttrExpression(node, diagnostics, "IncludeFirst", "candidates");
+      if (!candSlice) return node;
       const propsSlice = extractAttrExpression(findAttr(node, "props"), node.span);
       const pendingProp = extractPropAsTemplateNodes(findAttr(node, "pending"));
       const { primaryChildren, elseNodes } = splitPrimaryAndElseChildren(node, lookup, diagnostics, lowerList, "fallback");

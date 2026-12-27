@@ -15,8 +15,13 @@ export function normalizeDriveLetter(p: string): string {
   return p;
 }
 
+/** Windows separators to POSIX separators; the one spelling used across the typechecker. */
+export function toPosixPath(p: string): string {
+  return p.replace(/\\/g, "/");
+}
+
 export function posixDirname(p: string): string {
-  const norm = normalizeDriveLetter(p).replace(/\\/g, "/");
+  const norm = toPosixPath(normalizeDriveLetter(p));
   const idx = norm.lastIndexOf("/");
   if (idx === -1) return ".";
   if (idx === 0) return "/";
@@ -50,7 +55,7 @@ export function resolveMixPackageDts(
   ].filter((s): s is string => Boolean(s && s !== "."));
 
   for (const startDir of searchStarts) {
-    let curr = normalizeDriveLetter(ts.sys.resolvePath(startDir)).replace(/\\/g, "/");
+    let curr = toPosixPath(normalizeDriveLetter(ts.sys.resolvePath(startDir)));
     for (let depth = 0; depth < 10; depth++) {
       const candidatePkgPaths = [
         `${curr}/packages/${pkgShort}/package.json`,

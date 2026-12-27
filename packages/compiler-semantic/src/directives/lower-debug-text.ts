@@ -9,8 +9,8 @@ import {
   type TemplateNode,
   type VerbatimNode
 } from "@dotmix/ast";
-import { DiagnosticCodes, type Diagnostic } from "@dotmix/diagnostics";
-import { extractAttrExpression, findAttr, pushDirectiveError } from "./directive-component-reader.js";
+import { type Diagnostic } from "@dotmix/diagnostics";
+import { requireAttrExpression } from "./directive-component-reader.js";
 
 export function lowerDebugTextDirectiveComponent(
   node: ComponentCallNode,
@@ -19,11 +19,8 @@ export function lowerDebugTextDirectiveComponent(
 ): TemplateNode | null {
   switch (importedName) {
     case "Dump": {
-      const valSlice = extractAttrExpression(findAttr(node, "value"), node.span);
-      if (!valSlice) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<Dump>' requires a 'value' prop.", node.span);
-        return node;
-      }
+      const valSlice = requireAttrExpression(node, diagnostics, "Dump", "value");
+      if (!valSlice) return node;
       return createDirectiveNode<DumpNode>({
         type: "Dump",
         form: "component",

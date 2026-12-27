@@ -16,7 +16,8 @@ import {
   normalizeDriveLetter,
   IMMUTABLE_DTS_SOURCE_FILE_CACHE,
   resolveMixPackageDts,
-  VIRTUAL_AMBIENT_RUNTIME_DTS
+  VIRTUAL_AMBIENT_RUNTIME_DTS,
+  toPosixPath
 } from "./dts-resolver.js";
 import { AUTH_USER_TYPE_HINT } from "./directives/project-auth.js";
 import type {
@@ -37,11 +38,11 @@ function findProjectDeclarationFiles(baseDir: string): string[] {
   const parsedConfig = ts.parseJsonConfigFileContent(
     configFile.config,
     ts.sys,
-    posixDirname(configPath.split("\\").join("/"))
+    posixDirname(toPosixPath(configPath))
   );
   return parsedConfig.fileNames
     .filter((fileName) => fileName.endsWith(".d.ts"))
-    .map((fileName) => normalizeDriveLetter(fileName.split("\\").join("/")));
+    .map((fileName) => normalizeDriveLetter(toPosixPath(fileName)));
 }
 
 /** Adds the auth typing hint to "is of type unknown" errors on auth-bound users. */
@@ -74,7 +75,7 @@ export function typecheckTix(
     options?.baseDir ??
     (filename.includes("/") || filename.includes("\\")
       ? posixDirname(ts.sys.resolvePath(filename))
-      : ts.sys.getCurrentDirectory().replace(/\\/g, "/"))
+      : toPosixPath(ts.sys.getCurrentDirectory()))
   );
 
   const semanticDesc = isDescriptor
@@ -98,8 +99,8 @@ export function typecheckTix(
   };
 
   const defaultHost = ts.createCompilerHost(compilerOptions, true);
-  const defaultLibPath = defaultHost.getDefaultLibFileName(compilerOptions).replace(/\\/g, "/");
-  const normalizedVirtualFilename = projection.virtualFilename.replace(/\\/g, "/");
+  const defaultLibPath = toPosixPath(defaultHost.getDefaultLibFileName(compilerOptions));
+  const normalizedVirtualFilename = toPosixPath(projection.virtualFilename);
 
   const virtualFileMap = new Map<string, string>();
   virtualFileMap.set(projection.virtualFilename, projection.code);
@@ -108,7 +109,7 @@ export function typecheckTix(
 
   if (options?.virtualFiles) {
     for (const [vPath, vContent] of Object.entries(options.virtualFiles)) {
-      const normVPath = vPath.replace(/\\/g, "/");
+      const normVPath = toPosixPath(vPath);
       virtualFileMap.set(vPath, vContent);
       virtualFileMap.set(normVPath, vContent);
       if (normVPath.endsWith(".tix") || normVPath.endsWith(".mix")) {
@@ -117,36 +118,30 @@ export function typecheckTix(
     }
   }
 
+  const findVirtualFile = (fileName: string): string | undefined => {
+    if (virtualFileMap.has(fileName)) return virtualFileMap.get(fileName);
+    const normalized = toPosixPath(fileName);
+    if (virtualFileMap.has(normalized)) return virtualFileMap.get(normalized);
+    for (const [key, val] of virtualFileMap.entries()) {
+      if (normalized.endsWith(`/${key.replace(/^\.\//, "")}`)) return val;
+    }
+    return undefined;
+  };
+
   const customHost: ts.CompilerHost = {
     ...defaultHost,
     fileExists(fileName: string): boolean {
-      const normalized = fileName.replace(/\\/g, "/");
-      if (virtualFileMap.has(fileName) || virtualFileMap.has(normalized)) return true;
-      for (const key of virtualFileMap.keys()) {
-        if (normalized.endsWith(`/${key.replace(/^\.\//, "")}`) || key === normalized) return true;
-      }
-      return defaultHost.fileExists(fileName);
+      return findVirtualFile(fileName) !== undefined || defaultHost.fileExists(fileName);
     },
     readFile(fileName: string): string | undefined {
-      const normalized = fileName.replace(/\\/g, "/");
-      if (virtualFileMap.has(fileName)) return virtualFileMap.get(fileName);
-      if (virtualFileMap.has(normalized)) return virtualFileMap.get(normalized);
-      for (const [key, val] of virtualFileMap.entries()) {
-        if (normalized.endsWith(`/${key.replace(/^\.\//, "")}`)) return val;
-      }
-      return defaultHost.readFile(fileName);
+      return findVirtualFile(fileName) ?? defaultHost.readFile(fileName);
     },
     getSourceFile(fileName: string, languageVersion: ts.ScriptTarget, onError?: (message: string) => void) {
-      const normalized = fileName.replace(/\\/g, "/");
-      if (virtualFileMap.has(fileName) || virtualFileMap.has(normalized)) {
-        const content = virtualFileMap.get(normalized) ?? virtualFileMap.get(fileName)!;
-        return ts.createSourceFile(fileName, content, languageVersion, true);
+      const virtualContent = findVirtualFile(fileName);
+      if (virtualContent !== undefined) {
+        return ts.createSourceFile(fileName, virtualContent, languageVersion, true);
       }
-      for (const [key, val] of virtualFileMap.entries()) {
-        if (normalized.endsWith(`/${key.replace(/^\.\//, "")}`)) {
-          return ts.createSourceFile(fileName, val, languageVersion, true);
-        }
-      }
+      const normalized = toPosixPath(fileName);
       if (normalized.endsWith(".d.ts")) {
         const canonicalKey = normalizeDriveLetter(normalized);
         const cachedSf = IMMUTABLE_DTS_SOURCE_FILE_CACHE.get(canonicalKey);
@@ -162,20 +157,25 @@ export function typecheckTix(
       return defaultHost.getSourceFile(fileName, languageVersion, onError);
     },
     resolveModuleNames(moduleNames: string[], containingFile: string): (ts.ResolvedModule | undefined)[] {
-      const normContaining = containingFile.replace(/\\/g, "/");
+      const normContaining = toPosixPath(containingFile);
       const containingDir =
         normContaining === normalizedVirtualFilename ||
         normContaining.endsWith(`/${normalizedVirtualFilename}`)
-          ? baseDir.replace(/\\/g, "/")
+          ? toPosixPath(baseDir)
           : posixDirname(normContaining);
+
+      const resolved = (
+        resolvedFileName: string,
+        extension: ts.Extension,
+        isExternalLibraryImport?: boolean
+      ): ts.ResolvedModuleFull =>
+        isExternalLibraryImport
+          ? { resolvedFileName, extension, isExternalLibraryImport }
+          : { resolvedFileName, extension };
 
       return moduleNames.map((modName) => {
         if (STYLE_EXTENSION_REGEX.test(modName)) {
-          return {
-            resolvedFileName: "/__mix_ambient.d.ts",
-            extension: ts.Extension.Dts,
-            isExternalLibraryImport: true
-          };
+          return resolved("/__mix_ambient.d.ts", ts.Extension.Dts, true);
         }
 
         // 1. Check virtualFiles first (for unit tests supplying virtual files)
@@ -187,10 +187,7 @@ export function typecheckTix(
         ];
         for (const cand of vCandidates) {
           if (virtualFileMap.has(cand)) {
-            return {
-              resolvedFileName: cand,
-              extension: ts.Extension.Ts
-            };
+            return resolved(cand, ts.Extension.Ts);
           }
         }
 
@@ -198,75 +195,47 @@ export function typecheckTix(
         if (modName.startsWith("@dotmix/")) {
           const dtsPath = resolveMixPackageDts(modName, normContaining, baseDir);
           if (dtsPath) {
-            return {
-              resolvedFileName: dtsPath,
-              extension: ts.Extension.Dts,
-              isExternalLibraryImport: true
-            };
+            return resolved(dtsPath, ts.Extension.Dts, true);
           }
         }
 
         // 3. Resolve relative imports (.tix, .mix, .js -> .d.ts/.ts, .ts) on disk
         if (modName.startsWith("./") || modName.startsWith("../")) {
-          const absTarget = normalizeDriveLetter(ts.sys.resolvePath(`${containingDir}/${modName}`)).replace(/\\/g, "/");
+          const absTarget = toPosixPath(normalizeDriveLetter(ts.sys.resolvePath(`${containingDir}/${modName}`)));
 
           if (modName.endsWith(".tix") || modName.endsWith(".mix")) {
             const vKey = `${absTarget}.ts`;
             if (virtualFileMap.has(vKey)) {
-              return {
-                resolvedFileName: vKey,
-                extension: ts.Extension.Ts
-              };
+              return resolved(vKey, ts.Extension.Ts);
             }
             if (ts.sys.fileExists(absTarget)) {
               const rawComp = ts.sys.readFile(absTarget) ?? "";
               const surfaceTs = extractTixModuleSurface(rawComp);
               virtualFileMap.set(vKey, surfaceTs);
-              return {
-                resolvedFileName: vKey,
-                extension: ts.Extension.Ts
-              };
+              return resolved(vKey, ts.Extension.Ts);
             }
-          } else if (modName.endsWith(".js") || modName.endsWith(".mjs")) {
-            const dtsCand = absTarget.replace(/\.(m)?js$/, ".d.ts");
-            if (ts.sys.fileExists(dtsCand)) {
-              return {
-                resolvedFileName: dtsCand,
-                extension: ts.Extension.Dts
-              };
-            }
-            const tsCand = absTarget.replace(/\.(m)?js$/, ".ts");
-            if (ts.sys.fileExists(tsCand)) {
-              return {
-                resolvedFileName: tsCand,
-                extension: ts.Extension.Ts
-              };
-            }
-            if (ts.sys.fileExists(absTarget)) {
-              return {
-                resolvedFileName: absTarget,
-                extension: ts.Extension.Js
-              };
-            }
-          } else if (modName.endsWith(".ts")) {
-            if (ts.sys.fileExists(absTarget)) {
-              return {
-                resolvedFileName: absTarget,
-                extension: ts.Extension.Ts
-              };
-            }
-          } else if (modName.endsWith(".d.ts")) {
-            if (ts.sys.fileExists(absTarget)) {
-              return {
-                resolvedFileName: absTarget,
-                extension: ts.Extension.Dts
-              };
+          } else {
+            const candidates: Array<readonly [string, ts.Extension]> =
+              modName.endsWith(".js") || modName.endsWith(".mjs")
+                ? [
+                    [absTarget.replace(/\.(m)?js$/, ".d.ts"), ts.Extension.Dts],
+                    [absTarget.replace(/\.(m)?js$/, ".ts"), ts.Extension.Ts],
+                    [absTarget, ts.Extension.Js]
+                  ]
+                : modName.endsWith(".ts")
+                  ? [[absTarget, ts.Extension.Ts]]
+                  : modName.endsWith(".d.ts")
+                    ? [[absTarget, ts.Extension.Dts]]
+                    : [];
+            for (const [candidate, extension] of candidates) {
+              if (ts.sys.fileExists(candidate)) {
+                return resolved(candidate, extension);
+              }
             }
           }
         }
 
-        const resolved = ts.resolveModuleName(modName, containingFile, compilerOptions, defaultHost);
-        return resolved.resolvedModule;
+        return ts.resolveModuleName(modName, containingFile, compilerOptions, defaultHost).resolvedModule;
       });
     }
   };

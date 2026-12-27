@@ -54,7 +54,6 @@ export const ATTRIBUTE_DIRECTIVE_SPECS: readonly AttributeDirectiveSpec[] = deep
 export const CONTEXTUAL_BLOCK_KEYWORDS: readonly string[] = DIRECTIVE_GRAMMAR.contextualKeywords;
 
 const blockMap = new Map<string, DirectiveSpec>();
-const idMap = new Map<string, DirectiveSpec>();
 const componentMap = new Map<string, DirectiveSpec>();
 const branchComponentMap = new Map<string, BranchComponentSpec[]>();
 const branchMarkerSet = new Set<string>();
@@ -63,7 +62,6 @@ const inlineStatementSet = new Set<string>();
 const elseSupportingSet = new Set<string>();
 
 for (const spec of DIRECTIVE_SPECS) {
-  idMap.set(spec.id, spec);
   // `{push "head"}` shares the `push` block opener with `<Push>`; keep `push` mapped to the `push` block spec.
   if (spec.id !== "head") {
     blockMap.set(spec.blockOpen, spec);
@@ -91,12 +89,6 @@ for (const spec of DIRECTIVE_SPECS) {
   }
 }
 
-export const DIRECTIVE_BY_ID: ReadonlyMap<string, DirectiveSpec> = idMap;
-export const BLOCK_DIRECTIVE_MAP: ReadonlyMap<string, DirectiveSpec> = blockMap;
-export const COMPONENT_DIRECTIVE_MAP: ReadonlyMap<string, DirectiveSpec> = componentMap;
-export const BRANCH_COMPONENT_MAP: ReadonlyMap<string, readonly BranchComponentSpec[]> =
-  branchComponentMap;
-
 export const ALL_BLOCK_OPEN_KEYWORDS: readonly string[] = deepFreeze([...blockMap.keys()]);
 export const ALL_BLOCK_CLOSE_KEYWORDS: readonly string[] = deepFreeze([...closeKeywordSet]);
 export const ALL_BRANCH_MARKERS: readonly string[] = deepFreeze([...branchMarkerSet]);
@@ -114,10 +106,6 @@ export const ALL_COMPONENT_NAMES: readonly string[] = deepFreeze([
   ...branchComponentMap.keys()
 ]);
 
-export function getDirectiveSpecById(id: string): DirectiveSpec | undefined {
-  return idMap.get(id);
-}
-
 export function getBlockDirectiveSpec(keyword: string): DirectiveSpec | undefined {
   return blockMap.get(keyword);
 }
@@ -130,25 +118,8 @@ export function getBranchComponentSpecs(name: string): readonly BranchComponentS
   return branchComponentMap.get(name) ?? [];
 }
 
-export function isDirectiveBlockKeyword(keyword: string): boolean {
-  return (
-    blockMap.has(keyword) ||
-    closeKeywordSet.has(keyword) ||
-    branchMarkerSet.has(keyword) ||
-    inlineStatementSet.has(keyword)
-  );
-}
-
 export function isDirectiveComponentName(name: string): boolean {
   return componentMap.has(name) || branchComponentMap.has(name);
-}
-
-export function isBranchComponentName(name: string): boolean {
-  return branchComponentMap.has(name);
-}
-
-export function isElseSupportingBlock(keyword: string): boolean {
-  return elseSupportingSet.has(keyword);
 }
 
 export function isValidDirectiveImportSource(

@@ -8,15 +8,13 @@ import {
   type ContextBlockNode,
   type TemplateNode
 } from "@dotmix/ast";
-import { DiagnosticCodes, type Diagnostic } from "@dotmix/diagnostics";
+import { type Diagnostic } from "@dotmix/diagnostics";
 import { rewriteEachIndexInTemplateTree } from "./expr-each-helpers.js";
 import {
-  extractAttrExpression,
   extractChildRenderOrNodes,
-  findAttr,
-  pushDirectiveError,
   splitPrimaryAndElseChildren,
-  type ImportedDirectiveTarget
+  type ImportedDirectiveTarget,
+  requireAttrExpression
 } from "./directive-component-reader.js";
 
 export function lowerEnvironmentDirectiveComponent(
@@ -28,11 +26,8 @@ export function lowerEnvironmentDirectiveComponent(
 ): TemplateNode | null {
   switch (importedName) {
     case "Context": {
-      const ofSlice = extractAttrExpression(findAttr(node, "of"), node.span);
-      if (!ofSlice) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<Context>' requires an 'of' prop.", node.span);
-        return node;
-      }
+      const ofSlice = requireAttrExpression(node, diagnostics, "Context", "of", "an");
+      if (!ofSlice) return node;
       const { primaryChildren, elseNodes } = splitPrimaryAndElseChildren(node, lookup, diagnostics, lowerList);
       const { params, nodes } = extractChildRenderOrNodes(primaryChildren, lowerList);
       const boundIdent = params[0] ?? null;

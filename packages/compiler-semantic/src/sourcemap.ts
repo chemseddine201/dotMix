@@ -8,6 +8,7 @@ import type { SourceSpan } from "@dotmix/ast";
 import type { SpanEntry, SourceMapV3 } from "./types.js";
 
 export {
+  encodeVlq,
   decodeVlq,
   decodeMappings,
   encodeMappings,
@@ -16,22 +17,7 @@ export {
   type TextEdit,
   type DecodedMapping
 } from "./build-transforms/source-map-chain.js";
-
-const BASE64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-export function encodeVlq(value: number): string {
-  let vlq = value < 0 ? ((-value) << 1) + 1 : value << 1;
-  let encoded = "";
-  do {
-    let digit = vlq & 31;
-    vlq >>>= 5;
-    if (vlq > 0) {
-      digit |= 32;
-    }
-    encoded += BASE64_CHARS[digit]!;
-  } while (vlq > 0);
-  return encoded;
-}
+import { encodeVlq } from "./build-transforms/source-map-chain.js";
 
 export interface TemplateExpressionSpan {
   readonly raw: string;
@@ -50,13 +36,13 @@ export function buildComponentSpanTable(
   const spanTable: SpanEntry[] = [];
   let searchPos = 0;
 
-  if (scriptContent && scriptStartOffset !== undefined) {
-    const scanner = ts.createScanner(ts.ScriptTarget.ES2023, false, ts.LanguageVariant.Standard, scriptContent);
+  const collectIdentifiers = (code: string, codeStartOffset: number): void => {
+    const scanner = ts.createScanner(ts.ScriptTarget.ES2023, false, ts.LanguageVariant.Standard, code);
     let token = scanner.scan();
     while (token !== ts.SyntaxKind.EndOfFileToken) {
       if (token === ts.SyntaxKind.Identifier) {
         const tokName = scanner.getTokenText();
-        const srcStart = scriptStartOffset + scanner.getTokenPos();
+        const srcStart = codeStartOffset + scanner.getTokenPos();
         const genStart = generatedSource.indexOf(tokName, searchPos);
         if (genStart !== -1) {
           spanTable.push({
@@ -71,30 +57,14 @@ export function buildComponentSpanTable(
       }
       token = scanner.scan();
     }
-  }
+  };
 
+  if (scriptContent && scriptStartOffset !== undefined) {
+    collectIdentifiers(scriptContent, scriptStartOffset);
+  }
   if (templateExpressions) {
     for (const expr of templateExpressions) {
-      const scanner = ts.createScanner(ts.ScriptTarget.ES2023, false, ts.LanguageVariant.Standard, expr.raw);
-      let token = scanner.scan();
-      while (token !== ts.SyntaxKind.EndOfFileToken) {
-        if (token === ts.SyntaxKind.Identifier) {
-          const tokName = scanner.getTokenText();
-          const srcStart = expr.startOffset + scanner.getTokenPos();
-          const genStart = generatedSource.indexOf(tokName, searchPos);
-          if (genStart !== -1) {
-            spanTable.push({
-              genStart,
-              genEnd: genStart + tokName.length,
-              srcStart,
-              srcEnd: srcStart + tokName.length,
-              kind: "origin"
-            });
-            searchPos = genStart + tokName.length;
-          }
-        }
-        token = scanner.scan();
-      }
+      collectIdentifiers(expr.raw, expr.startOffset);
     }
   }
 

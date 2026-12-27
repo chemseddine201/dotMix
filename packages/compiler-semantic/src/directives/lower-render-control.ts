@@ -24,7 +24,8 @@ import {
   findAttr,
   pushDirectiveError,
   splitPrimaryAndElseChildren,
-  type ImportedDirectiveTarget
+  type ImportedDirectiveTarget,
+  requireAttrExpression
 } from "./directive-component-reader.js";
 
 export function lowerRenderControlDirectiveComponent(
@@ -104,11 +105,8 @@ export function lowerRenderControlDirectiveComponent(
     }
 
     case "KeepAlive": {
-      const keySlice = extractAttrExpression(findAttr(node, "activeKey"), node.span);
-      if (!keySlice) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<KeepAlive>' requires an 'activeKey' prop.", node.span);
-        return node;
-      }
+      const keySlice = requireAttrExpression(node, diagnostics, "KeepAlive", "activeKey", "an");
+      if (!keySlice) return node;
       const maxSlice = extractAttrExpression(findAttr(node, "max"), node.span);
       const { params, nodes } = extractChildRenderOrNodes(node.children, lowerList);
       const boundIdent = params[0] ?? null;

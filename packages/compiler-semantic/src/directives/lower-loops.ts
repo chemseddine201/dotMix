@@ -20,7 +20,8 @@ import {
   findAttr,
   matchBranchComponent,
   pushDirectiveError,
-  type ImportedDirectiveTarget
+  type ImportedDirectiveTarget,
+  requireAttrExpression
 } from "./directive-component-reader.js";
 
 export function lowerEachComponent(
@@ -29,11 +30,8 @@ export function lowerEachComponent(
   diagnostics: Diagnostic[],
   lowerList: (list: readonly TemplateNode[]) => readonly TemplateNode[]
 ): TemplateNode {
-  const dataSlice = extractAttrExpression(findAttr(node, "data"), node.span);
-  if (!dataSlice) {
-    pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<Each>' requires a 'data' prop.", node.span);
-    return node;
-  }
+  const dataSlice = requireAttrExpression(node, diagnostics, "Each", "data");
+  if (!dataSlice) return node;
   const renderSlice = extractAttrExpression(findAttr(node, "render"), node.span);
   const asAttr = findAttr(node, "as");
   const asPropName = asAttr?.type === "StaticAttribute" ? asAttr.value : null;

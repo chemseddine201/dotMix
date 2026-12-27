@@ -14,20 +14,12 @@ import {
   type TemplateNode
 } from "@dotmix/ast";
 import { DiagnosticCodes, type Diagnostic } from "@dotmix/diagnostics";
-import type { Scope, SymbolBinding } from "../types.js";
-import { verifyExpressionIdentifiers } from "../scope-analyzer.js";
+import type { Scope } from "../types.js";
+import { verifyExpressionIdentifiers, withBindingScope } from "../scope-analyzer.js";
 import { collectScriptDirectiveHints, type DirectiveScriptHints } from "./expr-helpers.js";
 export { collectScriptDirectiveHints, type DirectiveScriptHints };
 
 const BOOLEAN_HTML_ATTR_SET = new Set<string>(DIRECTIVE_GRAMMAR.booleanHtmlAttributes);
-
-function withBindingScope(parent: Scope, ident: string | null | undefined, span: SourceSpan): Scope {
-  if (!ident) return parent;
-  return {
-    parent,
-    bindings: new Map<string, SymbolBinding>([[ident, { name: ident, kind: "loop", span }]])
-  };
-}
 
 function scanOnceWrites(
   nodes: readonly TemplateNode[],
@@ -37,18 +29,21 @@ function scanOnceWrites(
 ): void {
   function checkExpr(expr: ESTreeNode | null | undefined, span: SourceSpan): void {
     if (!expr) return;
+    const pushOnceWrite = (writeText: string): void => {
+      diagnostics.push({
+        code: DiagnosticCodes.MIX_ERR_ONCE_WRITE,
+        message: `Signal write '${writeText}' is forbidden inside '{once}' / '<Once>'.`,
+        severity: "error",
+        span
+      });
+    };
     function visitAst(node: unknown): void {
       if (!isESTreeNode(node)) return;
       if (node.type === "CallExpression" && isESTreeNode(node.callee)) {
         if (node.callee.type === "Identifier" && typeof node.callee.name === "string") {
           const name = node.callee.name;
           if (hints.signalSetters.has(name) || (name.startsWith("set") && name.length > 3 && signalNames.has(name.slice(3, 4).toLowerCase() + name.slice(4)))) {
-            diagnostics.push({
-              code: DiagnosticCodes.MIX_ERR_ONCE_WRITE,
-              message: `Signal write '${name}(...)' is forbidden inside '{once}' / '<Once>'.`,
-              severity: "error",
-              span
-            });
+            pushOnceWrite(`${name}(...)`);
           }
         } else if (
           node.callee.type === "MemberExpression" &&
@@ -61,12 +56,7 @@ function scanOnceWrites(
           node.callee.property.type === "Identifier" &&
           node.callee.property.name === "set"
         ) {
-          diagnostics.push({
-            code: DiagnosticCodes.MIX_ERR_ONCE_WRITE,
-            message: `Signal write '${node.callee.object.name}.set(...)' is forbidden inside '{once}' / '<Once>'.`,
-            severity: "error",
-            span
-          });
+          pushOnceWrite(`${node.callee.object.name}.set(...)`);
         }
       }
       for (const propValue of Object.values(node)) {
@@ -127,6 +117,8 @@ export function validateElementDirectiveAttributes(
   let hasDisabledAttr = false;
   let hasAriaDisabled = false;
   let hasHrefAttr = false;
+  const verify = (expr: ESTreeNode, span: SourceSpan): void =>
+    verifyExpressionIdentifiers(expr, currentScope, diagnostics, span);
 
   for (const attr of node.attributes) {
     switch (attr.type) {
@@ -142,7 +134,7 @@ export function validateElementDirectiveAttributes(
         baseEventNames.add(attr.name);
         break;
       case "ConditionalAttribute": {
-        if (attr.expression) verifyExpressionIdentifiers(attr.expression, currentScope, diagnostics, attr.span);
+        if (attr.expression) verify(attr.expression, attr.span);
         if (attr.name === "disabled") hasDisabledAttr = true;
         if (attr.name === "aria-disabled" && (attr.modifier === "unless" || attr.modifier === "if")) hasAriaDisabled = true;
         const list = condAttrs.get(attr.name) ?? [];
@@ -151,7 +143,7 @@ export function validateElementDirectiveAttributes(
         break;
       }
       case "ConditionalEvent": {
-        verifyExpressionIdentifiers(attr.expression, currentScope, diagnostics, attr.span);
+        verify(attr.expression, attr.span);
         const list = condEvents.get(attr.eventName) ?? [];
         list.push(attr);
         condEvents.set(attr.eventName, list);
@@ -159,49 +151,63 @@ export function validateElementDirectiveAttributes(
       }
       case "ClassMap":
       case "StyleMap":
-        verifyExpressionIdentifiers(attr.expression, currentScope, diagnostics, attr.span);
+        verify(attr.expression, attr.span);
         break;
       case "ConditionalSpread":
-        verifyExpressionIdentifiers(attr.spreadExpression, currentScope, diagnostics, attr.span);
-        if (attr.condition) verifyExpressionIdentifiers(attr.condition, currentScope, diagnostics, attr.span);
+        verify(attr.spreadExpression, attr.span);
+        if (attr.condition) verify(attr.condition, attr.span);
         break;
       default:
         break;
     }
   }
 
-  for (const [attrName, list] of condAttrs.entries()) {
-    const hasIf = list.some((entry) => entry.modifier === "if");
-    const hasUnless = list.some((entry) => entry.modifier === "unless");
-    const hasMatch = list.some((entry) => entry.modifier === "match");
-    const elseEntries = list.filter((entry) => entry.modifier === "else");
-    if (hasIf && hasUnless) {
-      diagnostics.push({ code: DiagnosticCodes.MIX_ERR_CONDITIONAL_CONFLICT, message: `Cannot combine ':if' and ':unless' on attribute '${attrName}'.`, severity: "error", span: list[0]!.span });
+  const checkConditionalGroups = <Entry extends { readonly modifier: string; readonly span: SourceSpan; readonly rawName?: string }>(
+    groups: ReadonlyMap<string, Entry[]>,
+    baseNames: ReadonlySet<string>,
+    options: {
+      readonly elseAloneNeedsMatch: boolean;
+      readonly isBaseExempt: (name: string) => boolean;
+      readonly conflictMessage: (name: string) => string;
+      readonly elseAloneMessage: (name: string) => string;
+      readonly withoutBaseMessage: (name: string, target: Entry) => string;
     }
-    if (elseEntries.length > 0 && !hasIf && !hasUnless && !hasMatch) {
-      diagnostics.push({ code: DiagnosticCodes.MIX_ERR_CONDITIONAL_ELSE_ALONE, message: `'${attrName}:else' requires '${attrName}:if', '${attrName}:unless', or '${attrName}:match'.`, severity: "error", span: elseEntries[0]!.span });
+  ): void => {
+    for (const [name, list] of groups.entries()) {
+      const hasIf = list.some((entry) => entry.modifier === "if");
+      const hasUnless = list.some((entry) => entry.modifier === "unless");
+      const hasMatch = options.elseAloneNeedsMatch && list.some((entry) => entry.modifier === "match");
+      const elseEntries = list.filter((entry) => entry.modifier === "else");
+      const push = (code: (typeof DiagnosticCodes)[keyof typeof DiagnosticCodes], message: string, span: SourceSpan): void => {
+        diagnostics.push({ code, message, severity: "error", span });
+      };
+      if (hasIf && hasUnless) {
+        push(DiagnosticCodes.MIX_ERR_CONDITIONAL_CONFLICT, options.conflictMessage(name), list[0]!.span);
+      }
+      if (elseEntries.length > 0 && !hasIf && !hasUnless && !hasMatch) {
+        push(DiagnosticCodes.MIX_ERR_CONDITIONAL_ELSE_ALONE, options.elseAloneMessage(name), elseEntries[0]!.span);
+      }
+      if ((hasIf || hasUnless) && !baseNames.has(name) && !options.isBaseExempt(name)) {
+        const targetMod = list.find((entry) => entry.modifier === "if" || entry.modifier === "unless")!;
+        push(DiagnosticCodes.MIX_ERR_CONDITIONAL_WITHOUT_BASE, options.withoutBaseMessage(name, targetMod), targetMod.span);
+      }
     }
-    if ((hasIf || hasUnless) && !baseAttrNames.has(attrName) && !BOOLEAN_HTML_ATTR_SET.has(attrName)) {
-      const targetMod = list.find((entry) => entry.modifier === "if" || entry.modifier === "unless")!;
-      diagnostics.push({ code: DiagnosticCodes.MIX_ERR_CONDITIONAL_WITHOUT_BASE, message: `'${attrName}:${targetMod.modifier}' requires a base '${attrName}' attribute.`, severity: "error", span: targetMod.span });
-    }
-  }
+  };
 
-  for (const [eventName, list] of condEvents.entries()) {
-    const hasIf = list.some((entry) => entry.modifier === "if");
-    const hasUnless = list.some((entry) => entry.modifier === "unless");
-    const elseEntries = list.filter((entry) => entry.modifier === "else");
-    if (hasIf && hasUnless) {
-      diagnostics.push({ code: DiagnosticCodes.MIX_ERR_CONDITIONAL_CONFLICT, message: `Cannot combine ':if' and ':unless' on event '${eventName}'.`, severity: "error", span: list[0]!.span });
-    }
-    if (elseEntries.length > 0 && !hasIf && !hasUnless) {
-      diagnostics.push({ code: DiagnosticCodes.MIX_ERR_CONDITIONAL_ELSE_ALONE, message: `':else' on event '${eventName}' requires ':if' or ':unless'.`, severity: "error", span: elseEntries[0]!.span });
-    }
-    if ((hasIf || hasUnless) && !baseEventNames.has(eventName)) {
-      const targetMod = list.find((entry) => entry.modifier === "if" || entry.modifier === "unless")!;
-      diagnostics.push({ code: DiagnosticCodes.MIX_ERR_CONDITIONAL_WITHOUT_BASE, message: `Conditional event '${targetMod.rawName}:${targetMod.modifier}' requires a base handler for '${eventName}'.`, severity: "error", span: targetMod.span });
-    }
-  }
+  checkConditionalGroups(condAttrs, baseAttrNames, {
+    elseAloneNeedsMatch: true,
+    isBaseExempt: (name) => BOOLEAN_HTML_ATTR_SET.has(name),
+    conflictMessage: (name) => `Cannot combine ':if' and ':unless' on attribute '${name}'.`,
+    elseAloneMessage: (name) => `'${name}:else' requires '${name}:if', '${name}:unless', or '${name}:match'.`,
+    withoutBaseMessage: (name, target) => `'${name}:${target.modifier}' requires a base '${name}' attribute.`
+  });
+  checkConditionalGroups(condEvents, baseEventNames, {
+    elseAloneNeedsMatch: false,
+    isBaseExempt: () => false,
+    conflictMessage: (name) => `Cannot combine ':if' and ':unless' on event '${name}'.`,
+    elseAloneMessage: (name) => `':else' on event '${name}' requires ':if' or ':unless'.`,
+    withoutBaseMessage: (name, target) => `Conditional event '${target.rawName}:${target.modifier}' requires a base handler for '${name}'.`
+  });
 
   if (node.type === "Element") {
     const tagLower = (node as ElementNode).tag.toLowerCase();
@@ -248,102 +254,112 @@ export function validateDirectiveTemplateNode(
   signalNames: ReadonlySet<string>,
   recurse: (nodes: readonly TemplateNode[], scope: Scope) => void
 ): boolean {
+  const verify = (
+    expr: ESTreeNode | null | undefined,
+    span: SourceSpan = node.span,
+    scope: Scope = currentScope
+  ): void => {
+    if (expr) verifyExpressionIdentifiers(expr, scope, diagnostics, span);
+  };
+  const pushError = (code: (typeof DiagnosticCodes)[keyof typeof DiagnosticCodes], message: string, span: SourceSpan): void => {
+    diagnostics.push({ code, message, severity: "error", span });
+  };
   switch (node.type) {
     case "UnlessBlock":
-      verifyExpressionIdentifiers(node.condition, currentScope, diagnostics, node.span);
+      verify(node.condition);
       recurse(node.consequent, currentScope);
       if (node.alternate) recurse(node.alternate, currentScope);
       return true;
     case "IsSetBlock": {
-      verifyExpressionIdentifiers(node.value, currentScope, diagnostics, node.span);
+      verify(node.value);
       recurse(node.consequent, withBindingScope(currentScope, node.asIdentifier, node.span));
       if (node.alternate) recurse(node.alternate, currentScope);
       return true;
     }
     case "IsEmptyBlock":
-      verifyExpressionIdentifiers(node.value, currentScope, diagnostics, node.span);
+      verify(node.value);
       recurse(node.consequent, currentScope);
       if (node.alternate) recurse(node.alternate, currentScope);
       return true;
     case "SwitchBlock":
-      if (node.subject) verifyExpressionIdentifiers(node.subject, currentScope, diagnostics, node.span);
+      verify(node.subject);
       for (const caseBranch of node.cases) {
-        if (caseBranch.condition) verifyExpressionIdentifiers(caseBranch.condition, currentScope, diagnostics, caseBranch.span);
-        for (const candidate of caseBranch.values) verifyExpressionIdentifiers(candidate, currentScope, diagnostics, caseBranch.span);
+        verify(caseBranch.condition, caseBranch.span);
+        for (const candidate of caseBranch.values) verify(candidate, caseBranch.span);
         recurse(caseBranch.body, currentScope);
       }
       if (node.defaultBranch) recurse(node.defaultBranch, currentScope);
       return true;
     case "EachExtBlock": {
-      verifyExpressionIdentifiers(node.collection, currentScope, diagnostics, node.span);
+      verify(node.collection);
       const loopScope = withBindingScope(withBindingScope(currentScope, node.itemIdentifier, node.span), node.indexIdentifier, node.span);
-      if (node.keyExpression) verifyExpressionIdentifiers(node.keyExpression, loopScope, diagnostics, node.span);
-      for (const ctrl of node.controls) verifyExpressionIdentifiers(ctrl.condition, loopScope, diagnostics, ctrl.span);
+      verify(node.keyExpression, node.span, loopScope);
+      for (const ctrl of node.controls) verify(ctrl.condition, ctrl.span, loopScope);
       if (node.renderComponent) {
         if (node.controls.length > 0) {
-          diagnostics.push({ code: DiagnosticCodes.MIX_ERR_LOOP_CONTROL_POSITION, message: "Loop controls '{continue if}' / '{break if}' cannot be used with 'each ... render'.", severity: "error", span: node.controls[0]!.span });
+          pushError(DiagnosticCodes.MIX_ERR_LOOP_CONTROL_POSITION, "Loop controls '{continue if}' / '{break if}' cannot be used with 'each ... render'.", node.controls[0]!.span);
         }
-        verifyExpressionIdentifiers(node.renderComponent, currentScope, diagnostics, node.span);
+        verify(node.renderComponent);
       }
       recurse(node.children, loopScope);
       recurse(node.empty, currentScope);
       return true;
     }
     case "ForBlock": {
-      if (node.from) verifyExpressionIdentifiers(node.from, currentScope, diagnostics, node.span);
-      if (node.to) verifyExpressionIdentifiers(node.to, currentScope, diagnostics, node.span);
+      verify(node.from);
+      verify(node.to);
       if (node.step) {
-        verifyExpressionIdentifiers(node.step, currentScope, diagnostics, node.span);
+        verify(node.step);
         if (node.step.type === "Literal" && node.step.value === 0) {
-          diagnostics.push({ code: DiagnosticCodes.MIX_ERR_FOR_STEP_ZERO, message: "'{for}' / '<For>' step cannot be 0.", severity: "error", span: node.span });
+          pushError(DiagnosticCodes.MIX_ERR_FOR_STEP_ZERO, "'{for}' / '<For>' step cannot be 0.", node.span);
         }
       }
       if (node.times) {
-        verifyExpressionIdentifiers(node.times, currentScope, diagnostics, node.span);
+        verify(node.times);
         if (node.times.type === "Literal" && typeof node.times.value === "number" && node.times.value > 100_000) {
-          diagnostics.push({ code: DiagnosticCodes.MIX_ERR_FOR_RANGE_TOO_LARGE, message: "'{for}' / '<For>' times count exceeds 100,000 iterations.", severity: "error", span: node.span });
+          pushError(DiagnosticCodes.MIX_ERR_FOR_RANGE_TOO_LARGE, "'{for}' / '<For>' times count exceeds 100,000 iterations.", node.span);
         }
       } else if (node.from?.type === "Literal" && typeof node.from.value === "number" && node.to?.type === "Literal" && typeof node.to.value === "number") {
         const stepNum = node.step?.type === "Literal" && typeof node.step.value === "number" && node.step.value !== 0 ? Math.abs(node.step.value) : 1;
         if (Math.abs(node.to.value - node.from.value) / stepNum + 1 > 100_000) {
-          diagnostics.push({ code: DiagnosticCodes.MIX_ERR_FOR_RANGE_TOO_LARGE, message: "'{for}' / '<For>' range exceeds 100,000 iterations.", severity: "error", span: node.span });
+          pushError(DiagnosticCodes.MIX_ERR_FOR_RANGE_TOO_LARGE, "'{for}' / '<For>' range exceeds 100,000 iterations.", node.span);
         }
       }
       recurse(node.children, withBindingScope(currentScope, node.itemIdentifier, node.span));
       return true;
     }
     case "AuthBlock": {
-      if (node.guard) verifyExpressionIdentifiers(node.guard, currentScope, diagnostics, node.span);
-      for (const roleExpr of node.roles) verifyExpressionIdentifiers(roleExpr, currentScope, diagnostics, node.span);
-      if (node.roleExpression) verifyExpressionIdentifiers(node.roleExpression, currentScope, diagnostics, node.span);
+      verify(node.guard);
+      for (const roleExpr of node.roles) verify(roleExpr);
+      verify(node.roleExpression);
       recurse(node.consequent, withBindingScope(currentScope, node.asIdentifier, node.span));
       if (node.alternate) recurse(node.alternate, currentScope);
       return true;
     }
     case "GuestBlock":
-      if (node.guard) verifyExpressionIdentifiers(node.guard, currentScope, diagnostics, node.span);
+      verify(node.guard);
       recurse(node.consequent, currentScope);
       if (node.alternate) recurse(node.alternate, currentScope);
       return true;
     case "CanChain":
       for (const branch of node.branches) {
-        verifyExpressionIdentifiers(branch.action, currentScope, diagnostics, branch.span);
-        if (branch.subject) verifyExpressionIdentifiers(branch.subject, currentScope, diagnostics, branch.span);
-        if (branch.field) verifyExpressionIdentifiers(branch.field, currentScope, diagnostics, branch.span);
+        verify(branch.action, branch.span);
+        verify(branch.subject, branch.span);
+        verify(branch.field, branch.span);
         recurse(branch.body, currentScope);
       }
       if (node.alternate) recurse(node.alternate, currentScope);
       return true;
     case "CannotBlock":
-      verifyExpressionIdentifiers(node.action, currentScope, diagnostics, node.span);
-      if (node.subject) verifyExpressionIdentifiers(node.subject, currentScope, diagnostics, node.span);
-      if (node.field) verifyExpressionIdentifiers(node.field, currentScope, diagnostics, node.span);
+      verify(node.action);
+      verify(node.subject);
+      verify(node.field);
       recurse(node.consequent, currentScope);
       if (node.alternate) recurse(node.alternate, currentScope);
       return true;
     case "CanAnyBlock":
-      verifyExpressionIdentifiers(node.actions, currentScope, diagnostics, node.span);
-      if (node.subject) verifyExpressionIdentifiers(node.subject, currentScope, diagnostics, node.span);
+      verify(node.actions);
+      verify(node.subject);
       recurse(node.consequent, currentScope);
       if (node.alternate) recurse(node.alternate, currentScope);
       return true;
@@ -352,23 +368,23 @@ export function validateDirectiveTemplateNode(
       if (node.alternate) recurse(node.alternate, currentScope);
       return true;
     case "ContextBlock":
-      verifyExpressionIdentifiers(node.contextExpr, currentScope, diagnostics, node.span);
+      verify(node.contextExpr);
       recurse(node.consequent, withBindingScope(currentScope, node.asIdentifier, node.span));
       if (node.alternate) recurse(node.alternate, currentScope);
       return true;
     case "FieldError":
-      verifyExpressionIdentifiers(node.formExpr, currentScope, diagnostics, node.span);
-      verifyExpressionIdentifiers(node.fieldName, currentScope, diagnostics, node.span);
+      verify(node.formExpr);
+      verify(node.fieldName);
       checkFormFieldKnown(node.formExpr, node.fieldName, node.span, hints, diagnostics);
       recurse(node.children, withBindingScope(currentScope, node.asIdentifier, node.span));
       return true;
     case "FormErrors":
-      verifyExpressionIdentifiers(node.formExpr, currentScope, diagnostics, node.span);
+      verify(node.formExpr);
       recurse(node.children, withBindingScope(currentScope, node.asIdentifier, node.span));
       return true;
     case "FieldValid":
-      verifyExpressionIdentifiers(node.formExpr, currentScope, diagnostics, node.span);
-      verifyExpressionIdentifiers(node.fieldName, currentScope, diagnostics, node.span);
+      verify(node.formExpr);
+      verify(node.fieldName);
       checkFormFieldKnown(node.formExpr, node.fieldName, node.span, hints, diagnostics);
       recurse(node.children, currentScope);
       return true;
@@ -376,26 +392,26 @@ export function validateDirectiveTemplateNode(
     case "Verbatim":
       return true;
     case "Method":
-      verifyExpressionIdentifiers(node.value, currentScope, diagnostics, node.span);
+      verify(node.value);
       return true;
     case "Section":
     case "HasSection":
     case "SectionMissing":
     case "Partial":
-      verifyExpressionIdentifiers(node.name, currentScope, diagnostics, node.span);
+      verify(node.name);
       recurse(node.children, currentScope);
       return true;
     case "Yield":
-      verifyExpressionIdentifiers(node.name, currentScope, diagnostics, node.span);
+      verify(node.name);
       recurse(node.fallback, currentScope);
       return true;
     case "StackPush":
-      verifyExpressionIdentifiers(node.target, currentScope, diagnostics, node.span);
-      if (node.onceId) verifyExpressionIdentifiers(node.onceId, currentScope, diagnostics, node.span);
+      verify(node.target);
+      verify(node.onceId);
       recurse(node.children, currentScope);
       return true;
     case "Stack":
-      verifyExpressionIdentifiers(node.name, currentScope, diagnostics, node.span);
+      verify(node.name);
       return true;
     case "HeadGroup":
       for (const entry of node.entries) {
@@ -404,16 +420,16 @@ export function validateDirectiveTemplateNode(
       }
       return true;
     case "Include":
-      verifyExpressionIdentifiers(node.component, currentScope, diagnostics, node.span);
-      if (node.props) verifyExpressionIdentifiers(node.props, currentScope, diagnostics, node.span);
-      if (node.condition) verifyExpressionIdentifiers(node.condition, currentScope, diagnostics, node.span);
-      if (node.unless) verifyExpressionIdentifiers(node.unless, currentScope, diagnostics, node.span);
+      verify(node.component);
+      verify(node.props);
+      verify(node.condition);
+      verify(node.unless);
       recurse(node.pending, currentScope);
       recurse(node.fallback, currentScope);
       return true;
     case "IncludeFirst":
-      verifyExpressionIdentifiers(node.candidates, currentScope, diagnostics, node.span);
-      if (node.props) verifyExpressionIdentifiers(node.props, currentScope, diagnostics, node.span);
+      verify(node.candidates);
+      verify(node.props);
       recurse(node.pending, currentScope);
       recurse(node.fallback, currentScope);
       return true;
@@ -422,8 +438,8 @@ export function validateDirectiveTemplateNode(
       recurse(node.children, currentScope);
       return true;
     case "Memo":
-      verifyExpressionIdentifiers(node.deps, currentScope, diagnostics, node.span);
-      if (node.equals) verifyExpressionIdentifiers(node.equals, currentScope, diagnostics, node.span);
+      verify(node.deps);
+      verify(node.equals);
       if (node.deps.type === "ArrayExpression" && Array.isArray(node.deps.elements) && node.deps.elements.length === 0) {
         warnings.push({
           code: DiagnosticCodes.MIX_WARN_MEMO_EMPTY_DEPS,
@@ -435,7 +451,7 @@ export function validateDirectiveTemplateNode(
       recurse(node.children, currentScope);
       return true;
     case "Lazy":
-      if (node.triggerExpr) verifyExpressionIdentifiers(node.triggerExpr, currentScope, diagnostics, node.span);
+      verify(node.triggerExpr);
       recurse(node.children, currentScope);
       recurse(node.fallback, currentScope);
       return true;
@@ -450,21 +466,21 @@ export function validateDirectiveTemplateNode(
       return true;
     }
     case "KeepAliveBlock":
-      verifyExpressionIdentifiers(node.activeKey, currentScope, diagnostics, node.span);
-      if (node.max) verifyExpressionIdentifiers(node.max, currentScope, diagnostics, node.span);
+      verify(node.activeKey);
+      verify(node.max);
       recurse(node.children, withBindingScope(currentScope, node.asIdentifier, node.span));
       return true;
     case "SessionBlock":
-      verifyExpressionIdentifiers(node.key, currentScope, diagnostics, node.span);
+      verify(node.key);
       recurse(node.consequent, withBindingScope(currentScope, node.asIdentifier, node.span));
       if (node.alternate) recurse(node.alternate, currentScope);
       return true;
     case "Json":
-      verifyExpressionIdentifiers(node.id, currentScope, diagnostics, node.span);
-      verifyExpressionIdentifiers(node.data, currentScope, diagnostics, node.span);
+      verify(node.id);
+      verify(node.data);
       return true;
     case "Dump":
-      verifyExpressionIdentifiers(node.value, currentScope, diagnostics, node.span);
+      verify(node.value);
       return true;
     case "TemplateRenderFunction": {
       let innerScope = currentScope;

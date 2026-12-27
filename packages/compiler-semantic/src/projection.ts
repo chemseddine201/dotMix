@@ -30,47 +30,25 @@ export function projectTypeScript(
   const spanTable: SpanEntry[] = [];
   let cursor = 0;
 
-  function appendInternal(text: string): void {
+  function append(text: string, srcStart: number, srcEnd: number, kind: SpanEntry["kind"]): void {
     if (text.length === 0) return;
     const start = cursor;
     cursor += text.length;
     chunks.push(text);
-    spanTable.push({
-      genStart: start,
-      genEnd: cursor,
-      srcStart: 0,
-      srcEnd: 0,
-      kind: "internal"
-    });
+    spanTable.push({ genStart: start, genEnd: cursor, srcStart, srcEnd, kind });
   }
 
-  function appendVerbatim(text: string, srcStart: number): void {
-    if (text.length === 0) return;
-    const start = cursor;
-    cursor += text.length;
-    chunks.push(text);
-    spanTable.push({
-      genStart: start,
-      genEnd: cursor,
-      srcStart,
-      srcEnd: srcStart + text.length,
-      kind: "verbatim"
-    });
-  }
-
-  function appendOrigin(text: string, originSpan: SourceSpan): void {
-    if (text.length === 0) return;
-    const start = cursor;
-    cursor += text.length;
-    chunks.push(text);
-    spanTable.push({
-      genStart: start,
-      genEnd: cursor,
-      srcStart: originSpan.start.offset,
-      srcEnd: originSpan.end.offset,
-      kind: "origin"
-    });
-  }
+  const appendInternal = (text: string): void => append(text, 0, 0, "internal");
+  const appendVerbatim = (text: string, srcStart: number): void =>
+    append(text, srcStart, srcStart + text.length, "verbatim");
+  const appendOrigin = (text: string, originSpan: SourceSpan): void =>
+    append(text, originSpan.start.offset, originSpan.end.offset, "origin");
+  /** `void (expr);` check for an expression that only needs to resolve and typecheck. */
+  const emitVoidCheck = (raw: string, exprStart: number): void => {
+    appendInternal("  void (");
+    appendVerbatim(raw, exprStart);
+    appendInternal(");\n");
+  };
 
   appendInternal(
     `import { VerifyProps, VerifyRef, VerifyKey, ElementOf, SvgElementOf, AnyElement } from "@dotmix/runtime/typecheck";\n`
@@ -152,26 +130,14 @@ export function projectTypeScript(
         if (attr.templateValue) {
           emitTemplateChecks(attr.templateValue, inSvg);
         } else {
-          const exprStart = attr.expression.start ?? attr.span.start.offset;
-          appendInternal("  void (");
-          appendVerbatim(attr.rawExpression, exprStart);
-          appendInternal(");\n");
+          emitVoidCheck(attr.rawExpression, attr.expression.start ?? attr.span.start.offset);
         }
       } else if (attr.type === "DirectiveAttribute") {
-        const exprStart = attr.expression.start ?? attr.span.start.offset;
-        appendInternal("  void (");
-        appendVerbatim(attr.rawExpression, exprStart);
-        appendInternal(");\n");
+        emitVoidCheck(attr.rawExpression, attr.expression.start ?? attr.span.start.offset);
       } else if (attr.type === "EventBinding" && ownerNode.type !== "ComponentCall") {
-        const exprStart = attr.handler.start ?? attr.span.start.offset;
-        appendInternal("  void (");
-        appendVerbatim(attr.rawHandler, exprStart);
-        appendInternal(");\n");
+        emitVoidCheck(attr.rawHandler, attr.handler.start ?? attr.span.start.offset);
       } else if (attr.type === "BindBinding") {
-        const exprStart = attr.target.start ?? attr.span.start.offset;
-        appendInternal("  void (");
-        appendVerbatim(attr.rawTarget, exprStart);
-        appendInternal(");\n");
+        emitVoidCheck(attr.rawTarget, attr.target.start ?? attr.span.start.offset);
       }
     }
   }
@@ -208,19 +174,13 @@ export function projectTypeScript(
           break;
         }
         case "DynamicElement": {
-          const tagStart = node.tagExpression.start ?? node.span.start.offset;
-          appendInternal("  void (");
-          appendVerbatim(node.rawTagExpression, tagStart);
-          appendInternal(");\n");
+          emitVoidCheck(node.rawTagExpression, node.tagExpression.start ?? node.span.start.offset);
           emitAttributeChecks(node, inSvg);
           emitTemplateChecks(node.children, inSvg);
           break;
         }
         case "Interpolation": {
-          const exprStart = node.expression.start ?? node.span.start.offset;
-          appendInternal("  void (");
-          appendVerbatim(node.rawExpression, exprStart);
-          appendInternal(");\n");
+          emitVoidCheck(node.rawExpression, node.expression.start ?? node.span.start.offset);
           break;
         }
         case "IfBlock": {
@@ -274,25 +234,19 @@ export function projectTypeScript(
           break;
         }
         case "AwaitBlock": {
-          const exprStart = node.expression.start ?? node.span.start.offset;
-          appendInternal("  void (");
-          appendVerbatim(node.rawExpression, exprStart);
-          appendInternal(");\n");
+          emitVoidCheck(node.rawExpression, node.expression.start ?? node.span.start.offset);
           emitTemplateChecks(node.pending, inSvg);
-          if (node.thenIdentifier) {
-            appendInternal(`  {\n    const ${node.thenIdentifier} = {} as any;\n`);
-            emitTemplateChecks(node.thenBranch, inSvg);
+          const emitAwaitBranch = (identifier: string | null, branch: readonly TemplateNode[]): void => {
+            if (!identifier) {
+              emitTemplateChecks(branch, inSvg);
+              return;
+            }
+            appendInternal(`  {\n    const ${identifier} = {} as any;\n`);
+            emitTemplateChecks(branch, inSvg);
             appendInternal("  }\n");
-          } else {
-            emitTemplateChecks(node.thenBranch, inSvg);
-          }
-          if (node.catchIdentifier) {
-            appendInternal(`  {\n    const ${node.catchIdentifier} = {} as any;\n`);
-            emitTemplateChecks(node.catchBranch, inSvg);
-            appendInternal("  }\n");
-          } else {
-            emitTemplateChecks(node.catchBranch, inSvg);
-          }
+          };
+          emitAwaitBranch(node.thenIdentifier, node.thenBranch);
+          emitAwaitBranch(node.catchIdentifier, node.catchBranch);
           break;
         }
         default: {

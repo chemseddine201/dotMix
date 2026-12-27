@@ -77,6 +77,19 @@ export function removeJavaScriptComments(sourceCode: string): string {
   return applyTextEdits(sourceCode, edits);
 }
 
+/** The string-literal specifier of a dynamic `import("...")` call, or null. */
+function readDynamicImportSpecifier(node: ts.Node): string | null {
+  if (
+    ts.isCallExpression(node) &&
+    node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+    node.arguments.length >= 1 &&
+    ts.isStringLiteralLike(node.arguments[0]!)
+  ) {
+    return (node.arguments[0] as ts.StringLiteralLike).text;
+  }
+  return null;
+}
+
 /** The static import/export specifiers of a module (for modulepreload). */
 export function listStaticImportSpecifiers(sourceCode: string): string[] {
   const sourceFile = parseJavaScriptModule(sourceCode);
@@ -93,14 +106,8 @@ export function listDynamicImportSpecifiers(sourceCode: string): string[] {
   const sourceFile = parseJavaScriptModule(sourceCode);
   const specifiers: string[] = [];
   const visit = (node: ts.Node): void => {
-    if (
-      ts.isCallExpression(node) &&
-      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
-      node.arguments.length >= 1 &&
-      ts.isStringLiteralLike(node.arguments[0]!)
-    ) {
-      specifiers.push((node.arguments[0] as ts.StringLiteralLike).text);
-    }
+    const specifier = readDynamicImportSpecifier(node);
+    if (specifier !== null) specifiers.push(specifier);
     ts.forEachChild(node, visit);
   };
   visit(sourceFile);
@@ -128,16 +135,9 @@ export function listOrderedImportSpecifiers(sourceCode: string, isTypeScript = f
       }
       return;
     }
-    if (
-      ts.isCallExpression(node) &&
-      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
-      node.arguments.length >= 1 &&
-      ts.isStringLiteralLike(node.arguments[0]!)
-    ) {
-      entries.push({
-        pos: node.getStart(sourceFile),
-        specifier: (node.arguments[0] as ts.StringLiteralLike).text
-      });
+    const dynamicSpecifier = readDynamicImportSpecifier(node);
+    if (dynamicSpecifier !== null) {
+      entries.push({ pos: node.getStart(sourceFile), specifier: dynamicSpecifier });
     }
     ts.forEachChild(node, visit);
   };

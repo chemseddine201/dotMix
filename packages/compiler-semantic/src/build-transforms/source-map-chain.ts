@@ -3,7 +3,6 @@
  * mappings encoding/decoding, and source map shifting through sequential text edits.
  */
 
-import { encodeVlq } from "../sourcemap.js";
 import type { SourceMapV3 } from "../types.js";
 
 const BASE64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -12,7 +11,19 @@ for (let index = 0; index < BASE64_CHARS.length; index++) {
   BASE64_VALUES[BASE64_CHARS.charCodeAt(index)] = index;
 }
 
-export { encodeVlq };
+export function encodeVlq(value: number): string {
+  let vlq = value < 0 ? ((-value) << 1) + 1 : value << 1;
+  let encoded = "";
+  do {
+    let digit = vlq & 31;
+    vlq >>>= 5;
+    if (vlq > 0) {
+      digit |= 32;
+    }
+    encoded += BASE64_CHARS[digit]!;
+  } while (vlq > 0);
+  return encoded;
+}
 
 export interface TextEdit {
   readonly start: number;

@@ -25,7 +25,8 @@ import {
   findAttr,
   isNonWhitespaceText,
   pushDirectiveError,
-  type ImportedDirectiveTarget
+  type ImportedDirectiveTarget,
+  requireAttrExpression
 } from "./directive-component-reader.js";
 
 export function lowerLayoutsDirectiveComponent(
@@ -40,11 +41,8 @@ export function lowerLayoutsDirectiveComponent(
     case "HasSection":
     case "SectionMissing":
     case "Partial": {
-      const nameSlice = extractAttrExpression(findAttr(node, "name"), node.span);
-      if (!nameSlice) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, `'<${importedName}>' requires a 'name' prop.`, node.span);
-        return node;
-      }
+      const nameSlice = requireAttrExpression(node, diagnostics, importedName, "name");
+      if (!nameSlice) return node;
       const nodeType =
         importedName === "Section"
           ? "Section"
@@ -64,11 +62,8 @@ export function lowerLayoutsDirectiveComponent(
     }
 
     case "Yield": {
-      const nameSlice = extractAttrExpression(findAttr(node, "name"), node.span);
-      if (!nameSlice) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<Yield>' requires a 'name' prop.", node.span);
-        return node;
-      }
+      const nameSlice = requireAttrExpression(node, diagnostics, "Yield", "name");
+      if (!nameSlice) return node;
       const fallbackProp = extractPropAsTemplateNodes(findAttr(node, "fallback"));
       const fallbackNodes = fallbackProp ? lowerList(fallbackProp.nodes) : lowerList(node.children);
       return createDirectiveNode<YieldNode>({
@@ -83,11 +78,8 @@ export function lowerLayoutsDirectiveComponent(
 
     case "Push":
     case "Prepend": {
-      const toSlice = extractAttrExpression(findAttr(node, "to"), node.span);
-      if (!toSlice) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, `'<${importedName}>' requires a 'to' prop.`, node.span);
-        return node;
-      }
+      const toSlice = requireAttrExpression(node, diagnostics, importedName, "to");
+      if (!toSlice) return node;
       const onceSlice = extractAttrExpression(findAttr(node, "once"), node.span);
       return createDirectiveNode<StackPushNode>({
         type: "StackPush",
@@ -103,11 +95,8 @@ export function lowerLayoutsDirectiveComponent(
     }
 
     case "Stack": {
-      const nameSlice = extractAttrExpression(findAttr(node, "name"), node.span);
-      if (!nameSlice) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<Stack>' requires a 'name' prop.", node.span);
-        return node;
-      }
+      const nameSlice = requireAttrExpression(node, diagnostics, "Stack", "name");
+      if (!nameSlice) return node;
       return createDirectiveNode<StackNode>({
         type: "Stack",
         form: "component",

@@ -11,12 +11,11 @@ import {
 } from "@dotmix/ast";
 import { DiagnosticCodes, type Diagnostic } from "@dotmix/diagnostics";
 import {
-  extractAttrExpression,
-  findAttr,
   isNonWhitespaceText,
   matchBranchComponent,
   pushDirectiveError,
-  type ImportedDirectiveTarget
+  type ImportedDirectiveTarget,
+  requireAttrExpression
 } from "./directive-component-reader.js";
 
 export function lowerIfComponent(
@@ -25,11 +24,8 @@ export function lowerIfComponent(
   diagnostics: Diagnostic[],
   lowerList: (list: readonly TemplateNode[]) => readonly TemplateNode[]
 ): TemplateNode {
-  const condSlice = extractAttrExpression(findAttr(node, "condition"), node.span);
-  if (!condSlice) {
-    pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<If>' requires a 'condition' prop.", node.span);
-    return node;
-  }
+  const condSlice = requireAttrExpression(node, diagnostics, "If", "condition");
+  if (!condSlice) return node;
   const primaryNodes: TemplateNode[] = [];
   const elseIfBranches: Array<{ cond: ESTreeNode; raw: string; body: readonly TemplateNode[]; span: ComponentCallNode["span"] }> = [];
   let elseNodes: readonly TemplateNode[] | null = null;
@@ -41,11 +37,8 @@ export function lowerIfComponent(
         pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_DIRECTIVE_BRANCH_ORDER, "'<ElseIf>' cannot appear after '<Else>'.", elseIfComp.span);
         continue;
       }
-      const subCond = extractAttrExpression(findAttr(elseIfComp, "condition"), elseIfComp.span);
-      if (!subCond) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<ElseIf>' requires a 'condition' prop.", elseIfComp.span);
-        continue;
-      }
+      const subCond = requireAttrExpression(elseIfComp, diagnostics, "ElseIf", "condition");
+      if (!subCond) continue;
       elseIfBranches.push({ cond: subCond.expression, raw: subCond.raw, body: lowerList(elseIfComp.children), span: elseIfComp.span });
       continue;
     }

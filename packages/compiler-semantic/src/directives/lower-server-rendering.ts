@@ -17,7 +17,8 @@ import {
   findAttr,
   pushDirectiveError,
   splitPrimaryAndElseChildren,
-  type ImportedDirectiveTarget
+  type ImportedDirectiveTarget,
+  requireAttrExpression
 } from "./directive-component-reader.js";
 
 export function lowerServerRenderingDirectiveComponent(
@@ -29,11 +30,8 @@ export function lowerServerRenderingDirectiveComponent(
 ): TemplateNode | null {
   switch (importedName) {
     case "Session": {
-      const keySlice = extractAttrExpression(findAttr(node, "key"), node.span);
-      if (!keySlice) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<Session>' requires a 'key' prop.", node.span);
-        return node;
-      }
+      const keySlice = requireAttrExpression(node, diagnostics, "Session", "key");
+      if (!keySlice) return node;
       const { primaryChildren, elseNodes } = splitPrimaryAndElseChildren(node, lookup, diagnostics, lowerList);
       const { params, nodes } = extractChildRenderOrNodes(primaryChildren, lowerList);
       const boundIdent = params[0] ?? null;
