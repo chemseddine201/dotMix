@@ -9,6 +9,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { ReplicableArray } from "../../../packages/sync/dist/crdt/array.js";
+import { generateKeyBetween } from "../../../packages/sync/dist/crdt/fractional.js";
 import { SyncEngine } from "../../../packages/sync/dist/engine/engine.js";
 import { MockTransportChannel } from "../../../packages/sync/dist/engine/channel.js";
 import { MemoryDriver } from "../../../packages/sync/dist/storage/memory.js";
@@ -44,6 +45,18 @@ async function migrate(entries, mutations = []) {
   assert.equal(booted.ok, true);
   const visible = [...booted.engine.entriesState.values()].filter((entry) => !entry.deleted);
   return { items: computeCommittedItems(booted.engine.entriesState), visible };
+}
+
+/** Every gap of the migrated list (ends included) takes a new key from the replicated engine's generator. */
+function assertInsertableEverywhere(items, visible, label) {
+  const keyOf = new Map(visible.map((entry) => [entry.externalId, entry.pos.indexKey]));
+  const keys = items.map((item) => keyOf.get(item.id));
+  for (let index = 0; index <= keys.length; index += 1) {
+    const previous = index > 0 ? keys[index - 1] : null;
+    const next = index < keys.length ? keys[index] : null;
+    const key = generateKeyBetween(previous, next);
+    assert.ok((previous === null || key > previous) && (next === null || key < next), `${label}: gap ${index} gets a key in range`);
+  }
 }
 
 describe("legacy v1 data stored before the convergence fix", () => {
@@ -132,5 +145,49 @@ describe("legacy v1 data stored before the convergence fix", () => {
       const { items } = await migrate(clone(storedCase.entries));
       assert.deepEqual(items.map((item) => item.id), storedCase.expectedOrder, `seed ${storedCase.seed}`);
     }
+  });
+
+  it("after migration the replicated engine can insert in every gap", async () => {
+    for (const storedCase of cases) {
+      const { items, visible } = await migrate(clone(storedCase.entries));
+      assertInsertableEverywhere(items, visible, `seed ${storedCase.seed}`);
+    }
+  });
+});
+
+describe("legacy v1 data written after the convergence fix", () => {
+  /** A legacy array with tied keys, inserts between them, and entries known only from an update. */
+  function writtenByNewCode(seed) {
+    let state = seed;
+    const random = () => ((state = (state * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+    const array = new ReplicableArray();
+    let count = 0;
+    for (let step = 0; step < 25; step += 1) {
+      const mutationId = { timestamp: step + 1, clientId: random() < 0.5 ? "x" : "y", sequence: step };
+      const visible = array.getSortedEntries();
+      const id = `i${count++}`;
+      if (visible.length > 0 && random() < 0.35) {
+        array.insertWithKey(id, { id, step }, visible[Math.floor(random() * visible.length)].indexKey, mutationId);
+      } else if (random() < 0.1) {
+        array.update(`ghost${step}`, { step }, mutationId); // update before its insert: a placeholder
+      } else {
+        array.insert(id, { id, step }, mutationId, Math.floor(random() * (visible.length + 1)));
+      }
+    }
+    return array;
+  }
+
+  it("migrates with the same visible items and order, and the replicated engine can insert in every gap", async () => {
+    let withCompositeKeys = 0;
+    for (let seed = 1; seed <= 30; seed += 1) {
+      const array = writtenByNewCode(seed);
+      const stored = clone(array.toJSON());
+      if (stored.some((entry) => entry.indexKey.includes("!"))) withCompositeKeys += 1;
+      const { items, visible } = await migrate(stored);
+      assert.deepEqual(items.map((item) => item.id), array.getSortedEntries().map((entry) => entry.id), `seed ${seed}: order`);
+      assert.deepEqual(items.map(({ id, step }) => ({ id, step })), array.toArray(), `seed ${seed}: values`);
+      assertInsertableEverywhere(items, visible, `seed ${seed}`);
+    }
+    assert.ok(withCompositeKeys >= 10, `composite keys in ${withCompositeKeys} of 30 histories`);
   });
 });

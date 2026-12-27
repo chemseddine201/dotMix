@@ -27,7 +27,7 @@ import type {
   V1MigrationPlan,
 } from "./types.js";
 import { buildV1MigrationPlan } from "./plan.js";
-import { orderLegacyEntries } from "./legacy-order.js";
+import { migrationIndexKeys, orderLegacyEntries } from "./legacy-order.js";
 import { replayPendingMutations } from "./pending-replay.js";
 import {
   createMigrationSigningIdentity,
@@ -229,8 +229,12 @@ export class ProductionV1MigrationRunner implements MigrationRunner {
     let currentSequence = 1;
     let migratedTotalCount = 0;
     // Visible entries go in legacy order: the replicated engine breaks a tie between equal index
-    // keys by the stamps given here, which follow this order (migration/legacy-order.ts).
-    const combinedEntries = [...orderLegacyEntries(migrationPlan.activeEntries), ...migrationPlan.deletedEntries];
+    // keys by the stamps given here, which follow this order. If any visible key is tied or is not a
+    // key the replicated engine can insert next to, the visible entries get fresh keys in that order
+    // (migration/legacy-order.ts).
+    const orderedActiveEntries = orderLegacyEntries(migrationPlan.activeEntries);
+    const assignedIndexKeys = migrationIndexKeys(orderedActiveEntries);
+    const combinedEntries = [...orderedActiveEntries, ...migrationPlan.deletedEntries];
 
     // 5. Migrate entries into ReplicationEngine state
     for (let entryIndex = 0; entryIndex < combinedEntries.length; entryIndex++) {
@@ -250,6 +254,7 @@ export class ProductionV1MigrationRunner implements MigrationRunner {
           ? (legacyItemValue as Record<string, unknown>)
           : {});
       const itemIndexKey =
+        assignedIndexKeys.get(rawEntry) ??
         rawEntry.indexKey ??
         (combinedEntries.length <= 1 ? "a0" : `a${String(entryIndex).padStart(6, "0")}`);
 
