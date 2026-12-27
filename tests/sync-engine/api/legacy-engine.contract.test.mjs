@@ -212,7 +212,6 @@ describe("legacy syncSignal", () => {
 
   it(
     "applies a peer's edit made in the same millisecond in which this replica opened the signal",
-    { todo: "open finding: the opening replica's initial value gets a real mutation id; on a timestamp tie the client id decides, so the peer's edit can be dropped for good" },
     async () => {
       mock.timers.enable({ apis: ["Date"], now: 2_000_000 });
       try {
@@ -270,7 +269,6 @@ describe("legacy syncSignal", () => {
 
   it(
     "restores the persisted value from the driver on a new engine started later",
-    { todo: "open finding: the new engine ticks a fresh mutation id for the initial value, which is newer than the stored one, so the initial value wins" },
     async () => {
     const driver = new MemoryDriver();
     const first = new SyncEngine({ clientId: "p1", driver, initialOnline: true });

@@ -994,7 +994,7 @@
     },
     "syncSignal": {
       "kind": "function",
-      "source": "335bfe73ddd8ea3793cb3767f03c8fb7b2e082ed909861dd4612c9b39575f965"
+      "source": "bbc0d57f1e15bc6250c7a039fbc05c2a6a8ebc29282c01280f9309a618230746"
     },
     "toIncarnationId": {
       "kind": "function",
@@ -1207,7 +1207,7 @@
   "primitives/syncSignal.js": {
     "syncSignal": {
       "kind": "function",
-      "source": "335bfe73ddd8ea3793cb3767f03c8fb7b2e082ed909861dd4612c9b39575f965"
+      "source": "bbc0d57f1e15bc6250c7a039fbc05c2a6a8ebc29282c01280f9309a618230746"
     }
   },
   "protocol/acks.js": {
