@@ -68,7 +68,7 @@ describe("formatCliDiagnostic", () => {
       formatCliDiagnostic({ code: "MIX_WARN_MEMO_EMPTY_DEPS", message: "m", severity: "warning", span: anonymous }),
       "[WARN] MIX_WARN_MEMO_EMPTY_DEPS at <anonymous>:1:1: m\n  Docs: https://dotmix.dev/docs/errors#MIX_WARN_MEMO_EMPTY_DEPS"
     );
-    assert.match(formatCliDiagnostic({ code: "X", message: "m", severity: "info", span: anonymous }, undefined, []), /^\[INFO\] X at <anonymous>:1:1: m\n  Docs:/);
+    assert.match(formatCliDiagnostic({ code: "X", message: "m", severity: "info", span: anonymous }, undefined, []), /^\[INFO\] X at <anonymous>:1:1: m\n {2}Docs:/);
   });
 
   it("code frame: a multi-line span gets a single caret, context is clamped to the file", () => {
