@@ -130,7 +130,7 @@ The replicated engine introduces several critical behavioral differences compare
   3. History is never truncated, ensuring that remote peers converge identically regardless of local rollbacks.
 
 ### 3.4 Replicated Collection `clear()`
-- **Legacy Behavior:** `clear()` was local-only and did not replicate across the network.
+- **Legacy Behavior:** before this release `clear()` was local-only and did not replicate. It now emits one delete per visible entry, which replicates like any other delete (an entry inserted concurrently on another replica stays).
 - **Replicated Engine Behavior:** Calling `clear()` scans all live entry incarnations in the collection and emits authenticated tombstone delete operations for each incarnation, replicating the clearance deterministically across the cluster.
 
 ### 3.5 Optimistic Local Overlay

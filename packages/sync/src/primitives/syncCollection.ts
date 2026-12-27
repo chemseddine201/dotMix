@@ -195,6 +195,31 @@ export function syncCollection<T>(
       }
     })();
 
+    async function deleteEntry(id: string): Promise<Mutation<string>> {
+      const mutId: MutationId = engine.clock.tick();
+      const idStr = formatMutationId(mutId);
+
+      recordUndo(idStr, id, mutId);
+
+      crdtArray.delete(id, mutId);
+      updateItems();
+      saveSnapshot();
+
+      const payload: CollectionDeletePayload = { id };
+      const mutation: Mutation<string> = {
+        id: mutId,
+        idStr,
+        storeKey: key,
+        op: "delete",
+        payload,
+        state: "pending",
+        createdAt: Date.now(),
+      };
+
+      await engine.enqueueMutation(mutation);
+      return mutation;
+    }
+
     return {
       items: () => itemsSig(),
       status: () => engine.status(),
@@ -266,30 +291,7 @@ export function syncCollection<T>(
         return mutation;
       },
 
-      async delete(id: string): Promise<Mutation<string>> {
-        const mutId: MutationId = engine.clock.tick();
-        const idStr = formatMutationId(mutId);
-
-        recordUndo(idStr, id, mutId);
-
-        crdtArray.delete(id, mutId);
-        updateItems();
-        saveSnapshot();
-
-        const payload: CollectionDeletePayload = { id };
-        const mutation: Mutation<string> = {
-          id: mutId,
-          idStr,
-          storeKey: key,
-          op: "delete",
-          payload,
-          state: "pending",
-          createdAt: Date.now(),
-        };
-
-        await engine.enqueueMutation(mutation);
-        return mutation;
-      },
+      delete: deleteEntry,
 
       async reorder(fromIndex: number, toIndex: number): Promise<Mutation<unknown>> {
         const sorted = crdtArray.getSortedEntries();
@@ -334,11 +336,11 @@ export function syncCollection<T>(
         saveSnapshot();
       },
 
+      /** Deletes every visible item, as replicated deletes (an item inserted concurrently stays). */
       async clear(): Promise<void> {
-        rollbackHistory.clear();
-        pendingCountSig.set(0);
-        await driver.removeItem(key);
-        itemsSig.set([]);
+        for (const entry of crdtArray.getSortedEntries()) {
+          await deleteEntry(entry.id);
+        }
       },
 
       compact(ackWatermarkClock?: number): number {

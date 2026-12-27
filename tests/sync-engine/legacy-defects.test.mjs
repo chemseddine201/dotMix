@@ -3,8 +3,8 @@
  *: production @dotmix/sync defects as regression tests (public API only).
  *
  * Each test states the CORRECT behavior.
- * - On the legacy engine a test still marked `todo` is a known defect (recorded in the TAP
- *   output), so the root suite stays green; a fixed defect drops its `todo` and must pass.
+ * - On the legacy engine these were known defects, marked `todo`; all are fixed (legacy v1
+ *   convergence, owner decision D6), so every test must pass on both engines.
  * - On the engine they must pass. That variant runs when MIX_SYNC_Sync=1, which the
  *   agents enable once the adapter (`engine: "replicated"`) lands. At acceptance it
  *   becomes the default.
@@ -161,8 +161,6 @@ const view = (list) => list.items().map((item) => ({ ...item }));
 const ids = (list) => list.items().map((item) => item.id);
 
 for (const engine of ENGINES) {
-  const todo = engine === "legacy" ? "known legacy defect; must pass on engine replicated" : false;
-
   describe(`legacy sync defects [engine=${engine}]`, () => {
     it("concurrent updates to different fields both survive and converge", async () => {
       const hub = new Hub();
@@ -223,7 +221,7 @@ for (const engine of ENGINES) {
       assert.ok(ids(a).includes("y"), "rollback discarded a concurrent remote insert");
     });
 
-    it("clear() is replicated to every replica", { todo }, async () => {
+    it("clear() is replicated to every replica", async () => {
       const hub = new Hub();
       const a = client(hub, "c1", engine);
       const b = client(hub, "c2", engine);
