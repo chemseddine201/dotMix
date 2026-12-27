@@ -3,6 +3,7 @@ dist/
 dist-web/
 build/
 !tests/build/
+!tools/build/
 coverage/*
 !coverage/thresholds.json
 .turbo/

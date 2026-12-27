@@ -1,4 +1,5 @@
-// tools/release/measure-size.mjs: a budget that measured nothing must fail the check (GT-7).
+// tools/release/measure-size.mjs: a budget that measured nothing must fail the check (GT-7), and
+// the gate is JavaScript-only with the total reported, never enforced (owner decision D1).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -53,17 +54,45 @@ describe("measure-size budget coverage", () => {
     assert.equal(failing.passed, false);
     assert.deepEqual(failing.violations, [{ packageName: "@x/unbuilt", reason: "Budgeted package has no dist/ (not built?)" }]);
     const passing = checkSizesAgainstBudget([record("@x/built"), record("@x/unbuilt")], budgetFile, root);
-    assert.deepEqual(passing, { passed: true, violations: [] });
+    assert.deepEqual(passing, { passed: true, violations: [], totalOverages: [] });
   });
 
-  it("still reports byte overruns and unregistered packages", () => {
+  it("still reports JavaScript byte overruns and unregistered packages", () => {
     const root = fixture();
     const budgetFile = path.join(root, "budgets.json");
-    fs.writeFileSync(budgetFile, JSON.stringify({ "@x/built": budget("built", 40) }));
+    fs.writeFileSync(budgetFile, JSON.stringify({ "@x/built": budget("built", 10) }));
     const outcome = checkSizesAgainstBudget([record("@x/built"), record("@x/extra")], budgetFile, root);
     assert.deepEqual(outcome.violations.map((violation) => violation.reason), [
-      "Exceeded total distribution gzip budget",
+      "Exceeded JavaScript gzip budget",
       "Unregistered package in size budgets"
+    ]);
+  });
+
+  it("D1: a total over the recorded total passes when JavaScript is within budget, and is reported", () => {
+    const root = fixture();
+    const budgetFile = path.join(root, "budgets.json");
+    // Recorded total 40, JavaScript budget 100: record() measures total 50, JavaScript 20.
+    fs.writeFileSync(budgetFile, JSON.stringify({
+      "@x/built": { directoryName: "built", budgetGzipBytes: 40, budgetJavaScriptGzipBytes: 100 }
+    }));
+    const outcome = checkSizesAgainstBudget([record("@x/built")], budgetFile, root);
+    assert.equal(outcome.passed, true);
+    assert.deepEqual(outcome.violations, []);
+    assert.deepEqual(outcome.totalOverages, [
+      { packageName: "@x/built", measuredGzipBytes: 50, budgetGzipBytes: 40, excessBytes: 10 }
+    ]);
+  });
+
+  it("D1: a package without a JavaScript budget fails instead of passing unmeasured", () => {
+    const root = fixture();
+    const budgetFile = path.join(root, "budgets.json");
+    fs.writeFileSync(budgetFile, JSON.stringify({
+      "@x/built": { directoryName: "built", budgetGzipBytes: 100 }
+    }));
+    const outcome = checkSizesAgainstBudget([record("@x/built")], budgetFile, root);
+    assert.equal(outcome.passed, false);
+    assert.deepEqual(outcome.violations, [
+      { packageName: "@x/built", reason: "Missing JavaScript gzip budget" }
     ]);
   });
 });

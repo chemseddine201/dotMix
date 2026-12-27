@@ -1,4 +1,9 @@
 /* global process, console */
+// Size gate (owner decision D1, 2026-12-27): the JavaScript gzip budget is the only enforced
+// limit. The total distribution size (JS + .d.ts + source maps) is still measured, printed in
+// the table above the verdict, and reported when it passes the recorded total, but it never
+// fails the check: declarations and maps are documentation/debug weight, not shipped code cost.
+// JavaScript budget limits in size-budgets.json are unchanged by this decision.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -153,6 +158,8 @@ export function checkSizesAgainstBudget(measurementRecords, budgetFilePathOverri
 
   const registeredBudgets = JSON.parse(fs.readFileSync(targetBudgetPath, 'utf8'));
   const budgetViolations = [...findUnmeasuredBudgets(measurementRecords, registeredBudgets, packagesRootOverride)];
+  // Report-only (D1): totals past the recorded total budget, surfaced but never a failure.
+  const totalOverages = [];
 
   for (const currentRecord of measurementRecords) {
     const packageBudget = registeredBudgets[currentRecord.packageName];
@@ -164,18 +171,23 @@ export function checkSizesAgainstBudget(measurementRecords, budgetFilePathOverri
       continue;
     }
 
-    const maximumAllowedGzipBytes = packageBudget.budgetGzipBytes;
-    if (currentRecord.totalGzipBytes > maximumAllowedGzipBytes) {
-      budgetViolations.push({
+    const recordedTotalGzipBytes = packageBudget.budgetGzipBytes;
+    if (recordedTotalGzipBytes !== undefined && currentRecord.totalGzipBytes > recordedTotalGzipBytes) {
+      totalOverages.push({
         packageName: currentRecord.packageName,
         measuredGzipBytes: currentRecord.totalGzipBytes,
-        budgetGzipBytes: maximumAllowedGzipBytes,
-        excessBytes: currentRecord.totalGzipBytes - maximumAllowedGzipBytes,
-        reason: 'Exceeded total distribution gzip budget'
+        budgetGzipBytes: recordedTotalGzipBytes,
+        excessBytes: currentRecord.totalGzipBytes - recordedTotalGzipBytes
       });
     }
     const maximumAllowedJavaScriptGzipBytes = packageBudget.budgetJavaScriptGzipBytes;
-    if (maximumAllowedJavaScriptGzipBytes !== undefined && currentRecord.javaScriptGzipBytes > maximumAllowedJavaScriptGzipBytes) {
+    if (maximumAllowedJavaScriptGzipBytes === undefined) {
+      // The JS budget is the gate (D1); a package without one would pass unmeasured.
+      budgetViolations.push({
+        packageName: currentRecord.packageName,
+        reason: 'Missing JavaScript gzip budget'
+      });
+    } else if (currentRecord.javaScriptGzipBytes > maximumAllowedJavaScriptGzipBytes) {
       budgetViolations.push({
         packageName: currentRecord.packageName,
         measuredGzipBytes: currentRecord.javaScriptGzipBytes,
@@ -188,7 +200,8 @@ export function checkSizesAgainstBudget(measurementRecords, budgetFilePathOverri
 
   return {
     passed: budgetViolations.length === 0,
-    violations: budgetViolations
+    violations: budgetViolations,
+    totalOverages
   };
 }
 
@@ -226,8 +239,13 @@ async function runCliEntrypoint() {
   printMeasurementTable(measurementRecords);
 
   if (isCheckMode) {
-    console.log(`\nVerifying sizes against ${budgetFilePath}...`);
+    console.log(`\nVerifying JavaScript sizes against ${budgetFilePath} (total distribution size is report-only, D1)...`);
     const checkOutcome = checkSizesAgainstBudget(measurementRecords);
+    for (const overage of checkOutcome.totalOverages) {
+      console.log(
+        ` - ${overage.packageName}: total distribution gzip ${overage.measuredGzipBytes} B is +${overage.excessBytes} B over the recorded total ${overage.budgetGzipBytes} B (report only)`
+      );
+    }
     if (!checkOutcome.passed) {
       console.error('\nERROR: Package bundle size budget violation detected!');
       for (const violation of checkOutcome.violations) {
@@ -239,7 +257,7 @@ async function runCliEntrypoint() {
       }
       process.exit(1);
     }
-    console.log('SUCCESS: All packages are within registered size budgets.');
+    console.log('SUCCESS: All packages are within registered JavaScript size budgets.');
     return;
   }
 
