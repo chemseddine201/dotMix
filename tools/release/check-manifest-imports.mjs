@@ -37,6 +37,12 @@ export const ALLOWED_UNDECLARED_TYPE_ONLY = Object.freeze({
 
 const BUILTINS = new Set(builtinModules.flatMap((name) => [name, `node:${name}`]));
 
+// Reported paths are POSIX on every platform, so messages (and tests) do not
+// depend on the host separator: Windows path.relative yields backslashes.
+function relativePosixPath(root, file) {
+  return path.relative(root, file).split(path.sep).join("/");
+}
+
 function packageNameOf(specifier) {
   if (specifier.startsWith(".") || specifier.startsWith("/") || BUILTINS.has(specifier) || specifier.startsWith("node:")) return null;
   const parts = specifier.split("/");
@@ -103,8 +109,8 @@ export function checkWorkspace(root) {
         for (const { specifier, typeOnly } of collectImports(file, fs.readFileSync(file, "utf8"))) {
           const name = packageNameOf(specifier);
           if (!name || name === manifest.name) continue;
-          const record = used.get(name) ?? { firstFile: path.relative(root, file), valueFile: null };
-          if (!typeOnly && !record.valueFile) record.valueFile = path.relative(root, file);
+          const record = used.get(name) ?? { firstFile: relativePosixPath(root, file), valueFile: null };
+          if (!typeOnly && !record.valueFile) record.valueFile = relativePosixPath(root, file);
           used.set(name, record);
         }
       }

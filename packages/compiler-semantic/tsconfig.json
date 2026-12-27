@@ -8,7 +8,6 @@
     { "path": "../diagnostics" },
     { "path": "../ast" }
   ],
-  "include": ["src/**/*"],
-  "exclude": ["src/directives/lower-components-shared.ts"]
+  "include": ["src/**/*"]
 }
 
