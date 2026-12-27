@@ -2,7 +2,8 @@
  * @dotmix/compiler-codegen/directives — Client directive codegen dispatcher.
  */
 
-import type { TemplateNode } from "@dotmix/ast";
+import type { DirectiveTemplateNode, TemplateNode } from "@dotmix/ast";
+import { DiagnosticCodes, MixDiagnosticError } from "@dotmix/diagnostics";
 import type { CodegenContext } from "../context.js";
 import {
   emitAuthBlock,
@@ -135,7 +136,24 @@ export function emitDirectiveTemplateNode(
       return emitVerbatim(ctx, node, parentVar);
     case "TemplateRenderFunction":
       return emitTemplateRenderFunctionFallback(ctx, node, parentVar, loopGetters, inSvg);
-    default:
-      return [];
+    default: {
+      // Compile-time exhaustiveness: if a directive node type is missing above, it stays in the type
+      // of `node` here and this assignment stops the build.
+      const unhandled: Exclude<typeof node, DirectiveTemplateNode> = node;
+      throw unhandledTemplateNode("client codegen", unhandled);
+    }
   }
+}
+
+/**
+ * A template node that no emitter handles used to vanish from the output without a trace. It is an
+ * internal compiler error, reported with the node's type and source position.
+ */
+function unhandledTemplateNode(stage: string, node: { readonly type: string; readonly span: TemplateNode["span"] }): MixDiagnosticError {
+  return new MixDiagnosticError({
+    code: DiagnosticCodes.MIX_INTERNAL_UNHANDLED_NODE,
+    severity: "error",
+    message: `Internal compiler error: ${stage} has no emitter for template node type "${String(node.type)}".`,
+    span: node.span
+  });
 }

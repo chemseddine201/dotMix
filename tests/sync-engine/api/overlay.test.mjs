@@ -1,4 +1,4 @@
-/* global setTimeout */
+/* global setTimeout, crypto */
 /**
  * @dotmix/sync — API Overlay Test
  *
@@ -9,13 +9,35 @@
  * Rules: N1-N8 compliant, zero forbidden identifiers, file <= 500 lines.
  */
 
-import { describe, it } from "node:test";
+import { afterEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   syncCollection,
   SyncEngine,
   MemoryDriver,
 } from "../../../packages/sync/dist/index.js";
+
+// Every collection opened by a test is closed afterwards, so no storage backend or multi-tab
+// BroadcastChannel coordinator outlives its test.
+const openCollections = [];
+function track(collection) {
+  openCollections.push(collection);
+  return collection;
+}
+afterEach(async () => {
+  for (const collection of openCollections.splice(0)) await collection.close();
+});
+
+// Waits for an asynchronous outcome by polling it, never by a fixed sleep: the compensating commit
+// of a rollback signs an operation with WebCrypto, which can take far longer than a few
+// milliseconds on a loaded machine (the coverage-run failure "3 !== 2" was a 20 ms sleep).
+async function waitUntil(predicate, description, timeoutMs = 10_000) {
+  const deadline = Date.now() + timeoutMs;
+  while (!predicate()) {
+    if (Date.now() > deadline) assert.fail(`timed out after ${timeoutMs} ms waiting for ${description}`);
+    await new Promise((resolveWait) => setTimeout(resolveWait, 5));
+  }
+}
 
 describe("API: Optimistic Overlay & Reconciliation", () => {
   it("provides 0ms synchronous visible update on insert, update, delete, and reorder", async () => {
@@ -26,7 +48,7 @@ describe("API: Optimistic Overlay & Reconciliation", () => {
       initialOnline: true,
     });
 
-    const collection = syncCollection({
+    const collection = track(syncCollection({
       key: "overlay-todos",
       engine: "replicated",
       driver: memoryDriverInstance,
@@ -34,7 +56,7 @@ describe("API: Optimistic Overlay & Reconciliation", () => {
       initialItems: [
         { id: "item-init", title: "Existing Task", completed: false },
       ],
-    });
+    }));
 
     assert.strictEqual(collection.items().length, 1);
     assert.strictEqual(collection.isPending(), false);
@@ -97,12 +119,13 @@ describe("API: Optimistic Overlay & Reconciliation", () => {
       initialOnline: true,
     });
 
-    const collection = syncCollection({
+    const collection = track(syncCollection({
       key: "commit-todos",
       engine: "replicated",
       driver: memoryDriverInstance,
       syncEngine: syncEngineInstance,
-    });
+    }));
+    await collection.ready;
 
     const insertMutationRecord = await collection.insert({
       id: "item-committed",
@@ -128,7 +151,7 @@ describe("API: Optimistic Overlay & Reconciliation", () => {
       initialOnline: true,
     });
 
-    const collection = syncCollection({
+    const collection = track(syncCollection({
       key: "rollback-todos",
       engine: "replicated",
       driver: memoryDriverInstance,
@@ -137,7 +160,8 @@ describe("API: Optimistic Overlay & Reconciliation", () => {
         { id: "item-stable-1", title: "Stable Alpha" },
         { id: "item-stable-2", title: "Stable Beta" },
       ],
-    });
+    }));
+    await collection.ready;
 
     // Insert an item then rollback
     const invalidInsertRecord = await collection.insert({
@@ -148,7 +172,10 @@ describe("API: Optimistic Overlay & Reconciliation", () => {
     assert.strictEqual(collection.items().length, 3);
 
     collection.rollback(invalidInsertRecord.idStr);
-    await new Promise((resolveWait) => setTimeout(resolveWait, 20));
+    await waitUntil(
+      () => !collection.items().some((candidateItem) => candidateItem.id === "item-transient"),
+      "the compensating commit of the rollback"
+    );
 
     const itemsAfterRollback = collection.items();
     assert.strictEqual(itemsAfterRollback.length, 2);
@@ -158,5 +185,31 @@ describe("API: Optimistic Overlay & Reconciliation", () => {
     );
     assert.strictEqual(itemsAfterRollback[0].id, "item-stable-1");
     assert.strictEqual(itemsAfterRollback[1].id, "item-stable-2");
+  });
+  it("rollback still converges when signing the compensating operation is slow (loaded machine)", async () => {
+    const originalSign = crypto.subtle.sign;
+    crypto.subtle.sign = async (...signArguments) => {
+      await new Promise((resolveWait) => setTimeout(resolveWait, 40));
+      return originalSign.apply(crypto.subtle, signArguments);
+    };
+    try {
+      const memoryDriverInstance = new MemoryDriver();
+      const collection = track(syncCollection({
+        key: "rollback-slow-sign",
+        engine: "replicated",
+        driver: memoryDriverInstance,
+        syncEngine: new SyncEngine({ clientId: "rollback-slow-1", driver: memoryDriverInstance, initialOnline: true }),
+        initialItems: [{ id: "kept", title: "Kept" }],
+      }));
+      await collection.ready;
+      const record = await collection.insert({ id: "reverted", title: "Reverted" });
+      collection.rollback(record.idStr);
+      await new Promise((resolveWait) => setTimeout(resolveWait, 20));
+      assert.ok(collection.items().some((item) => item.id === "reverted"), "after 20 ms the compensating commit is still being signed");
+      await waitUntil(() => collection.items().length === 1, "the compensating commit of the rollback");
+      assert.deepEqual(collection.items().map((item) => item.id), ["kept"]);
+    } finally {
+      crypto.subtle.sign = originalSign;
+    }
   });
 });

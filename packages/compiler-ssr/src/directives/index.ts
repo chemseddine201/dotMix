@@ -3,6 +3,7 @@
  */
 
 import type { TemplateNode } from "@dotmix/ast";
+import { DiagnosticCodes, MixDiagnosticError } from "@dotmix/diagnostics";
 import type { SsrEmitContext } from "./emit-ssr-attrs.js";
 import {
   emitSsrAuth,
@@ -160,7 +161,39 @@ export function emitSsrDirectiveNode(
     case "TemplateRenderFunction":
       emitSsrRenderFunctionFallback(ctx, node, shadowed);
       return true;
-    default:
+    case "Hydrate":
+      // The SSR compiler renders Hydrate itself (it needs the hydration override state), so the
+      // dispatcher reports it as not handled here, like the core node types below.
       return false;
+    case "Text":
+    case "Interpolation":
+    case "Comment":
+    case "Element":
+    case "DynamicElement":
+    case "ComponentCall":
+    case "IfBlock":
+    case "EachBlock":
+    case "SlotOutlet":
+    case "AwaitBlock":
+      return false;
+    default: {
+      // Compile-time exhaustiveness: a template node type missing above stays in the type of `node`
+      // here and this assignment stops the build.
+      const unhandled: never = node;
+      throw unhandledSsrNodeError(unhandled);
+    }
   }
+}
+
+/**
+ * A template node type that neither the SSR compiler nor this dispatcher knows used to vanish from
+ * the server output without a trace. It is an internal compiler error.
+ */
+export function unhandledSsrNodeError(node: { readonly type: string; readonly span: TemplateNode["span"] }): MixDiagnosticError {
+  return new MixDiagnosticError({
+    code: DiagnosticCodes.MIX_INTERNAL_UNHANDLED_NODE,
+    severity: "error",
+    message: `Internal compiler error: server rendering has no emitter for template node type "${String(node.type)}".`,
+    span: node.span
+  });
 }

@@ -29,7 +29,7 @@ import type { CssCompileResult } from "@dotmix/compiler-css";
 import type { SsrOptions, SsrCompilationResult } from "./types.js";
 import { buildSsrImplicitPrimitives, escapeHtml, SSR_RUNTIME_PREAMBLE } from "./escape.js";
 import { transformSsrExpression } from "./expression-rewriter.js";
-import { createSsrEmitContext, emitSsrComponentSectionsAndChildren, emitSsrDirectiveAttributes, emitSsrDirectiveNode, renderUsedSsrHelpers, hasSsrDirectiveModifiers, rewriteBareGettersForSsr, type SsrHelperId } from "./directives/index.js";
+import { createSsrEmitContext, emitSsrComponentSectionsAndChildren, emitSsrDirectiveAttributes, emitSsrDirectiveNode, unhandledSsrNodeError, renderUsedSsrHelpers, hasSsrDirectiveModifiers, rewriteBareGettersForSsr, type SsrHelperId } from "./directives/index.js";
 import { analyzeSsrHydrationMeta } from "./directives/island-ssr.js";
 import { buildSsrSourceMap, SSR_MARK_END, SSR_MARK_MID, SSR_MARK_START, type SsrExprAnchor } from "./sourcemap-ssr.js";
 
@@ -117,7 +117,8 @@ export function compileToSsr(
         const dyn = node as DynamicElementNode;
         const tagExpr = transformExpr(dyn.rawTagExpression, dyn.tagExpression, shadowed);
         parts.push(`{\n`);
-        parts.push(`  const __tag = String(${tagExpr});\n`);
+        // Same resolution and tag-name check as the client createDynamicElement (getter read once, MIX_ERR_PARSE_SYNTAX).
+        parts.push(`  const __tagValue = (${tagExpr});\n  const __tag = typeof __tagValue === "function" && __tagValue.length === 0 ? __tagValue() : __tagValue;\n  if (typeof __tag !== "string" || !/^[a-zA-Z][a-zA-Z0-9-]*$/.test(__tag)) throw Object.assign(new Error("[MIX_ERR_PARSE_SYNTAX] Invalid dynamic element tag name: \\"" + String(__tag) + "\\"."), { name: "MixError", code: "MIX_ERR_PARSE_SYNTAX" });\n`);
         parts.push(`  __html += "<" + __tag;\n`);
         if (scopeHash) {
           parts.push(`  __html += " ${scopeHash}";\n`);
@@ -331,8 +332,12 @@ export function compileToSsr(
         break;
       }
 
+      case "Comment":
+        // Template comments are not written to server HTML (unchanged behaviour, now explicit).
+        break;
+
       default:
-        emitSsrDirectiveNode(ssrCtx, node, shadowed);
+        if (!emitSsrDirectiveNode(ssrCtx, node, shadowed)) throw unhandledSsrNodeError(node);
         break;
     }
   }

@@ -21,6 +21,17 @@ This directory contains the 10 authoritative canonical English specifications de
 9. `PERFORMANCE.md` — Direct DOM invariants, fine-grained reactivity benchmarks, reproducible measurement discipline.
 10. `COMPATIBILITY.md` — Execution environment baselines, Node.js 26 Active LTS baseline with `node: ">=22.12.0"`, pure ESM, ES2023, browser SPA platform target.
 
+### Further specifications in this directory
+
+These are outside the 10 upstream items above (and are not Items 11 & 12, see §2). Each file's own
+header states its status:
+
+- `CLI.md` — Developer experience CLI (`@dotmix/cli`). Status: Ratified Canonical Specification (Gate 37, `D-159`..`D-169`).
+- `HMR.md` — Instant hot updates. Status: Proposal (`HAA-12` / `D-151`..`D-156`), not yet canonical.
+- `SYNC_PROTOCOL.md` — Replicated state synchronization protocol `replicated.v3.3.2`. Status: Canonical reference specification.
+- `SOURCE_PROVENANCE.md` — Source provenance and governance ledger for these specifications (not a language or runtime contract).
+- `drafts/LANGUAGE_DIRECTIVES_DRAFT.md` — Draft of `LANGUAGE.md` §6 and §7 (dual-mode directives, `D-170`..`D-181`). Status: draft awaiting HAA ratification; not canonical until merged into `LANGUAGE.md`.
+
 ---
 
 ## 2. Upstream Specification Gap Notice: Items 11 & 12

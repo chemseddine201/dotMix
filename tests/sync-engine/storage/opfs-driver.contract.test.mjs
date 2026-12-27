@@ -69,21 +69,54 @@ describe("OpfsDriver (legacy) contract", () => {
     });
   });
 
-  it(
-    "returns the latest successfully stored value after an OPFS write fell back to IndexedDB",
-    { todo: "open defect: setItem resolves after storing the new value in the fallback, but getItem keeps reading the older OPFS file" },
-    async () => {
-      await withOpfs(async ({ opfs }) => {
-        const key = uniqueKey("stale");
-        const driver = new OpfsDriver();
-        await driver.init();
-        await driver.setItem(key, { version: 1 });
-        opfs.injectFault("close", "AbortError", { store: `snapshot_${key}.json` });
-        await driver.setItem(key, { version: 2 });
-        assert.deepEqual(await driver.getItem(key), { version: 2 });
-      });
-    }
-  );
+  it("returns the latest successfully stored value after an OPFS write fell back to IndexedDB", async () => {
+    await withOpfs(async ({ opfs }) => {
+      const key = uniqueKey("stale");
+      const driver = new OpfsDriver();
+      await driver.init();
+      await driver.setItem(key, { version: 1 });
+      opfs.injectFault("close", "AbortError", { store: `snapshot_${key}.json` });
+      await driver.setItem(key, { version: 2 });
+      assert.deepEqual(await driver.getItem(key), { version: 2 });
+      const restarted = new OpfsDriver();
+      await restarted.init();
+      assert.deepEqual(await restarted.getItem(key), { version: 2 }, "the fallback copy still wins after a restart");
+      await restarted.setItem(key, { version: 3 });
+      assert.deepEqual(await restarted.getItem(key), { version: 3 }, "a later successful OPFS write wins over the old fallback copy");
+      await restarted.setItem(key, null);
+      assert.equal(await restarted.getItem(key), null);
+    });
+  });
+
+  it("does not resurrect a deleted value when removing the OPFS file fails", async () => {
+    await withOpfs(async ({ opfs }) => {
+      const key = uniqueKey("resurrect");
+      const driver = new OpfsDriver();
+      await driver.init();
+      await driver.setItem(key, { version: 1 });
+      opfs.injectFault("removeEntry", "InvalidModificationError", { store: `snapshot_${key}.json` });
+      await driver.removeItem(key);
+      assert.equal(await driver.getItem(key), null);
+      const restarted = new OpfsDriver();
+      await restarted.init();
+      assert.equal(await restarted.getItem(key), null, "the deletion survives a restart");
+      await restarted.setItem(key, { version: 2 });
+      assert.deepEqual(await restarted.getItem(key), { version: 2 }, "writing again after the deletion is visible");
+    });
+  });
+
+  it("does not resurrect a value deleted after an OPFS write fell back to IndexedDB", async () => {
+    await withOpfs(async ({ opfs }) => {
+      const key = uniqueKey("fallback-delete");
+      const driver = new OpfsDriver();
+      await driver.init();
+      await driver.setItem(key, { version: 1 });
+      opfs.injectFault("close", "AbortError", { store: `snapshot_${key}.json` });
+      await driver.setItem(key, { version: 2 });
+      await driver.removeItem(key);
+      assert.equal(await driver.getItem(key), null);
+    });
+  });
 
   it("removal faults fall back to the IndexedDB driver and clear() empties both stores", async () => {
     await withOpfs(async ({ opfs }) => {

@@ -32,6 +32,12 @@ export function escapeJson(value: unknown, space?: number): string {
     .replace(/\u2029/g, "\\u2029");
 }
 
+/**
+ * Inline helpers every server-rendered module carries. The URL policy below mirrors the client
+ * runtime's @dotmix/runtime security/url-policy (scheme allowlist, data:image types, the
+ * URL_ATTRIBUTES set and srcset candidates); tests/ssr/ssr-security-parity.test.mjs checks the two
+ * against each other. Where the client throws, the server writes about:blank (or omits srcset).
+ */
 export const SSR_RUNTIME_PREAMBLE = `function __escapeHtml(val) {
   if (val === null || val === undefined) return "";
   const resolved = typeof val === "function" ? val() : val;
@@ -45,16 +51,52 @@ export const SSR_RUNTIME_PREAMBLE = `function __escapeHtml(val) {
     .replace(/'/g, "&#39;");
 }
 
+const __SSR_URL_ATTRIBUTES = new Set(["href", "src", "action", "formaction", "xlink:href", "poster"]);
+const __SSR_SAFE_SCHEMES = new Set(["http:", "https:", "mailto:", "tel:", "blob:"]);
+const __SSR_SAFE_DATA_IMAGE = /^data:image\\/(?:png|jpeg|jpg|gif|webp|avif|bmp|x-icon)(?:;[a-zA-Z0-9=._+-]+)*,/i;
+
+function __isSafeUrl(raw) {
+  const url = String(raw).replace(/[\\x00-\\x20\\x7f]/g, "");
+  if (url.length === 0 || /^(?:\\/|\\.\\.?\\/|\\?|#)/.test(url)) return true;
+  const colon = url.indexOf(":");
+  if (colon === -1 || /[\\/?#]/.test(url.slice(0, colon))) return true;
+  const scheme = url.slice(0, colon + 1).toLowerCase();
+  if (__SSR_SAFE_SCHEMES.has(scheme)) return true;
+  return scheme === "data:" && __SSR_SAFE_DATA_IMAGE.test(url);
+}
+
+function __isSafeSrcset(raw) {
+  const input = String(raw);
+  let pos = 0;
+  while (pos < input.length) {
+    while (pos < input.length && /[ \\t\\n\\r\\f,]/.test(input[pos])) pos++;
+    const start = pos;
+    while (pos < input.length && !/[ \\t\\n\\r\\f]/.test(input[pos])) pos++;
+    let url = input.slice(start, pos);
+    let trailingComma = false;
+    while (url.endsWith(",")) { url = url.slice(0, -1); trailingComma = true; }
+    if (url.length > 0 && !__isSafeUrl(url)) return false;
+    if (trailingComma) continue;
+    let inParens = false;
+    while (pos < input.length) {
+      const ch = input[pos++];
+      if (inParens) { if (ch === ")") inParens = false; }
+      else if (ch === "(") inParens = true;
+      else if (ch === ",") break;
+    }
+  }
+  return true;
+}
+
 function __escapeAttr(name, val) {
   const resolved = typeof val === "function" ? val() : val;
   if (resolved === null || resolved === undefined || resolved === false) return "";
   if (resolved === true) return " " + name;
   const str = String(resolved);
-  if (name === "href" || name === "src" || name === "action") {
-    const norm = str.replace(/[\\x00-\\x20\\x7f]/g, "").toLowerCase();
-    if (norm.startsWith("javascript:") || norm.startsWith("vbscript:")) {
-      return ' ' + name + '="about:blank"';
-    }
+  const lowerName = String(name).toLowerCase();
+  if (lowerName === "srcset" && !__isSafeSrcset(str)) return "";
+  if (__SSR_URL_ATTRIBUTES.has(lowerName) && !__isSafeUrl(str)) {
+    return ' ' + name + '="about:blank"';
   }
   return ' ' + name + '="' + __escapeHtml(str) + '"';
 }`;

@@ -62,6 +62,7 @@ export interface SpanEntry {
 | `MIX_ERR_UNRESOLVED_IDENTIFIER`| Error | Variable or function reference cannot be resolved in scope | Core Semantics |
 | `MIX_ERR_INVALID_PROP_TYPE` | Error | `.tix` prop, ref, or import extension violates typecheck contract | `D-106`, `R-TC-01..03` |
 | `MIX_INTERNAL_TYPECHECK` | Error | Internal `.tix` projection diagnostic fell in synthetic wrapper | `D-106`, `R-SP-04` |
+| `MIX_INTERNAL_UNHANDLED_NODE` | Error | Internal compiler error: a client codegen or SSR stage has no emitter for a template node type (never dropped silently) | Core Semantics |
 | `MIX_ERR_REACTIVE_CYCLE` | Error | Runaway reactive cycle or illegal signal write inside `computed` | `D-101`, `I-5` |
 | `MIX_SEC_FOREIGN_TRUSTED_HTML` | Error | Raw or unverified HTML object passed to `mix-html` sink | `D-109` / `HAA-03` |
 | `MIX_SEC_HTML_CONTEXT` | Error | Trusted HTML injected into forbidden element (`<script>`, `<iframe>`) | `D-109`, `R-HTML-04` |

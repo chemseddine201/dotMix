@@ -19,6 +19,7 @@
     "test:ci": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tests/support/github-annotations.mjs --test-reporter-destination=stdout \"tests/**/*.test.mjs\"",
     "test:coverage": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\" && node --enable-source-maps --test --experimental-test-coverage --test-coverage-include=\"packages/**\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"tests/**/*.test.mjs\"",
     "coverage:check": "node tools/coverage/check.mjs",
+    "check:manifests": "node tools/release/check-manifest-imports.mjs",
     "test:perf": "node --test --test-concurrency=1 tests/perf/",
     "test:golden": "node --test tests/golden/golden-path.test.mjs",
     "test:browser": "node tools/browser-matrix/run.mjs",
