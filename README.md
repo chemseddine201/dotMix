@@ -263,6 +263,25 @@ npm run test:e2e
 
 ---
 
+## Contributors
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/chemseddine201">
+        <img src="https://github.com/chemseddine201.png" width="100" alt="Chemseddine" /><br />
+        <sub><b>Chemseddine</b></sub>
+      </a><br />
+      <sub>Creator & maintainer</sub>
+    </td>
+    <td align="center">
+      <img src="assets/romanov.webp" width="100" alt="Romanov" /><br />
+      <sub><b>Romanov</b></sub><br />
+      <sub>Review, verification & release</sub>
+    </td>
+  </tr>
+</table>
+
 ## License
 
 **dotMix** is released under the [MIT License](LICENSE). © 2026 [Chemseddine](https://github.com/chemseddine201) and dotMix contributors.
