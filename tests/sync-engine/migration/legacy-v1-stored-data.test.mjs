@@ -1,0 +1,111 @@
+/* global setImmediate, URL */
+// Legacy v1 convergence fix (owner decision D6): data stored by the legacy engine before the fix
+// keeps its meaning.
+// The fixture tests/fixtures/legacy-v1/stored-snapshots.json was written by the ReplicableArray of
+// 6ae9a86 (before the fix) with tests/fixtures/legacy-v1/gen-legacy-fixture.mjs: 24 random
+// histories with ties (equal index keys), tombstones, updates, moves, and compaction, each with the
+// items, order and values the old code showed.
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { ReplicableArray } from "../../../packages/sync/dist/crdt/array.js";
+import { SyncEngine } from "../../../packages/sync/dist/engine/engine.js";
+import { MockTransportChannel } from "../../../packages/sync/dist/engine/channel.js";
+import { MemoryDriver } from "../../../packages/sync/dist/storage/memory.js";
+import { syncCollection } from "../../../packages/sync/dist/primitives/syncCollection.js";
+
+const { cases } = JSON.parse(fs.readFileSync(new URL("../../fixtures/legacy-v1/stored-snapshots.json", import.meta.url), "utf8"));
+const clone = (value) => JSON.parse(JSON.stringify(value));
+const settle = async () => {
+  for (let turn = 0; turn < 20; turn += 1) await new Promise((resolve) => setImmediate(resolve));
+};
+
+function assertSameAsStored(array, storedCase, label) {
+  assert.deepEqual(array.toArray(), storedCase.expectedItems, `${label}: items`);
+  assert.deepEqual(array.getSortedEntries().map((entry) => entry.id), storedCase.expectedOrder, `${label}: order`);
+  for (const [id, value] of Object.entries(storedCase.expectedValues)) {
+    assert.deepEqual(array.get(id), value, `${label}: value of ${id}`);
+  }
+}
+
+describe("legacy v1 data stored before the convergence fix", () => {
+  it("the fixture covers ties, tombstones and compaction", () => {
+    assert.equal(cases.length, 24);
+    assert.ok(cases.reduce((sum, storedCase) => sum + storedCase.ties, 0) >= 20, "many tied index keys");
+    assert.ok(cases.some((storedCase) => storedCase.entries.some((entry) => entry.deleted)), "tombstones");
+    assert.ok(cases.some((storedCase) => storedCase.snapshotState?.purgedTombstoneIds.length > 0), "compacted tombstones");
+    assert.ok(cases.every((storedCase) => storedCase.entries.every((entry) => !("positionId" in entry))), "old format only");
+  });
+
+  it("loads with the same items, order and values as the old code showed", () => {
+    for (const storedCase of cases) {
+      assertSameAsStored(new ReplicableArray(clone(storedCase.entries)), storedCase, `seed ${storedCase.seed}`);
+      if (storedCase.snapshotState) {
+        const restored = new ReplicableArray(clone(storedCase.snapshotState));
+        assertSameAsStored(restored, storedCase, `seed ${storedCase.seed} (snapshot state)`);
+        assert.equal(restored.getCompactionHorizon(), storedCase.snapshotState.compactionHorizon);
+        for (const purgedId of storedCase.snapshotState.purgedTombstoneIds) {
+          const stale = { id: purgedId, indexKey: "a", value: { id: purgedId }, deleted: false, mutationId: { timestamp: 1, clientId: "old", sequence: 1 } };
+          assert.equal(restored.merge([stale]).rejectedStale, 1, "a purged id is still fenced");
+        }
+      }
+    }
+  });
+
+  it("keeps working after load: an insert lands in every gap, even between tied items, and is saved", () => {
+    for (const storedCase of cases) {
+      const order = storedCase.expectedOrder;
+      for (let gap = 0; gap <= order.length; gap += 1) {
+        const array = new ReplicableArray(clone(storedCase.entries));
+        array.insert("new", { id: "new" }, { timestamp: 10_000, clientId: "zed", sequence: 1 }, gap);
+        const expected = [...order.slice(0, gap), "new", ...order.slice(gap)];
+        assert.deepEqual(array.getSortedEntries().map((entry) => entry.id), expected, `seed ${storedCase.seed}, gap ${gap}`);
+        const reloaded = new ReplicableArray(clone(array.toJSON()));
+        assert.deepEqual(reloaded.getSortedEntries().map((entry) => entry.id), expected, "the new format saves and reloads");
+      }
+    }
+  });
+
+  it("a legacy collection opened on a driver holding old data shows it unchanged", async () => {
+    for (const storedCase of cases.slice(0, 6)) {
+      const driver = new MemoryDriver();
+      await driver.setItem("todos", clone(storedCase.entries));
+      const engine = new SyncEngine({ clientId: "reader", driver, initialOnline: false });
+      const list = syncCollection({ key: "todos", engine: "legacy", syncEngine: engine });
+      await list.ready;
+      assert.deepEqual(list.items(), storedCase.expectedItems, `seed ${storedCase.seed}`);
+      engine.destroy();
+    }
+  });
+
+  it("a move stored by an older version (target index, no index key) still applies on a peer", async () => {
+    const senderChannel = new MockTransportChannel();
+    const receiverChannel = new MockTransportChannel();
+    senderChannel.peerChannel = receiverChannel;
+    receiverChannel.peerChannel = senderChannel;
+    const receiver = new SyncEngine({ clientId: "receiver", driver: new MemoryDriver(), channel: receiverChannel, initialOnline: true });
+    const list = syncCollection({ key: "todos", engine: "legacy", syncEngine: receiver });
+    await list.ready;
+    const mutation = (sequence, op, payload) => ({
+      id: { timestamp: sequence, clientId: "old-peer", sequence },
+      idStr: `${sequence}-old-peer-${sequence}`,
+      storeKey: "todos",
+      op,
+      payload,
+      state: "pending",
+      createdAt: 0,
+    });
+    await senderChannel.send({
+      clientId: "old-peer",
+      mutations: [
+        mutation(1, "insert", { id: "a", value: { id: "a" }, indexKey: "a" }),
+        mutation(2, "insert", { id: "b", value: { id: "b" }, indexKey: "b" }),
+        mutation(3, "insert", { id: "c", value: { id: "c" }, indexKey: "c" }),
+        mutation(4, "move", { id: "c", targetIndex: 0 }),
+      ],
+    });
+    await settle();
+    assert.deepEqual(list.items().map((item) => item.id), ["c", "a", "b"]);
+    receiver.destroy();
+  });
+});
