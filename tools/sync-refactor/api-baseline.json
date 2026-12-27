@@ -990,7 +990,7 @@
     },
     "syncCollection": {
       "kind": "function",
-      "source": "74cb7228e6b3cb605b32789e4be0060c417e2e53eba4c48634d8556619f743a5"
+      "source": "c050cbd5c0eb873bd860a306ce54e3c89c71748dacf3c0b598ff370e747076a3"
     },
     "syncSignal": {
       "kind": "function",
@@ -1201,7 +1201,7 @@
   "primitives/syncCollection.js": {
     "syncCollection": {
       "kind": "function",
-      "source": "74cb7228e6b3cb605b32789e4be0060c417e2e53eba4c48634d8556619f743a5"
+      "source": "c050cbd5c0eb873bd860a306ce54e3c89c71748dacf3c0b598ff370e747076a3"
     }
   },
   "primitives/syncSignal.js": {

@@ -191,7 +191,7 @@ for (const engine of ENGINES) {
       assert.deepStrictEqual(view(b), [{ id: "x", v: 1 }]);
     });
 
-    it("a remote reorder moves the same item on every replica", { todo }, async () => {
+    it("a remote reorder moves the same item on every replica", async () => {
       const hub = new Hub();
       const a = client(hub, "c1", engine);
       const b = client(hub, "c2", engine);

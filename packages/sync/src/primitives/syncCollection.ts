@@ -127,7 +127,8 @@ export function syncCollection<T>(
           crdtArray.delete(payload.id, remoteMut.id);
         } else if (remoteMut.op === "move") {
           const payload = remoteMut.payload as CollectionMovePayload;
-          crdtArray.move(payload.id, payload.targetIndex, remoteMut.id);
+          if (typeof payload.indexKey === "string") crdtArray.moveWithKey(payload.id, payload.indexKey, remoteMut.id);
+          else crdtArray.move(payload.id, payload.targetIndex, remoteMut.id);
         }
         updateItems();
         saveSnapshot();
@@ -297,7 +298,9 @@ export function syncCollection<T>(
         updateItems();
         saveSnapshot();
 
-        const payload: CollectionMovePayload = { id: target.id, targetIndex: toIndex };
+        // The key travels with the move so every replica places the item at the same position.
+        const indexKey = crdtArray.getEntry(target.id)?.indexKey;
+        const payload: CollectionMovePayload = { id: target.id, targetIndex: toIndex, indexKey };
         const mutation: Mutation<unknown> = {
           id: mutId,
           idStr,

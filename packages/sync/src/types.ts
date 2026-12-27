@@ -29,6 +29,12 @@ export interface CollectionDeletePayload {
 export interface CollectionMovePayload {
   readonly id: string;
   readonly targetIndex: number;
+  /**
+   * The index key the moving replica chose. Replicas apply the move with this key, so they all
+   * place the item at the same position; a payload without it (from an older version) falls back
+   * to targetIndex.
+   */
+  readonly indexKey?: string | undefined;
 }
 
 export type CollectionMutationPayload<T = unknown> =
