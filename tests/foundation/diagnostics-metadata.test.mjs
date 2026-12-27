@@ -55,6 +55,7 @@ describe("formatCliDiagnostic", () => {
         "[ERROR] MIX_ERR_UNRESOLVED_IDENTIFIER at src/App.mix:2:3: Unresolved identifier 'oops'.",
         "  1 | <div>\n> 2 |   {oops}\n    |   ^^^\n  3 | </div>",
         "  Component stack:\n    in App\n    in Page",
+        "  Hint: Declare or import the name in the component <script>, check its spelling, or make sure the loop or block variable is in scope at this point.",
         "  Hint: Declare it.",
         "  Hint: Or import it.",
         "  Docs: https://dotmix.dev/docs/errors#MIX_ERR_UNRESOLVED_IDENTIFIER"
@@ -66,7 +67,7 @@ describe("formatCliDiagnostic", () => {
     const anonymous = { start: { line: 1, column: 1, offset: 0 }, end: { line: 1, column: 1, offset: 0 } };
     assert.equal(
       formatCliDiagnostic({ code: "MIX_WARN_MEMO_EMPTY_DEPS", message: "m", severity: "warning", span: anonymous }),
-      "[WARN] MIX_WARN_MEMO_EMPTY_DEPS at <anonymous>:1:1: m\n  Docs: https://dotmix.dev/docs/errors#MIX_WARN_MEMO_EMPTY_DEPS"
+      "[WARN] MIX_WARN_MEMO_EMPTY_DEPS at <anonymous>:1:1: m\n  Hint: Use `{once}` or `<Once>` for a static snapshot that never updates.\n  Docs: https://dotmix.dev/docs/errors#MIX_WARN_MEMO_EMPTY_DEPS"
     );
     assert.match(formatCliDiagnostic({ code: "X", message: "m", severity: "info", span: anonymous }, undefined, []), /^\[INFO\] X at <anonymous>:1:1: m\n {2}Docs:/);
   });

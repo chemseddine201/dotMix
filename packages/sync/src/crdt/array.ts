@@ -8,7 +8,8 @@
  */
 
 import type { MutationId } from "../types.js";
-import { compareByPosition, keyBetweenEntries } from "./array-order.js";
+import { compositeKey, keyBetweenEntries } from "./array-order.js";
+import { UNWRITTEN_MUTATION_ID } from "./unwritten-id.js";
 import {
   applyExistence,
   applyFullValue,
@@ -113,9 +114,31 @@ export class ReplicableArray<T> {
   }
 
   getSortedEntries(): ArrayEntry<T>[] {
-    return Array.from(this.entries.values())
-      .filter((e) => !e.deleted)
-      .sort(compareByPosition);
+    // Decorate-sort-undecorate: each composite key is built once per entry, not once per
+    // comparison (rebuilding it in the comparator made burst inserts quadratic-plus).
+    const decorated: { entry: ArrayEntry<T>; key: string }[] = [];
+    for (const entry of this.entries.values()) {
+      if (!entry.deleted) decorated.push({ entry, key: compositeKey(entry) });
+    }
+    decorated.sort((left, right) => (left.key < right.key ? -1 : left.key > right.key ? 1 : 0));
+    return decorated.map((d) => d.entry);
+  }
+
+  /** The visible entry at one end of the order (excluding `excludeId`), in one scan. */
+  private endEntry(excludeId: string, last: boolean): { entry: ArrayEntry<T> | null; count: number } {
+    let best: ArrayEntry<T> | null = null;
+    let bestKey = "";
+    let count = 0;
+    for (const entry of this.entries.values()) {
+      if (entry.deleted || entry.id === excludeId) continue;
+      count += 1;
+      const key = compositeKey(entry);
+      if (best === null || (last ? key > bestKey : key < bestKey)) {
+        best = entry;
+        bestKey = key;
+      }
+    }
+    return { entry: best, count };
   }
 
   toArray(): T[] {
@@ -128,23 +151,49 @@ export class ReplicableArray<T> {
     mutationId: MutationId,
     targetIndex?: number
   ): ArrayEntry<T> {
-    const sorted = this.getSortedEntries().filter((e) => e.id !== id);
     let previous: ArrayEntry<T> | null = null;
     let next: ArrayEntry<T> | null = null;
 
-    if (targetIndex === undefined || targetIndex >= sorted.length) {
-      // Append to the end
-      previous = sorted.length > 0 ? sorted[sorted.length - 1]! : null;
+    if (targetIndex === undefined) {
+      previous = this.endEntry(id, true).entry;
     } else if (targetIndex <= 0) {
-      // Prepend to beginning
-      next = sorted.length > 0 ? sorted[0]! : null;
+      next = this.endEntry(id, false).entry;
     } else {
-      // Insert between targetIndex - 1 and targetIndex
-      previous = sorted[targetIndex - 1]!;
-      next = sorted[targetIndex]!;
+      const end = this.endEntry(id, true);
+      if (targetIndex >= end.count) {
+        previous = end.entry;
+      } else {
+        const sorted = this.getSortedEntries().filter((e) => e.id !== id);
+        previous = sorted[targetIndex - 1]!;
+        next = sorted[targetIndex]!;
+      }
     }
 
     return this.insertWithKey(id, value, keyBetweenEntries(previous, next, mutationId), mutationId);
+  }
+
+  /**
+   * Seeds an initial item as a default, not a write: every register carries the unwritten id, so
+   * any real write (a peer's, or one stored before a restart) wins over it — the same treatment
+   * syncSignal gives its initial value. Seeding an id that already exists changes nothing.
+   */
+  seedInitial(id: string, value: T): ArrayEntry<T> {
+    const existing = this.entries.get(id);
+    if (existing) return existing;
+    const previous = this.endEntry(id, true).entry;
+    const entry: ArrayEntry<T> = {
+      id,
+      indexKey: keyBetweenEntries(previous, null, UNWRITTEN_MUTATION_ID),
+      value: value && typeof value === "object" && !Array.isArray(value) ? ({ ...value } as T) : value,
+      deleted: false,
+      mutationId: UNWRITTEN_MUTATION_ID,
+      existenceId: UNWRITTEN_MUTATION_ID,
+      positionId: UNWRITTEN_MUTATION_ID,
+      valueId: UNWRITTEN_MUTATION_ID,
+      fieldIds: {},
+    };
+    this.entries.set(id, entry);
+    return entry;
   }
 
   insertWithKey(
@@ -226,17 +275,20 @@ export class ReplicableArray<T> {
     }
 
     // Exclude current entry when finding neighbors
-    const sorted = this.getSortedEntries().filter((e) => e.id !== id);
     let previous: ArrayEntry<T> | null = null;
     let next: ArrayEntry<T> | null = null;
 
     if (targetIndex <= 0) {
-      next = sorted.length > 0 ? sorted[0]! : null;
-    } else if (targetIndex >= sorted.length) {
-      previous = sorted.length > 0 ? sorted[sorted.length - 1]! : null;
+      next = this.endEntry(id, false).entry;
     } else {
-      previous = sorted[targetIndex - 1]!;
-      next = sorted[targetIndex]!;
+      const end = this.endEntry(id, true);
+      if (targetIndex >= end.count) {
+        previous = end.entry;
+      } else {
+        const sorted = this.getSortedEntries().filter((e) => e.id !== id);
+        previous = sorted[targetIndex - 1]!;
+        next = sorted[targetIndex]!;
+      }
     }
 
     return this.moveWithKey(id, keyBetweenEntries(previous, next, mutationId), mutationId);

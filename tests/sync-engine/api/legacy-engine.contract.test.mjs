@@ -172,6 +172,24 @@ describe("legacy SyncEngine + syncCollection", () => {
     engine.destroy();
   });
 
+  it("initial items are defaults: a peer's real write for the same item wins over the seed", async () => {
+    const { alice, bob } = pair();
+    const aliceList = legacyList(alice, "seeded-peer", { initialItems: [{ id: "s1", title: "seed" }] });
+    const bobList = legacyList(bob, "seeded-peer");
+    await aliceList.ready;
+    await bobList.ready;
+    assert.deepEqual(titles(aliceList), ["seed"]);
+    await bobList.insert({ id: "s1", title: "real write" });
+    await settle();
+    assert.deepEqual(titles(aliceList), ["real write"], "the seed never beats a real write");
+    assert.deepEqual(titles(bobList), ["real write"]);
+    await aliceList.update("s1", { title: "edited seed" });
+    await settle();
+    assert.deepEqual(titles(bobList), ["edited seed"], "a seeded item can still be edited");
+    alice.destroy();
+    bob.destroy();
+  });
+
   it("sets status to error when the channel fails to send, and the default engine is a singleton", async () => {
     const channel = new MockTransportChannel();
     channel.send = async () => {

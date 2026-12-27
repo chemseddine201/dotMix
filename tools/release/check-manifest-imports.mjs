@@ -24,11 +24,6 @@ export const ALLOWED_UNUSED = Object.freeze({
   },
   "@dotmix/sanitizer-dompurify": {
     dompurify: "optional peer: the DOMPurify instance is passed in or read from globalThis.DOMPurify, never imported"
-  },
-  "@dotmix/compiler-css": {
-    sass: "optional peer that no code loads (built-in preprocessor); kept pending an owner decision",
-    less: "optional peer that no code loads (built-in preprocessor); kept pending an owner decision",
-    postcss: "optional peer that no code loads (built-in preprocessor); kept pending an owner decision"
   }
 });
 

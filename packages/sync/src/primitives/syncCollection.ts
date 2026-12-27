@@ -35,6 +35,18 @@ function resolveDriver(
   return engine.driver;
 }
 
+/**
+ * Snapshot saves pending on a timer, per driver and key. Persisting the whole snapshot on every
+ * mutation made a burst of inserts quadratic (each save clones/serializes every entry), so saves
+ * coalesce into one per macrotask. A pending save is flushed before another collection reads the
+ * same driver and key, and on close, so no reader observes a stale snapshot through this module.
+ */
+const pendingSnapshotFlushes = new WeakMap<SyncDriver, Map<string, () => void>>();
+
+function flushPendingSnapshot(driver: SyncDriver, key: string): void {
+  pendingSnapshotFlushes.get(driver)?.get(key)?.();
+}
+
 function resolveItemId<T>(item: T, idField?: keyof T | ((item: T) => string)): string {
   if (typeof idField === "function") {
     return idField(item);
@@ -71,6 +83,7 @@ export function syncCollection<T>(
 
   return engine.getOrCreateCollection(key, () => {
     const driver = resolveDriver(options.driver, engine);
+    flushPendingSnapshot(driver, key);
     const crdtArray = new ReplicableArray<T>();
 
     const itemsSig = signal<T[]>([]);
@@ -102,8 +115,25 @@ export function syncCollection<T>(
       itemsSig.set(crdtArray.toArray());
     }
 
-    function saveSnapshot(): void {
+    let snapshotTimer: ReturnType<typeof setTimeout> | null = null;
+    function flushSnapshot(): void {
+      if (snapshotTimer === null) return;
+      clearTimeout(snapshotTimer);
+      snapshotTimer = null;
+      const byKey = pendingSnapshotFlushes.get(driver);
+      if (byKey?.get(key) === flushSnapshot) byKey.delete(key);
       void driver.setItem(key, crdtArray.toJSON());
+    }
+    function saveSnapshot(): void {
+      if (snapshotTimer !== null) return;
+      snapshotTimer = setTimeout(flushSnapshot, 0);
+      (snapshotTimer as { unref?: () => void }).unref?.();
+      let byKey = pendingSnapshotFlushes.get(driver);
+      if (!byKey) {
+        byKey = new Map();
+        pendingSnapshotFlushes.set(driver, byKey);
+      }
+      byKey.set(key, flushSnapshot);
     }
 
     function restoreAndWitness(saved: ArrayEntry<T>[]): void {
@@ -122,10 +152,11 @@ export function syncCollection<T>(
     if (Array.isArray(syncSaved)) {
       restoreAndWitness(syncSaved);
     } else if (options.initialItems && options.initialItems.length > 0) {
-      // Pre-seed initial items in-memory for immediate UI rendering
+      // Pre-seed initial items in-memory for immediate UI rendering. They are defaults, not
+      // writes (unwritten id), so a stored or peer write for the same item always wins.
       for (const it of options.initialItems) {
         const id = resolveItemId(it, options.idField);
-        crdtArray.insert(id, it, engine.clock.tick());
+        crdtArray.seedInitial(id, it);
       }
       updateItems();
       initialSeeded = true;
@@ -352,6 +383,7 @@ export function syncCollection<T>(
       },
 
       async close(): Promise<void> {
+        flushSnapshot();
         await driver.close?.();
       },
     };

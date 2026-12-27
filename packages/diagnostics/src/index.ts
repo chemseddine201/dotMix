@@ -308,6 +308,10 @@ export function formatCliDiagnostic(
     parts.push(`  Component stack:\n${componentStack.map((frame) => `    in ${frame}`).join("\n")}`);
   }
 
+  const hint = getDiagnosticMetadata(diagnostic.code)?.hint;
+  if (hint && !(diagnostic.notes ?? []).includes(hint)) {
+    parts.push(`  Hint: ${hint}`);
+  }
   if (diagnostic.notes && diagnostic.notes.length > 0) {
     for (const note of diagnostic.notes) {
       parts.push(`  Hint: ${note}`);

@@ -23,11 +23,19 @@ import { generateKeyBetween } from "./fractional.js";
 /** Lower than every character used in fractional keys and tie tokens. */
 const COMPOSITE_SEPARATOR = "!";
 
+// Client ids repeat across nearly every entry; encoding one is the hot path of every sort
+// comparison, so cache it. The cache is cleared rather than grown without bound.
+const encodedClientIds = new Map<string, string>();
+
 function encodeClientId(clientId: string): string {
+  const cached = encodedClientIds.get(clientId);
+  if (cached !== undefined) return cached;
   let encoded = "";
   for (let index = 0; index < clientId.length; index += 1) {
     encoded += clientId.charCodeAt(index).toString(16).padStart(4, "0");
   }
+  if (encodedClientIds.size >= 1024) encodedClientIds.clear();
+  encodedClientIds.set(clientId, encoded);
   return encoded;
 }
 
@@ -37,14 +45,23 @@ function encodeNumber(value: number, width: number): string {
   return Math.floor(value).toString().padStart(width, "0");
 }
 
+// Mutation ids are treated as immutable once issued; the cached token is validated against the
+// id's fields so a mutated id object can never serve a stale token.
+const tieTokens = new WeakMap<MutationId, { timestamp: number; clientId: string; sequence: number; token: string }>();
+
 /** A string whose order equals compareMutationIds order. */
 export function tieToken(id: MutationId): string {
-  return (
+  const cached = tieTokens.get(id);
+  if (cached && cached.timestamp === id.timestamp && cached.clientId === id.clientId && cached.sequence === id.sequence) {
+    return cached.token;
+  }
+  const token =
     encodeNumber(id.timestamp + 1, 17) +
     encodeClientId(id.clientId) +
     COMPOSITE_SEPARATOR +
-    encodeNumber(id.sequence + 1, 13)
-  );
+    encodeNumber(id.sequence + 1, 13);
+  tieTokens.set(id, { timestamp: id.timestamp, clientId: id.clientId, sequence: id.sequence, token });
+  return token;
 }
 
 export interface OrderedEntry {
@@ -53,8 +70,34 @@ export interface OrderedEntry {
   readonly positionId?: MutationId | undefined;
 }
 
+// Entries are mutated in place when a register moves, so the cached composite is validated
+// against the exact inputs it was built from.
+const compositeKeys = new WeakMap<
+  OrderedEntry,
+  { indexKey: string; timestamp: number; clientId: string; sequence: number; key: string }
+>();
+
 export function compositeKey(entry: OrderedEntry): string {
-  return entry.indexKey + COMPOSITE_SEPARATOR + tieToken(entry.positionId ?? entry.mutationId);
+  const id = entry.positionId ?? entry.mutationId;
+  const cached = compositeKeys.get(entry);
+  if (
+    cached &&
+    cached.indexKey === entry.indexKey &&
+    cached.timestamp === id.timestamp &&
+    cached.clientId === id.clientId &&
+    cached.sequence === id.sequence
+  ) {
+    return cached.key;
+  }
+  const key = entry.indexKey + COMPOSITE_SEPARATOR + tieToken(id);
+  compositeKeys.set(entry, {
+    indexKey: entry.indexKey,
+    timestamp: id.timestamp,
+    clientId: id.clientId,
+    sequence: id.sequence,
+    key,
+  });
+  return key;
 }
 
 export function compareByPosition(left: OrderedEntry, right: OrderedEntry): number {
