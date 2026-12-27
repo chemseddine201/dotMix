@@ -12,7 +12,11 @@ import { ReplicableArray } from "../../../packages/sync/dist/crdt/array.js";
 import { SyncEngine } from "../../../packages/sync/dist/engine/engine.js";
 import { MockTransportChannel } from "../../../packages/sync/dist/engine/channel.js";
 import { MemoryDriver } from "../../../packages/sync/dist/storage/memory.js";
+import { MemoryStoreBackend } from "../../../packages/sync/dist/storage/memory-backend.js";
 import { syncCollection } from "../../../packages/sync/dist/primitives/syncCollection.js";
+import { ProductionV1MigrationRunner } from "../../../packages/sync/dist/migration/runner.js";
+import { recoverFromStoreOnBoot } from "../../../packages/sync/dist/storage/boot-recovery.js";
+import { computeCommittedItems } from "../../../packages/sync/dist/adapter/projection.js";
 
 const { cases } = JSON.parse(fs.readFileSync(new URL("../../fixtures/legacy-v1/stored-snapshots.json", import.meta.url), "utf8"));
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -26,6 +30,20 @@ function assertSameAsStored(array, storedCase, label) {
   for (const [id, value] of Object.entries(storedCase.expectedValues)) {
     assert.deepEqual(array.get(id), value, `${label}: value of ${id}`);
   }
+}
+
+async function migrate(entries, mutations = []) {
+  const store = new MemoryStoreBackend();
+  await store.open();
+  const outcome = await new ProductionV1MigrationRunner().runV1Migration("todos", store, {
+    legacySnapshotPayload: entries,
+    legacyMutationsPayload: mutations,
+  });
+  assert.equal(outcome.ok, true, JSON.stringify(outcome));
+  const booted = await recoverFromStoreOnBoot(store, "todos");
+  assert.equal(booted.ok, true);
+  const visible = [...booted.engine.entriesState.values()].filter((entry) => !entry.deleted);
+  return { items: computeCommittedItems(booted.engine.entriesState), visible };
 }
 
 describe("legacy v1 data stored before the convergence fix", () => {
@@ -107,5 +125,12 @@ describe("legacy v1 data stored before the convergence fix", () => {
     await settle();
     assert.deepEqual(list.items().map((item) => item.id), ["c", "a", "b"]);
     receiver.destroy();
+  });
+
+  it("migrates to the replicated engine with the same items in the same order", async () => {
+    for (const storedCase of cases) {
+      const { items } = await migrate(clone(storedCase.entries));
+      assert.deepEqual(items.map((item) => item.id), storedCase.expectedOrder, `seed ${storedCase.seed}`);
+    }
   });
 });

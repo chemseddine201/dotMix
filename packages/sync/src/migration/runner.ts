@@ -27,6 +27,7 @@ import type {
   V1MigrationPlan,
 } from "./types.js";
 import { buildV1MigrationPlan } from "./plan.js";
+import { orderLegacyEntries } from "./legacy-order.js";
 import { replayPendingMutations } from "./pending-replay.js";
 import {
   createMigrationSigningIdentity,
@@ -227,7 +228,9 @@ export class ProductionV1MigrationRunner implements MigrationRunner {
 
     let currentSequence = 1;
     let migratedTotalCount = 0;
-    const combinedEntries = [...migrationPlan.activeEntries, ...migrationPlan.deletedEntries];
+    // Visible entries go in legacy order: the replicated engine breaks a tie between equal index
+    // keys by the stamps given here, which follow this order (migration/legacy-order.ts).
+    const combinedEntries = [...orderLegacyEntries(migrationPlan.activeEntries), ...migrationPlan.deletedEntries];
 
     // 5. Migrate entries into ReplicationEngine state
     for (let entryIndex = 0; entryIndex < combinedEntries.length; entryIndex++) {
