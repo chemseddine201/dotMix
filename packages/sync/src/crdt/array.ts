@@ -1,12 +1,28 @@
 /**
- * @dotmix/sync — Replicable Array CRDT with Fractional Indexing
+ * @dotmix/sync — Replicable Array CRDT with Fractional Indexing (legacy v1 engine)
+ *
+ * Each entry keeps separate registers for existence, position and value (per field for object
+ * values); see crdt/array-registers.ts. Entries are ordered by index key with a deterministic
+ * tie-break; see crdt/array-order.ts. Snapshots stored by earlier versions load unchanged and keep
+ * their order and values.
  */
 
 import type { MutationId } from "../types.js";
-import { compareMutationIds } from "./clock.js";
-import { generateKeyBetween } from "./fractional.js";
+import { compareByPosition, keyBetweenEntries } from "./array-order.js";
+import {
+  applyExistence,
+  applyFullValue,
+  applyPartialValue,
+  applyPosition,
+  createPlaceholderEntry,
+  mergeEntry,
+  normalizeEntry,
+  snapshotEntry,
+  undoOperation,
+  type RegisterEntry,
+} from "./array-registers.js";
 
-export interface ArrayEntry<T> {
+export interface ArrayEntry<T> extends RegisterEntry<T> {
   id: string;
   indexKey: string;
   value: T;
@@ -99,12 +115,7 @@ export class ReplicableArray<T> {
   getSortedEntries(): ArrayEntry<T>[] {
     return Array.from(this.entries.values())
       .filter((e) => !e.deleted)
-      .sort((a, b) => {
-        if (a.indexKey !== b.indexKey) {
-          return a.indexKey < b.indexKey ? -1 : 1;
-        }
-        return compareMutationIds(a.mutationId, b.mutationId);
-      });
+      .sort(compareByPosition);
   }
 
   toArray(): T[] {
@@ -117,46 +128,23 @@ export class ReplicableArray<T> {
     mutationId: MutationId,
     targetIndex?: number
   ): ArrayEntry<T> {
-    const sorted = this.getSortedEntries();
-    let prevKey: string | null = null;
-    let nextKey: string | null = null;
+    const sorted = this.getSortedEntries().filter((e) => e.id !== id);
+    let previous: ArrayEntry<T> | null = null;
+    let next: ArrayEntry<T> | null = null;
 
     if (targetIndex === undefined || targetIndex >= sorted.length) {
       // Append to the end
-      prevKey = sorted.length > 0 ? sorted[sorted.length - 1]!.indexKey : null;
-      nextKey = null;
+      previous = sorted.length > 0 ? sorted[sorted.length - 1]! : null;
     } else if (targetIndex <= 0) {
       // Prepend to beginning
-      prevKey = null;
-      nextKey = sorted.length > 0 ? sorted[0]!.indexKey : null;
+      next = sorted.length > 0 ? sorted[0]! : null;
     } else {
       // Insert between targetIndex - 1 and targetIndex
-      prevKey = sorted[targetIndex - 1]!.indexKey;
-      nextKey = sorted[targetIndex]!.indexKey;
+      previous = sorted[targetIndex - 1]!;
+      next = sorted[targetIndex]!;
     }
 
-    const indexKey = generateKeyBetween(prevKey, nextKey);
-    const existing = this.entries.get(id);
-
-    if (existing) {
-      if (compareMutationIds(mutationId, existing.mutationId) >= 0) {
-        existing.value = value;
-        existing.indexKey = indexKey;
-        existing.deleted = false;
-        existing.mutationId = mutationId;
-      }
-      return existing;
-    }
-
-    const entry: ArrayEntry<T> = {
-      id,
-      indexKey,
-      value,
-      deleted: false,
-      mutationId,
-    };
-    this.entries.set(id, entry);
-    return entry;
+    return this.insertWithKey(id, value, keyBetweenEntries(previous, next, mutationId), mutationId);
   }
 
   insertWithKey(
@@ -165,26 +153,20 @@ export class ReplicableArray<T> {
     indexKey: string,
     mutationId: MutationId
   ): ArrayEntry<T> {
-    const existing = this.entries.get(id);
-    if (existing) {
-      if (compareMutationIds(mutationId, existing.mutationId) >= 0) {
-        existing.value = value;
-        existing.indexKey = indexKey;
-        existing.deleted = false;
-        existing.mutationId = mutationId;
-      }
-      return existing;
-    }
-
-    const entry: ArrayEntry<T> = {
-      id,
-      indexKey,
-      value,
-      deleted: false,
-      mutationId,
-    };
-    this.entries.set(id, entry);
+    const entry = this.entryFor(id);
+    applyExistence(entry, true, mutationId);
+    applyPosition(entry, indexKey, mutationId);
+    applyFullValue(entry, value, mutationId);
     return entry;
+  }
+
+  /** The entry for `id`, created as an invisible placeholder if this replica has not seen it. */
+  private entryFor(id: string): ArrayEntry<T> {
+    const existing = this.entries.get(id);
+    if (existing) return normalizeEntry(existing) as ArrayEntry<T>;
+    const placeholder = createPlaceholderEntry<T>(id) as ArrayEntry<T>;
+    this.entries.set(id, placeholder);
+    return placeholder;
   }
 
   restoreSnapshot(snapshot: ArrayEntry<T>[] | ArraySnapshotState<T>): void {
@@ -223,44 +205,20 @@ export class ReplicableArray<T> {
     }
   }
 
+  /**
+   * Writes the given fields. An update for an entry not seen yet is kept (invisible) until its
+   * insert arrives; an update never brings a deleted entry back.
+   */
   update(id: string, partial: Partial<T>, mutationId: MutationId): boolean {
-    const entry = this.entries.get(id);
-    if (!entry || entry.deleted) {
-      return false;
-    }
-    if (compareMutationIds(mutationId, entry.mutationId) >= 0) {
-      if (typeof entry.value === "object" && entry.value !== null) {
-        entry.value = { ...entry.value, ...partial };
-      } else {
-        entry.value = partial as unknown as T;
-      }
-      entry.mutationId = mutationId;
-      return true;
-    }
-    return false;
+    return applyPartialValue(this.entryFor(id), partial, mutationId);
   }
 
+  /** Marks the entry deleted unless a newer insert decided its existence; tombstones unseen ids. */
   delete(id: string, mutationId: MutationId): boolean {
-    const entry = this.entries.get(id);
-    if (!entry) {
-      // Store tombstone even if element was not seen locally yet (CRDT guarantee)
-      this.entries.set(id, {
-        id,
-        indexKey: "",
-        value: null as unknown as T,
-        deleted: true,
-        mutationId,
-      });
-      return true;
-    }
-    if (compareMutationIds(mutationId, entry.mutationId) >= 0) {
-      entry.deleted = true;
-      entry.mutationId = mutationId;
-      return true;
-    }
-    return false;
+    return applyExistence(this.entryFor(id), false, mutationId);
   }
 
+  /** Moves a visible entry to `targetIndex` of the list without it; replicate the resulting key. */
   move(id: string, targetIndex: number, mutationId: MutationId): boolean {
     const entry = this.entries.get(id);
     if (!entry || entry.deleted) {
@@ -269,28 +227,38 @@ export class ReplicableArray<T> {
 
     // Exclude current entry when finding neighbors
     const sorted = this.getSortedEntries().filter((e) => e.id !== id);
-    let prevKey: string | null = null;
-    let nextKey: string | null = null;
+    let previous: ArrayEntry<T> | null = null;
+    let next: ArrayEntry<T> | null = null;
 
     if (targetIndex <= 0) {
-      prevKey = null;
-      nextKey = sorted.length > 0 ? sorted[0]!.indexKey : null;
+      next = sorted.length > 0 ? sorted[0]! : null;
     } else if (targetIndex >= sorted.length) {
-      prevKey = sorted.length > 0 ? sorted[sorted.length - 1]!.indexKey : null;
-      nextKey = null;
+      previous = sorted.length > 0 ? sorted[sorted.length - 1]! : null;
     } else {
-      prevKey = sorted[targetIndex - 1]!.indexKey;
-      nextKey = sorted[targetIndex]!.indexKey;
+      previous = sorted[targetIndex - 1]!;
+      next = sorted[targetIndex]!;
     }
 
-    const newIndexKey = generateKeyBetween(prevKey, nextKey);
+    return this.moveWithKey(id, keyBetweenEntries(previous, next, mutationId), mutationId);
+  }
 
-    if (compareMutationIds(mutationId, entry.mutationId) >= 0) {
-      entry.indexKey = newIndexKey;
-      entry.mutationId = mutationId;
-      return true;
-    }
-    return false;
+  /** Applies a move by the index key the moving replica chose (the same on every replica). */
+  moveWithKey(id: string, indexKey: string, mutationId: MutationId): boolean {
+    return applyPosition(this.entryFor(id), indexKey, mutationId);
+  }
+
+  /** A copy of one entry's registers, taken before a local operation so it can be undone. */
+  captureUndo(id: string): ArrayEntry<T> {
+    return snapshotEntry<T>(this.entries.get(id), id) as ArrayEntry<T>;
+  }
+
+  /**
+   * Undoes one local operation on one entry, keeping whatever other operations (for example
+   * concurrent remote ones) wrote to that entry or to any other entry since.
+   */
+  undo(id: string, before: ArrayEntry<T>, operationId: MutationId): boolean {
+    const entry = this.entries.get(id);
+    return entry ? undoOperation(normalizeEntry(entry), before, operationId) : false;
   }
 
   merge(remoteEntries: ArrayEntry<T>[]): { merged: number; rejectedStale: number } {
@@ -314,11 +282,7 @@ export class ReplicableArray<T> {
 
         this.entries.set(remote.id, { ...remote });
         merged++;
-      } else if (compareMutationIds(remote.mutationId, local.mutationId) > 0) {
-        local.indexKey = remote.indexKey;
-        local.value = remote.value;
-        local.deleted = remote.deleted;
-        local.mutationId = remote.mutationId;
+      } else if (mergeEntry(normalizeEntry(local), remote)) {
         merged++;
       }
     }

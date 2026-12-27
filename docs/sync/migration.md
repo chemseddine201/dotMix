@@ -52,7 +52,7 @@ The migration runner extracts the latest snapshot entry for the collection from 
 ### 3.2 Stage 2: Entry Transformation & Tombstone Preservation
 `entries_migrated` is defined in the stage type and accepted on resume, but the current runner does not write it; an interrupted run restarts from `archive_written`.
 
-- **Active Entries:** Each entry is assigned an initial incarnation dot in epoch 1 under the migration replica identity and converted into field-level registers in `entries_state`. Fractional index keys are generated to preserve existing sort order.
+- **Active Entries:** Each entry is assigned an initial incarnation dot in epoch 1 under the migration replica identity and converted into field-level registers in `entries_state`. Entries are migrated in legacy order (index key, then the id that set the position), so tied keys keep their order. Their index keys are kept when every visible key is a plain fractional key and keys strictly increase in that order; otherwise (tied keys, or the composite keys the legacy engine derives between tied items) the visible entries get fresh fractional keys in legacy order.
 - **Tombstones:** Deleted entries marked with `deleted: true` in v1 snapshots are migrated as explicit tombstone records with delete dots, preventing resurrection when old peer messages arrive.
 
 ### 3.3 Stage 3: Offline Mutation Replay & First Checkpoint

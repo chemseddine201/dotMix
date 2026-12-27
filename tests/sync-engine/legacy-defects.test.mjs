@@ -3,8 +3,8 @@
  *: production @dotmix/sync defects as regression tests (public API only).
  *
  * Each test states the CORRECT behavior.
- * - On the legacy engine the tests are marked `todo` (known defects, recorded in the TAP output),
- *   so the root suite stays green.
+ * - On the legacy engine these were known defects, marked `todo`; all are fixed (legacy v1
+ *   convergence, owner decision D6), so every test must pass on both engines.
  * - On the engine they must pass. That variant runs when MIX_SYNC_Sync=1, which the
  *   agents enable once the adapter (`engine: "replicated"`) lands. At acceptance it
  *   becomes the default.
@@ -147,7 +147,9 @@ function client(hub, clientId, selectedEngine) {
     initialOnline: true
   });
   const collectionOptions = { key: "items", driver: memoryDriverInstance, syncEngine: syncEngineInstance };
-  if (selectedEngine !== "legacy") collectionOptions.engine = selectedEngine;
+  // Name the engine explicitly: since the default became "replicated", the legacy rows otherwise
+  // built replicated collections with no membership and never exercised the legacy engine.
+  collectionOptions.engine = selectedEngine;
   const activeCollection = syncCollection("items", collectionOptions);
   if (selectedEngine === "replicated") {
     hub.attach(clientId, activeCollection);
@@ -159,10 +161,8 @@ const view = (list) => list.items().map((item) => ({ ...item }));
 const ids = (list) => list.items().map((item) => item.id);
 
 for (const engine of ENGINES) {
-  const todo = engine === "legacy" ? "known legacy defect; must pass on engine replicated" : false;
-
   describe(`legacy sync defects [engine=${engine}]`, () => {
-    it("concurrent updates to different fields both survive and converge", { todo }, async () => {
+    it("concurrent updates to different fields both survive and converge", async () => {
       const hub = new Hub();
       const a = client(hub, "c1", engine);
       const b = client(hub, "c2", engine);
@@ -177,7 +177,7 @@ for (const engine of ENGINES) {
       assert.deepStrictEqual(view(a), [{ id: "x", a: 1, b: 1 }], "a concurrent field update was lost");
     });
 
-    it("an update delivered before its insert is applied, not lost", { todo }, async () => {
+    it("an update delivered before its insert is applied, not lost", async () => {
       const hub = new Hub();
       const a = client(hub, "c1", engine);
       const b = client(hub, "c2", engine);
@@ -189,7 +189,7 @@ for (const engine of ENGINES) {
       assert.deepStrictEqual(view(b), [{ id: "x", v: 1 }]);
     });
 
-    it("a remote reorder moves the same item on every replica", { todo }, async () => {
+    it("a remote reorder moves the same item on every replica", async () => {
       const hub = new Hub();
       const a = client(hub, "c1", engine);
       const b = client(hub, "c2", engine);
@@ -205,7 +205,7 @@ for (const engine of ENGINES) {
       assert.ok(order.indexOf("A") > order.indexOf("D"), `item A was not the one moved: ${order.join(",")}`);
     });
 
-    it("rollback of a local mutation keeps concurrent remote mutations", { todo }, async () => {
+    it("rollback of a local mutation keeps concurrent remote mutations", async () => {
       const hub = new Hub();
       const a = client(hub, "c1", engine);
       const b = client(hub, "c2", engine);
@@ -221,7 +221,7 @@ for (const engine of ENGINES) {
       assert.ok(ids(a).includes("y"), "rollback discarded a concurrent remote insert");
     });
 
-    it("clear() is replicated to every replica", { todo }, async () => {
+    it("clear() is replicated to every replica", async () => {
       const hub = new Hub();
       const a = client(hub, "c1", engine);
       const b = client(hub, "c2", engine);
@@ -235,7 +235,9 @@ for (const engine of ENGINES) {
       assert.deepStrictEqual(ids(b), [], "clear() did not reach the other replica");
     });
 
-    it("an insert with a newer id resurrects a deleted entry", { todo }, async () => {
+    // Passes on the legacy engine as it was: this row only failed because the legacy rows had been
+    // running the replicated engine without membership.
+    it("an insert with a newer id resurrects a deleted entry", async () => {
       const hub = new Hub();
       const a = client(hub, "c1", engine);
       const b = client(hub, "c2", engine);

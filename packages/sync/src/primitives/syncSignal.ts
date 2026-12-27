@@ -6,6 +6,7 @@ import { signal } from "@dotmix/runtime";
 import type { Mutation, MutationId, SyncDriver, SyncSignal, SyncSignalOptions, SyncStatus } from "../types.js";
 import { formatMutationId } from "../crdt/clock.js";
 import { LWWRegister } from "../crdt/lww.js";
+import { UNWRITTEN_MUTATION_ID } from "../crdt/unwritten-id.js";
 import { getDefaultSyncEngine, SyncEngine } from "../engine/engine.js";
 import { IndexedDbDriver } from "../storage/indexeddb.js";
 import { OpfsDriver } from "../storage/opfs.js";
@@ -45,8 +46,9 @@ export function syncSignal<T>(
 
   return engine.getOrCreateSignal(key, () => {
     const driver = resolveDriver(options.driver, engine);
-    const initId: MutationId = engine.clock.tick();
-    const register = new LWWRegister<T>(initialValue, initId);
+    // The initial value is a default, not a write: it gets the lowest possible id, so any real
+    // write (a peer's, or one this replica stored before a restart) wins over it.
+    const register = new LWWRegister<T>(initialValue, UNWRITTEN_MUTATION_ID);
 
     // Underlying Mix reactive signals
     const internalSignal = signal<T>(initialValue);

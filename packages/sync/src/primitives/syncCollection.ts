@@ -77,8 +77,26 @@ export function syncCollection<T>(
     const pendingCountSig = signal<number>(0);
     const statusSig = signal<SyncStatus>(engine.isOnline() ? "synced" : "offline");
 
-    // Rollback state tracking: map mutationIdStr -> previous snapshot entries
-    const rollbackHistory = new Map<string, ArrayEntry<T>[]>();
+    // Rollback state: per pending local mutation, the touched entry as it was before. Undoing it
+    // restores only the registers that mutation still owns, so concurrent remote mutations stay.
+    interface PendingUndo {
+      readonly entryId: string;
+      readonly before: ArrayEntry<T>;
+      readonly operationId: MutationId;
+    }
+    const rollbackHistory = new Map<string, PendingUndo>();
+    const recordUndo = (idStr: string, entryId: string, operationId: MutationId): void => {
+      rollbackHistory.set(idStr, { entryId, before: crdtArray.captureUndo(entryId), operationId });
+      pendingCountSig.set(rollbackHistory.size);
+    };
+    const undo = (idStr: string): boolean => {
+      const pending = rollbackHistory.get(idStr);
+      if (!pending) return false;
+      crdtArray.undo(pending.entryId, pending.before, pending.operationId);
+      rollbackHistory.delete(idStr);
+      pendingCountSig.set(rollbackHistory.size);
+      return true;
+    };
 
     function updateItems(): void {
       itemsSig.set(crdtArray.toArray());
@@ -127,17 +145,14 @@ export function syncCollection<T>(
           crdtArray.delete(payload.id, remoteMut.id);
         } else if (remoteMut.op === "move") {
           const payload = remoteMut.payload as CollectionMovePayload;
-          crdtArray.move(payload.id, payload.targetIndex, remoteMut.id);
+          if (typeof payload.indexKey === "string") crdtArray.moveWithKey(payload.id, payload.indexKey, remoteMut.id);
+          else crdtArray.move(payload.id, payload.targetIndex, remoteMut.id);
         }
         updateItems();
         saveSnapshot();
       },
       rollbackMutation(mutationIdStr: string) {
-        const prevSnapshot = rollbackHistory.get(mutationIdStr);
-        if (prevSnapshot) {
-          crdtArray.restoreSnapshot(prevSnapshot);
-          rollbackHistory.delete(mutationIdStr);
-          pendingCountSig.set(rollbackHistory.size);
+        if (undo(mutationIdStr)) {
           updateItems();
           saveSnapshot();
         }
@@ -180,6 +195,31 @@ export function syncCollection<T>(
       }
     })();
 
+    async function deleteEntry(id: string): Promise<Mutation<string>> {
+      const mutId: MutationId = engine.clock.tick();
+      const idStr = formatMutationId(mutId);
+
+      recordUndo(idStr, id, mutId);
+
+      crdtArray.delete(id, mutId);
+      updateItems();
+      saveSnapshot();
+
+      const payload: CollectionDeletePayload = { id };
+      const mutation: Mutation<string> = {
+        id: mutId,
+        idStr,
+        storeKey: key,
+        op: "delete",
+        payload,
+        state: "pending",
+        createdAt: Date.now(),
+      };
+
+      await engine.enqueueMutation(mutation);
+      return mutation;
+    }
+
     return {
       items: () => itemsSig(),
       status: () => engine.status(),
@@ -196,9 +236,7 @@ export function syncCollection<T>(
         const mutId: MutationId = engine.clock.tick();
         const idStr = formatMutationId(mutId);
 
-        // Record snapshot for rollback
-        rollbackHistory.set(idStr, crdtArray.toJSON());
-        pendingCountSig.set(rollbackHistory.size);
+        recordUndo(idStr, id, mutId);
 
         // Immediate optimistic update
         const entry = crdtArray.insert(id, item, mutId, targetIndex);
@@ -232,8 +270,7 @@ export function syncCollection<T>(
         const mutId: MutationId = engine.clock.tick();
         const idStr = formatMutationId(mutId);
 
-        rollbackHistory.set(idStr, crdtArray.toJSON());
-        pendingCountSig.set(rollbackHistory.size);
+        recordUndo(idStr, id, mutId);
 
         crdtArray.update(id, partial, mutId);
         updateItems();
@@ -254,31 +291,7 @@ export function syncCollection<T>(
         return mutation;
       },
 
-      async delete(id: string): Promise<Mutation<string>> {
-        const mutId: MutationId = engine.clock.tick();
-        const idStr = formatMutationId(mutId);
-
-        rollbackHistory.set(idStr, crdtArray.toJSON());
-        pendingCountSig.set(rollbackHistory.size);
-
-        crdtArray.delete(id, mutId);
-        updateItems();
-        saveSnapshot();
-
-        const payload: CollectionDeletePayload = { id };
-        const mutation: Mutation<string> = {
-          id: mutId,
-          idStr,
-          storeKey: key,
-          op: "delete",
-          payload,
-          state: "pending",
-          createdAt: Date.now(),
-        };
-
-        await engine.enqueueMutation(mutation);
-        return mutation;
-      },
+      delete: deleteEntry,
 
       async reorder(fromIndex: number, toIndex: number): Promise<Mutation<unknown>> {
         const sorted = crdtArray.getSortedEntries();
@@ -290,14 +303,15 @@ export function syncCollection<T>(
         const mutId: MutationId = engine.clock.tick();
         const idStr = formatMutationId(mutId);
 
-        rollbackHistory.set(idStr, crdtArray.toJSON());
-        pendingCountSig.set(rollbackHistory.size);
+        recordUndo(idStr, target.id, mutId);
 
         crdtArray.move(target.id, toIndex, mutId);
         updateItems();
         saveSnapshot();
 
-        const payload: CollectionMovePayload = { id: target.id, targetIndex: toIndex };
+        // The key travels with the move so every replica places the item at the same position.
+        const indexKey = crdtArray.getEntry(target.id)?.indexKey;
+        const payload: CollectionMovePayload = { id: target.id, targetIndex: toIndex, indexKey };
         const mutation: Mutation<unknown> = {
           id: mutId,
           idStr,
@@ -314,27 +328,19 @@ export function syncCollection<T>(
 
       rollback(mutationIdStr?: string): void {
         if (mutationIdStr) {
-          const prev = rollbackHistory.get(mutationIdStr);
-          if (prev) {
-            crdtArray.restoreSnapshot(prev);
-            rollbackHistory.delete(mutationIdStr);
-          }
+          undo(mutationIdStr);
         } else if (rollbackHistory.size > 0) {
-          const lastKey = Array.from(rollbackHistory.keys()).pop()!;
-          const prev = rollbackHistory.get(lastKey)!;
-          crdtArray.restoreSnapshot(prev);
-          rollbackHistory.delete(lastKey);
+          undo(Array.from(rollbackHistory.keys()).pop()!);
         }
-        pendingCountSig.set(rollbackHistory.size);
         updateItems();
         saveSnapshot();
       },
 
+      /** Deletes every visible item, as replicated deletes (an item inserted concurrently stays). */
       async clear(): Promise<void> {
-        rollbackHistory.clear();
-        pendingCountSig.set(0);
-        await driver.removeItem(key);
-        itemsSig.set([]);
+        for (const entry of crdtArray.getSortedEntries()) {
+          await deleteEntry(entry.id);
+        }
       },
 
       compact(ackWatermarkClock?: number): number {

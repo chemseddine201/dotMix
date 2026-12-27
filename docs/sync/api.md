@@ -119,18 +119,18 @@ The replicated engine introduces several critical behavioral differences compare
   ```
 
 ### 3.2 Fractional Indexing & Conflict-Free Reordering
-- **Legacy Behavior:** Moving an item relied on integer `targetIndex` coordinates, causing index drifting and interleaving under concurrent reorders.
+- **Legacy Behavior:** before this release a remote move carried only an integer `targetIndex`, so replicas placed the item differently under concurrent edits. A move now also carries the index key the mover chose (`CollectionMovePayload.indexKey`); a move from an older version without it still applies by `targetIndex`. Equal index keys from concurrent inserts are ordered by the id that set the position, the same on every replica, and an insert between them works.
 - **Replicated Engine Behavior:** Items are ordered by immutable string keys generated through fractional indexing (`generateKeyBetween`). Concurrent moves compute intermediate keys between neighboring elements. When two peers move items into identical positions concurrently, deterministic Lamport stamp ordering breaks ties cleanly without cyclic graphs.
 
 ### 3.3 Compensating Rollbacks
-- **Legacy Behavior:** `rollback()` restored a pre-mutation whole-state snapshot, destructively overwriting concurrent remote mutations that arrived in the interim.
+- **Legacy Behavior:** before this release `rollback()` restored a whole-state snapshot taken before the mutation, overwriting remote mutations that arrived since. It now undoes only what the rolled-back mutation wrote to its own item and still owns; later writes, local or remote, stay.
 - **Replicated Engine Behavior:** Stored historical records are immutable and append-only. When `rollback(mutationId)` is invoked:
   1. The pending optimistic intent is removed from the local overlay.
   2. If the operation was already committed locally, the engine issues a **compensating mutation** that restores the prior field values under a fresh Lamport timestamp.
   3. History is never truncated, ensuring that remote peers converge identically regardless of local rollbacks.
 
 ### 3.4 Replicated Collection `clear()`
-- **Legacy Behavior:** `clear()` was local-only and did not replicate across the network.
+- **Legacy Behavior:** before this release `clear()` was local-only and did not replicate. It now emits one delete per visible entry, which replicates like any other delete (an entry inserted concurrently on another replica stays).
 - **Replicated Engine Behavior:** Calling `clear()` scans all live entry incarnations in the collection and emits authenticated tombstone delete operations for each incarnation, replicating the clearance deterministically across the cluster.
 
 ### 3.5 Optimistic Local Overlay
