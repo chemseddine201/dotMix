@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — 0.6.0
+
+### Changed
+- **Breaking:** diagnostic message/hint metadata (`CORE_DIAGNOSTIC_METADATA`,
+  `DIRECTIVE_DIAGNOSTIC_METADATA`, `GENERAL_DIAGNOSTIC_METADATA`,
+  `getDiagnosticMetadata`, `DiagnosticMetadata`) and `formatCliDiagnostic`
+  moved from `@dotmix/diagnostics` to `@dotmix/cli`, their only consumer.
+  `@dotmix/diagnostics` now ships codes, severities, spans, error classes and
+  the code-frame formatter only, so every toolchain package stays light.
+  Diagnostic codes, messages, hints and CLI output are unchanged.
+
+---
+
 ## [0.5.0] — 2026-11-27
 
 All `@dotmix/*` packages move to 0.5.0 together.

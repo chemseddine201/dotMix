@@ -3,10 +3,10 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   DiagnosticCodes,
-  getDiagnosticMetadata,
-  formatCliDiagnostic,
   formatDiagnosticCodeFrame
 } from "../../packages/diagnostics/dist/index.js";
+import { getDiagnosticMetadata } from "../../packages/cli/dist/diagnostics-metadata.js";
+import { formatCliDiagnostic } from "../../packages/cli/dist/format-diagnostic.js";
 
 describe("diagnostic metadata completeness (CP-8)", () => {
   it("every code in DiagnosticCodes has metadata with a matching code, a severity, a message and a hint", () => {

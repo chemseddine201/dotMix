@@ -6,7 +6,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { parse } from "../../node_modules/@dotmix/compiler-frontend/dist/index.js";
 import { analyze } from "../../node_modules/@dotmix/compiler-semantic/dist/index.js";
-import { DiagnosticCodes, getDiagnosticMetadata } from "../../node_modules/@dotmix/diagnostics/dist/index.js";
+import { DiagnosticCodes } from "../../node_modules/@dotmix/diagnostics/dist/index.js";
+import { getDiagnosticMetadata } from "../../node_modules/@dotmix/cli/dist/diagnostics-metadata.js";
 
 function collectAllDiagnostics(sourceCode) {
   const errors = [];

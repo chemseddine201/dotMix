@@ -6,7 +6,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { formatCliDiagnostic, MixDiagnosticError, type Diagnostic } from "@dotmix/diagnostics";
+import { MixDiagnosticError, type Diagnostic } from "@dotmix/diagnostics";
+import { formatCliDiagnostic } from "./format-diagnostic.js";
 import { parseCliArguments } from "./args.js";
 import { colors, banner } from "./terminal.js";
 import { createCommand } from "./commands/create.js";

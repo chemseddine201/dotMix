@@ -6,11 +6,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse } from "@dotmix/compiler-frontend";
 import { analyze, typecheckScriptModules, typecheckTix } from "@dotmix/compiler-semantic";
-import {
-  formatCliDiagnostic,
-  MixDiagnosticError,
-  type Diagnostic
-} from "@dotmix/diagnostics";
+import { MixDiagnosticError, type Diagnostic } from "@dotmix/diagnostics";
+import { formatCliDiagnostic } from "./format-diagnostic.js";
 import { scanInputDirectory } from "./scanner.js";
 import { normalizeDriveLetter } from "./normalize-path.js";
 

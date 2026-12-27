@@ -28,11 +28,11 @@ import {
 } from "../../node_modules/@dotmix/compiler-semantic/dist/index.js";
 import { generate } from "../../node_modules/@dotmix/compiler-codegen/dist/index.js";
 import { compileToSsr } from "../../node_modules/@dotmix/compiler-ssr/dist/index.js";
+import { DiagnosticCodes } from "../../node_modules/@dotmix/diagnostics/dist/index.js";
 import {
-  DiagnosticCodes,
   DIRECTIVE_DIAGNOSTIC_METADATA,
   getDiagnosticMetadata
-} from "../../node_modules/@dotmix/diagnostics/dist/index.js";
+} from "../../node_modules/@dotmix/cli/dist/diagnostics-metadata.js";
 import { createDirectiveNode, walk } from "../../node_modules/@dotmix/ast/dist/index.js";
 
 const EXPECTED_BLOCK_OPENERS = [
