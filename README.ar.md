@@ -42,16 +42,16 @@
 
 ## البدء السريع
 
-> **الحالة: الإصدار 0.5.0.** قد تتطور بعض الواجهات قبل 1.0. للعمل على الإطار نفسه، ابنِه واختبره من هذا المستودع (`npm install` ثم `npm run build` ثم `npm test`).
+> **الحالة: الإصدار 0.6.0.** قد تتطور بعض الواجهات قبل 1.0. للعمل على الإطار نفسه، ابنِه واختبره من هذا المستودع (`npm install` ثم `npm run build` ثم `npm test`).
 
 ### 1. إنشاء مشروع جديد
 
 ```bash
 # مشروع بـ TypeScript و SCSS
-npx -p @dotmix/cli@0.5.0 mix create my-app --ts --scss
+npx -p @dotmix/cli@0.6.0 mix create my-app --ts --scss
 
 # أو JavaScript مع CSS عادي
-npx -p @dotmix/cli@0.5.0 mix create my-app --js --css
+npx -p @dotmix/cli@0.6.0 mix create my-app --js --css
 ```
 
 ### 2. الهيكلية المعمارية للمشروع
