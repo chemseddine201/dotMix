@@ -1,9 +1,9 @@
 /**
- * @dotmix/cli — Event-Driven File Watcher with 15ms Coalescing & Zero Idle Reads
+ * @dotmix/cli — Event-Driven File Watcher with 50ms Coalescing & Zero Idle Reads
  *
  * Implements &:
  * - Native recursive fs.watch on root directory, ignoring excluded directories (node_modules, dist, .git, etc.)
- * - 15ms coalescing buffer so rapid editor burst saves emit exactly one event per file
+ * - 50ms coalescing buffer so rapid editor burst saves emit exactly one event per file
  * - Change-only hashing: only reads and hashes the specific file that triggered the OS event
  * - Distinguishes "add", "change", and "delete"
  * - Zero content reads while the server is idle
@@ -112,7 +112,9 @@ export function createFileWatcher(
   options: Partial<WatcherOptions> = {}
 ): WatcherHandle {
   const rootDir = normalizeDriveLetter(path.resolve(rootDirInput));
-  const coalesceMs = options.coalesceMs ?? 15;
+  // 50ms: Windows fs.watch delivery can lag >15ms between burst events,
+  // which split one save burst into two HMR updates (CI E8).
+  const coalesceMs = options.coalesceMs ?? 50;
   const maxCoalesceMs = options.maxCoalesceMs ?? 300;
   const fallbackPollMs = options.fallbackPollMs ?? 250;
   const customIgnored = options.ignored;

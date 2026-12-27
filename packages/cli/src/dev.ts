@@ -257,7 +257,7 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
     } else {
       notifyFileChange(event.path, event.content);
     }
-  }, { coalesceMs: 15, maxCoalesceMs: 300 });
+  }, { coalesceMs: 50, maxCoalesceMs: 300 });
 
   const server = http.createServer((req, res) => {
     if (options.cors) {
