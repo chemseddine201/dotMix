@@ -15,6 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { builtinModules } from "node:module";
+import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 export const ALLOWED_UNUSED = Object.freeze({
@@ -141,7 +142,9 @@ export function checkWorkspace(root) {
   return { problems, report };
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+// fileURLToPath, as the other release tools do: a URL pathname is "/C:/..." on Windows and never
+// equals the resolved script path there, so the check would exit 0 without running.
+const isMain = Boolean(process.argv[1]) && fs.realpathSync(path.resolve(process.argv[1])) === fileURLToPath(import.meta.url);
 if (isMain) {
   const args = process.argv.slice(2);
   const rootIndex = args.indexOf("--root");
