@@ -18,6 +18,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the code-frame formatter only, so every toolchain package stays light.
   Diagnostic codes, messages, hints and CLI output are unchanged.
 
+### Removed
+- **Breaking:** eight unused public exports were removed from
+  `@dotmix/compiler-semantic`: `DIRECTIVE_BY_ID`, `BLOCK_DIRECTIVE_MAP`,
+  `COMPONENT_DIRECTIVE_MAP`, `BRANCH_COMPONENT_MAP`, `getDirectiveSpecById`,
+  `isDirectiveBlockKeyword`, `isBranchComponentName` and
+  `isElseSupportingBlock`. They had no callers anywhere in the repository
+  (packages, editors, tools or tests); the supported lookups
+  (`getBlockDirectiveSpec`, `getBranchComponentSpecs`,
+  `isDirectiveComponentName`, …) are unchanged.
+
 ---
 
 ## [0.5.0] — 2026-11-27
