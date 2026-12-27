@@ -1,3 +1,4 @@
+/* global process, structuredClone */
 // Negative tests for tools/coverage/check.mjs: each rule is proved by a fixture that breaks it and must fail.
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
