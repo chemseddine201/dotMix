@@ -13,7 +13,6 @@ import type { SyncChannel, SyncPacket } from "../types.js";
 import type { ReplicationEngine } from "../protocol/engine.js";
 import type { TransportChannelPrincipal } from "../protocol/types.js";
 import type { WireEnvelope } from "../transport/envelope.js";
-import { processRemoteWireEnvelope, type RemoteWireProcessingResult } from "../adapter/remote-handler.js";
 
 interface EnvelopeCapableChannel {
   sendEnvelope?: (envelope: WireEnvelope) => Promise<void>;
@@ -48,21 +47,38 @@ export async function sendWireEnvelope(
   await channel.send({ clientId: senderReplicaId, mutations: [], envelope } as SyncPacket);
 }
 
-export interface ChannelWiringHooks {
+/** What processing one incoming envelope produced: at least an optional reply to send back. */
+export interface ChannelProcessingOutcome {
+  readonly reply?: WireEnvelope | undefined;
+}
+
+export interface ChannelWiringHooks<Outcome extends ChannelProcessingOutcome> {
   /** The engine to ingest into (it can be replaced after boot, for example by a follower refresh). */
   readonly getEngine: () => ReplicationEngine;
-  readonly onProcessed: (outcome: RemoteWireProcessingResult) => Promise<void>;
+  /**
+   * Verifies and applies one envelope. Passed in by the caller (storage-init passes the adapter's
+   * processRemoteWireEnvelope) so this bootstrap module does not import the adapter layer.
+   */
+  readonly process: (
+    candidateEnvelope: unknown,
+    engine: ReplicationEngine,
+    principal: TransportChannelPrincipal | undefined
+  ) => Promise<Outcome>;
+  readonly onProcessed: (outcome: Outcome) => Promise<void>;
   /** When given and false, incoming envelopes are ignored (for example in a read-only tab). */
   readonly accepts?: (() => boolean) | undefined;
 }
 
 /** Subscribes the replica to the channel; the returned function unsubscribes. */
-export function attachRemoteChannel(channel: SyncChannel, hooks: ChannelWiringHooks): () => void {
+export function attachRemoteChannel<Outcome extends ChannelProcessingOutcome>(
+  channel: SyncChannel,
+  hooks: ChannelWiringHooks<Outcome>
+): () => void {
   const capable = channel as SyncChannel & EnvelopeCapableChannel;
   const handle = async (candidateEnvelope: unknown, principal: TransportChannelPrincipal | undefined): Promise<void> => {
     if (hooks.accepts && !hooks.accepts()) return;
     const engine = hooks.getEngine();
-    const outcome = await processRemoteWireEnvelope(candidateEnvelope, engine, principal);
+    const outcome = await hooks.process(candidateEnvelope, engine, principal);
     if (outcome.reply) await sendWireEnvelope(channel, engine.meta.replicaId, outcome.reply);
     await hooks.onProcessed(outcome);
   };

@@ -28,6 +28,7 @@ import {
 } from "../protocol/founding-certificate.js";
 import { populateInitialEntries } from "../adapter/projection.js";
 import { attachRemoteChannel, sendWireEnvelope } from "./channel-wiring.js";
+import { processRemoteWireEnvelope } from "../adapter/remote-handler.js";
 import { createTabAccess, type TabAccess } from "./tab-access.js";
 import { warnReplicatedOpfsNotPersisted } from "../storage/opfs-notice.js";
 
@@ -289,6 +290,7 @@ export async function initializeAdapterStorage<T>(
     activeSyncChannel = candidateChannel;
     detachChannel = attachRemoteChannel(candidateChannel, {
       getEngine: () => currentEngine,
+      process: processRemoteWireEnvelope,
       // A follower tab does not ingest: the primary persists what it receives and tells followers to reload.
       accepts: tabAccess ? () => !tabAccess.isReadOnly() : undefined,
       onProcessed: async (processingOutcome) => {

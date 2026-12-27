@@ -190,7 +190,7 @@
     },
     "initializeAdapterStorage": {
       "kind": "function",
-      "source": "4b4df4490b753aadecf37e51b65b8cd7759dfcd3b0b38f54765e9927f6821e6e"
+      "source": "61dd24e9901826b4c32d93df02302dfb0978b7a38e12959b36d114c200585f30"
     },
     "resolveStoreBackend": {
       "kind": "function",
