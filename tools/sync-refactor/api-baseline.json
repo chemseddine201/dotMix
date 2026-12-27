@@ -1,0 +1,2486 @@
+{
+  "adapter/collection-adapter.js": {
+    "ReplicatedCollectionAdapterImpl": {
+      "kind": "function",
+      "source": "de15d1b233f7b1fd922293a9a0d4db749ed577ab5ff921b6ede20ebe19e11d63"
+    },
+    "createReplicatedCollectionAdapter": {
+      "kind": "function",
+      "source": "7230ff529286e863cd6450943ba5f0c90cd75c6dbe2d750e95de6d6450152427"
+    }
+  },
+  "adapter/compensation.js": {
+    "buildMutationRecord": {
+      "kind": "function",
+      "source": "66610110e7a64dfc82b7a8d5587e1ecbf764ed46b6e886da612dfee2752dd6f1"
+    },
+    "buildPendingIntent": {
+      "kind": "function",
+      "source": "e5ee492958e9339f1420b573fe12d9f5dbff6bbf90512b18e86de534306bd51d"
+    },
+    "createCompensatingAllocationInput": {
+      "kind": "function",
+      "source": "37337bb63300a2da7f7f6fcca877f537380e5613f31487b5ed6a09e25a4b7a56"
+    },
+    "createDefaultFoundingCertificate": {
+      "kind": "function",
+      "source": "1d2dcec5a166515c082ba53fbb9cf0eea186ade92e5bf3aba5baf6a905a2babf"
+    },
+    "createSelfSignedFoundingCertificateAsync": {
+      "kind": "function",
+      "source": "f18dc4afce353e45ee88365277bfcff7061371a63a2f61ee6c2caceae40145b2"
+    },
+    "resolveItemIdentifier": {
+      "kind": "function",
+      "source": "f69989dbf268ba56ac121b1bd1a1b2bd7e4616794d02cc24e64055e788870f00"
+    }
+  },
+  "adapter/contract.js": {
+    "DefaultMigrationRunner": {
+      "kind": "function",
+      "source": "b35d54d75ee4e8cb7bf6dadeb8ca0e7fc2bc0763c06b4f5119646d9a05090423"
+    }
+  },
+  "adapter/index.js": {
+    "DefaultMigrationRunner": {
+      "kind": "function",
+      "source": "b35d54d75ee4e8cb7bf6dadeb8ca0e7fc2bc0763c06b4f5119646d9a05090423"
+    },
+    "ReplicatedCollectionAdapterImpl": {
+      "kind": "function",
+      "source": "de15d1b233f7b1fd922293a9a0d4db749ed577ab5ff921b6ede20ebe19e11d63"
+    },
+    "buildMutationRecord": {
+      "kind": "function",
+      "source": "66610110e7a64dfc82b7a8d5587e1ecbf764ed46b6e886da612dfee2752dd6f1"
+    },
+    "buildPendingIntent": {
+      "kind": "function",
+      "source": "e5ee492958e9339f1420b573fe12d9f5dbff6bbf90512b18e86de534306bd51d"
+    },
+    "computeCommittedItems": {
+      "kind": "function",
+      "source": "c1366388343cd8e4df30065b0a2dd423a0729488554770d23f1101e8dac6b836"
+    },
+    "createCompensatingAllocationInput": {
+      "kind": "function",
+      "source": "37337bb63300a2da7f7f6fcca877f537380e5613f31487b5ed6a09e25a4b7a56"
+    },
+    "createDefaultFoundingCertificate": {
+      "kind": "function",
+      "source": "1d2dcec5a166515c082ba53fbb9cf0eea186ade92e5bf3aba5baf6a905a2babf"
+    },
+    "createReplicatedCollectionAdapter": {
+      "kind": "function",
+      "source": "7230ff529286e863cd6450943ba5f0c90cd75c6dbe2d750e95de6d6450152427"
+    },
+    "createReplicatedSignalAdapter": {
+      "kind": "function",
+      "source": "56de4db53dc23fe9a05f0b66d67dd06794fbf966a58ddb708369a58dbcc30904"
+    },
+    "createSelfSignedFoundingCertificateAsync": {
+      "kind": "function",
+      "source": "f18dc4afce353e45ee88365277bfcff7061371a63a2f61ee6c2caceae40145b2"
+    },
+    "detectConflictedExternalIds": {
+      "kind": "function",
+      "source": "de69155b6d94effd902d43d49868a0f4fcf6e21604cf46ba108b5b976f242519"
+    },
+    "findAllLiveEntries": {
+      "kind": "function",
+      "source": "2ed2c55e10003cd7b0ae15c79ebdbe5c46738c7a068a242f59fb252163d40469"
+    },
+    "findWinningLiveEntry": {
+      "kind": "function",
+      "source": "5f47f54fa24d3db46ce1f7a2fa65fcff8ce5a248c94fad0c11b0d055a0dfd1b7"
+    },
+    "lookupItemIndexKey": {
+      "kind": "function",
+      "source": "761c6409d949b4b85c353a6c8d2ffc96e305a5ecdd34926487be9fe41b496e08"
+    },
+    "populateInitialEntries": {
+      "kind": "function",
+      "source": "1bd9432e272ab3d841953b1f0f72e8929549baca54fda3af2c17422634953bab"
+    },
+    "processRemoteMutation": {
+      "kind": "function",
+      "source": "f6a2bd3f4ce9dd66e12346d887687ec48edb53e1aa48e6148a2aca269967fae9"
+    },
+    "processRemoteWireEnvelope": {
+      "kind": "function",
+      "source": "39c4994408a86d3a0920f42fac632deb96411d36e655f8a122fd7dc97be420dc"
+    },
+    "resolveItemIdentifier": {
+      "kind": "function",
+      "source": "f69989dbf268ba56ac121b1bd1a1b2bd7e4616794d02cc24e64055e788870f00"
+    },
+    "resolveNeighborPositions": {
+      "kind": "function",
+      "source": "74946ca9ac132bed09fe15e5a9146f8f91ee8a082a478c27756edcd56a1ca5d5"
+    }
+  },
+  "adapter/projection.js": {
+    "computeCommittedItems": {
+      "kind": "function",
+      "source": "c1366388343cd8e4df30065b0a2dd423a0729488554770d23f1101e8dac6b836"
+    },
+    "detectConflictedExternalIds": {
+      "kind": "function",
+      "source": "de69155b6d94effd902d43d49868a0f4fcf6e21604cf46ba108b5b976f242519"
+    },
+    "findAllLiveEntries": {
+      "kind": "function",
+      "source": "2ed2c55e10003cd7b0ae15c79ebdbe5c46738c7a068a242f59fb252163d40469"
+    },
+    "findWinningLiveEntry": {
+      "kind": "function",
+      "source": "5f47f54fa24d3db46ce1f7a2fa65fcff8ce5a248c94fad0c11b0d055a0dfd1b7"
+    },
+    "lookupItemIndexKey": {
+      "kind": "function",
+      "source": "761c6409d949b4b85c353a6c8d2ffc96e305a5ecdd34926487be9fe41b496e08"
+    },
+    "populateInitialEntries": {
+      "kind": "function",
+      "source": "1bd9432e272ab3d841953b1f0f72e8929549baca54fda3af2c17422634953bab"
+    },
+    "resolveNeighborPositions": {
+      "kind": "function",
+      "source": "74946ca9ac132bed09fe15e5a9146f8f91ee8a082a478c27756edcd56a1ca5d5"
+    }
+  },
+  "adapter/remote-handler.js": {
+    "processRemoteMutation": {
+      "kind": "function",
+      "source": "f6a2bd3f4ce9dd66e12346d887687ec48edb53e1aa48e6148a2aca269967fae9"
+    },
+    "processRemoteWireEnvelope": {
+      "kind": "function",
+      "source": "39c4994408a86d3a0920f42fac632deb96411d36e655f8a122fd7dc97be420dc"
+    }
+  },
+  "adapter/signal-adapter.js": {
+    "createReplicatedSignalAdapter": {
+      "kind": "function",
+      "source": "56de4db53dc23fe9a05f0b66d67dd06794fbf966a58ddb708369a58dbcc30904"
+    }
+  },
+  "adapter/signing-key-store.js": {
+    "loadSigningKey": {
+      "kind": "function",
+      "source": "5521544a1c4410df5c95da7e3714007d20cbb9132923e68f1387eaf51580a73c"
+    },
+    "saveSigningKey": {
+      "kind": "function",
+      "source": "e062cdaf81b608b8c3a890f5aa8c94084a59b43020bf3c213c7a412076bdddb2"
+    }
+  },
+  "adapter/storage-init.js": {
+    "createInitialTemporaryEngine": {
+      "kind": "function",
+      "source": "a5b084de751dfe5ce664897d3d3d5586071bff55453fafbd339ae28387fcc429"
+    },
+    "flushBatchOperations": {
+      "kind": "function",
+      "source": "e9761b4985478232617e8a1e42afe01ffda88cd2d3a1c7a7d3ad530845394665"
+    },
+    "flushBatchWithBackpressure": {
+      "kind": "function",
+      "source": "9018d3f70efead981abb18f2aec8cd6435a6cf35515ada74bc3c6387c263e8f0"
+    },
+    "initializeAdapterStorage": {
+      "kind": "function",
+      "source": "6aad5bd930e61cf8247a0f66aff29e7ac766fbc7de08d077ef0b23f828b71af7"
+    },
+    "resolveStoreBackend": {
+      "kind": "function",
+      "source": "8e108adce274fb3a413ef419c177025b30f615bf49d129a02d681798be67a9b5"
+    }
+  },
+  "crdt/array.js": {
+    "ReplicableArray": {
+      "kind": "function",
+      "source": "9c6b7c7889cb70dabe9c9d9e1636cc93f335b451ea8d8626cc9a9e8ba20c0c59"
+    }
+  },
+  "crdt/clock.js": {
+    "LamportClock": {
+      "kind": "function",
+      "source": "b9f056183d304b89c7f7635d775b2334a0f05c88af8958a7b49ea301c43c07a5"
+    },
+    "compareMutationIds": {
+      "kind": "function",
+      "source": "598be924e5aff6501d0b7bc9f70711776a56e67842b3a101211f8b8b753587c4"
+    },
+    "formatMutationId": {
+      "kind": "function",
+      "source": "44fd00f2c9d568c0abd1e6252664ffa0598b3141fa65df954336ebbce312b228"
+    },
+    "generateClientId": {
+      "kind": "function",
+      "source": "d6c10314c6c3d4e08d5b8633dc9c9db1dfcb733026870d5758955b3db5816eb4"
+    },
+    "getDefaultClientId": {
+      "kind": "function",
+      "source": "f18c6fe4940820191be8b856f0a7409b8bc6a2101e95b5b276a33b64b41d3de6"
+    },
+    "parseMutationId": {
+      "kind": "function",
+      "source": "92d128d5dee766e4bbceaf430b3d054939a5e6a288d3d49354c1eeccd657481b"
+    }
+  },
+  "crdt/fractional.js": {
+    "generateKeyBetween": {
+      "kind": "function",
+      "source": "16406d436a378ecfb2a741f9402c9cb1128e7798350741bf444ce99e1f417ff0"
+    }
+  },
+  "crdt/lww.js": {
+    "LWWRegister": {
+      "kind": "function",
+      "source": "17282500bf94a6ba9be0399917ff2bf365dcabe46dbc7d2683fc44893e5c4e2c"
+    }
+  },
+  "diagnostics/index.js": {
+    "QuarantineInspector": {
+      "kind": "function",
+      "source": "364de928ef9a7d7af3775345657c2b9ab061bf06bd482ed385544aa37b1a8b66"
+    },
+    "createDiagnosticsController": {
+      "kind": "function",
+      "source": "0da91c6692ca663716a1ee93a248e40fbb53d1cba5809f2f170b39e9c541b87d"
+    }
+  },
+  "engine/channel.js": {
+    "BroadcastChannelTransport": {
+      "kind": "function",
+      "source": "a30a808bfa4eab46843b1dbe6ce49498ae81e268e5370d937267082e2af048fa"
+    },
+    "HttpBatchSyncTransport": {
+      "kind": "function",
+      "source": "6affd1d7fd43caf120a0b86186dfbbac1b2daf5eb66b07fa9a7296932fe1c034"
+    },
+    "MockTransportChannel": {
+      "kind": "function",
+      "source": "1d75d8cf6d06776dad46fc5a0fa6b0d907e9950142bde3819eead2aac416dbf1"
+    },
+    "WebSocketSyncTransport": {
+      "kind": "function",
+      "source": "989ec924642f13e621c08fc089d8f3b6fb3818339c666bed9a648a3e78b35a7f"
+    }
+  },
+  "engine/engine.js": {
+    "SyncEngine": {
+      "kind": "function",
+      "source": "38b54577eedb1c26eb10cd4864a4ea16878e3c5e3a3569e39f3f6d42cac8a015"
+    },
+    "getDefaultSyncEngine": {
+      "kind": "function",
+      "source": "47c2c78f68c4353c129b41315182a5f41aa1001566e99147c4d17c4cbf9d68a8"
+    }
+  },
+  "index.js": {
+    "ANTI_ENTROPY_LIMITS": {
+      "kind": "object",
+      "value": "2918d5593b6eb81b7286e66d4f0f2126c3f270c53e08d9b76a831dbb83705e02"
+    },
+    "AntiEntropyRateLimiter": {
+      "kind": "function",
+      "source": "6510fce48f1ad166bd01c354da463ca4b276e366e544d2ad52a8ed258975232f"
+    },
+    "AuthenticatedWebSocketTransport": {
+      "kind": "function",
+      "source": "99d5e86456c30ab5219e98462ff4f3cab9c7e19ac0b02b80064177dd8a253f2c"
+    },
+    "BroadcastChannelSyncTransport": {
+      "kind": "function",
+      "source": "29a52fb2bc9572c199647b1048353be7f5f801aa9eb6fc4c6eb3cc2c4ae4397c"
+    },
+    "BroadcastChannelTransport": {
+      "kind": "function",
+      "source": "a30a808bfa4eab46843b1dbe6ce49498ae81e268e5370d937267082e2af048fa"
+    },
+    "D137CollectionAdapterImpl": {
+      "kind": "function",
+      "source": "de15d1b233f7b1fd922293a9a0d4db749ed577ab5ff921b6ede20ebe19e11d63"
+    },
+    "D137Engine": {
+      "kind": "function",
+      "source": "0b4b7f530cafb3d96ade7ae2eabdf5ffa2d05f9ec081b8e0293322a11aeeecb6"
+    },
+    "D137_V331_LIMITS": {
+      "kind": "object",
+      "value": "81910c2ed63d618c300a06f113aefa7a31ee571de29739e807606922e14b0076"
+    },
+    "DB_NAME": {
+      "kind": "string",
+      "value": "6bd9dcd5fc8170e7a9879d5ff2fbbe06ef8eba59515736fb8add0786e60e45c4"
+    },
+    "DB_VERSION": {
+      "kind": "number",
+      "value": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    "DefaultMigrationRunner": {
+      "kind": "function",
+      "source": "b35d54d75ee4e8cb7bf6dadeb8ca0e7fc2bc0763c06b4f5119646d9a05090423"
+    },
+    "DefaultOverlayHost": {
+      "kind": "function",
+      "source": "50f0c1bb23270b2814db9a286625779f5566c77a49e2129e9304ee2394c395d6"
+    },
+    "DefaultOverlayReconciler": {
+      "kind": "function",
+      "source": "13b8c89e49259b54978db4ba1bc05529e20556bb6ac70f43228b01b63ea2f0e1"
+    },
+    "HttpBatchSyncTransport": {
+      "kind": "function",
+      "source": "6affd1d7fd43caf120a0b86186dfbbac1b2daf5eb66b07fa9a7296932fe1c034"
+    },
+    "HttpSyncTransport": {
+      "kind": "function",
+      "source": "51c9bd9f7384f559032c7543ba69f880a3a07fe12ef0b0b622df20fac347950a"
+    },
+    "IndexedDbDriver": {
+      "kind": "function",
+      "source": "cffa509e686c077e9a1b9d5c33930ad0a4431c7bf112f093e3bb90537a00162b"
+    },
+    "IndexedDbStoreBackend": {
+      "kind": "function",
+      "source": "62f0f6898b9c3d9e36cde557487ded3ac9e1b8c7ab799154502b60567dbcb0e1"
+    },
+    "LEGACY_DB_NAME": {
+      "kind": "string",
+      "value": "13931a1f83faf61e8aacc87f20ac8bc9666bc0f6a6ec831612157e225c22987d"
+    },
+    "LEGACY_DB_VERSION": {
+      "kind": "number",
+      "value": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    "LEGACY_STORE_NAMES": {
+      "kind": "object",
+      "value": "a39f80622e9e03c93d4d7fe9bc822fd356924a43b50ecd336d2bcc8660426272"
+    },
+    "LWWRegister": {
+      "kind": "function",
+      "source": "17282500bf94a6ba9be0399917ff2bf365dcabe46dbc7d2683fc44893e5c4e2c"
+    },
+    "LamportClock": {
+      "kind": "function",
+      "source": "b9f056183d304b89c7f7635d775b2334a0f05c88af8958a7b49ea301c43c07a5"
+    },
+    "MemoryDriver": {
+      "kind": "function",
+      "source": "ee9d45b077af0f453ba39f398d7b557e1de3207146b0f6e63b1131a797342aa0"
+    },
+    "MemoryStoreBackend": {
+      "kind": "function",
+      "source": "30a58a4502db099b4609fb3d13e345b025f94e7c85dfc91f083b2a5748934c52"
+    },
+    "MockTransportChannel": {
+      "kind": "function",
+      "source": "1d75d8cf6d06776dad46fc5a0fa6b0d907e9950142bde3819eead2aac416dbf1"
+    },
+    "MultiTabCoordinator": {
+      "kind": "function",
+      "source": "c66ddf2ce001eb588bbe860077a95b4e7143a51ad84e4b9fd29dad795e906797"
+    },
+    "OpfsDriver": {
+      "kind": "function",
+      "source": "2fda3cfd01c43f8e20cb48f26723296dd791699da862c3b9ba030b9a73740bbb"
+    },
+    "PROTOCOL_FAMILY_PREFIX": {
+      "kind": "string",
+      "value": "96d21c2b9c91f46d63e936ac0dbf160ab6cee64a7e972514c37cf6b98e4fd100"
+    },
+    "PROTOCOL_VERSION": {
+      "kind": "string",
+      "value": "d6fe11ad49e626eb62c77af51faf1719741e3f19b2de1f7ac91a8aa69700742a"
+    },
+    "ProductionV1MigrationRunner": {
+      "kind": "function",
+      "source": "8592af565390a3994b3b057c6e9faac39d258dd816cd17b4dd725c3c53cf179a"
+    },
+    "QuarantineInspector": {
+      "kind": "function",
+      "source": "364de928ef9a7d7af3775345657c2b9ab061bf06bd482ed385544aa37b1a8b66"
+    },
+    "ReplicableArray": {
+      "kind": "function",
+      "source": "9c6b7c7889cb70dabe9c9d9e1636cc93f335b451ea8d8626cc9a9e8ba20c0c59"
+    },
+    "ReplicatedCollectionAdapterImpl": {
+      "kind": "function",
+      "source": "de15d1b233f7b1fd922293a9a0d4db749ed577ab5ff921b6ede20ebe19e11d63"
+    },
+    "ReplicationEngine": {
+      "kind": "function",
+      "source": "0b4b7f530cafb3d96ade7ae2eabdf5ffa2d05f9ec081b8e0293322a11aeeecb6"
+    },
+    "STORE_NAMES": {
+      "kind": "object",
+      "value": "a466d8747f5f37c5d02ab13c74d90c7e4cce5a309503693ea00df5c7912006da"
+    },
+    "SYNC_PROTOCOL_LIMITS": {
+      "kind": "object",
+      "value": "81910c2ed63d618c300a06f113aefa7a31ee571de29739e807606922e14b0076"
+    },
+    "SyncEngine": {
+      "kind": "function",
+      "source": "38b54577eedb1c26eb10cd4864a4ea16878e3c5e3a3569e39f3f6d42cac8a015"
+    },
+    "TX10_REPLAY_BATCH_STORES": {
+      "kind": "object",
+      "value": "71844ab3c45286c47afbafb8ce6c9cc4ff0fd27659348f22b76b872acbe6cf85"
+    },
+    "TX11_LEGACY_MIGRATION_STORES": {
+      "kind": "object",
+      "value": "26b748698ff29bb9f7ce56c45aca547c2aa4a19c0dbe4793cd015944070d0ada"
+    },
+    "TX12_ANTI_ENTROPY_PULL_STORES": {
+      "kind": "object",
+      "value": "e4d20b7628fbc834bb69bd8c031c6fb32d4953df77688cdf71dbff302efaa630"
+    },
+    "TX13_EQUIVOCATION_EXCISION_STORES": {
+      "kind": "object",
+      "value": "8c692aecc73d01b8dddb257bb11979eea6fccd0c10feba1783dea261d565ebf6"
+    },
+    "TX1_LOCAL_ALLOCATION_STORES": {
+      "kind": "object",
+      "value": "5938cf650ceb2abda631c4a148ba10d091be4db043ded84db4fe87ac46e241b8"
+    },
+    "TX2_REMOTE_DRAIN_STORES": {
+      "kind": "object",
+      "value": "50b0639fd6c92e26accb9386f0c722e66b4f0143e180f2c5a9c124ab1a712e1a"
+    },
+    "TX3_TAB_LEASE_RENEWAL_STORES": {
+      "kind": "object",
+      "value": "32fcb025e838102fdc2f63e8fe871f985cd589ec280769d9fb7dbe02da5a06ba"
+    },
+    "TX4_DURABLE_ACK_RECEIPT_STORES": {
+      "kind": "object",
+      "value": "fdbafe877abcd7ef0902f437cc3e6be86a337842f76ce0c3482d323db344591c"
+    },
+    "TX5_SERVER_ACCEPTANCE_ACK_STORES": {
+      "kind": "object",
+      "value": "7a0059832fbea0ab25cd61dfffc5275c012b17e19d89dabe8193153d046b6505"
+    },
+    "TX6_CHECKPOINT_COMMIT_STORES": {
+      "kind": "object",
+      "value": "e78277fb0a67f3ff0c87dca789fe3fad1db31ceb25499adf9b32fd25061d952d"
+    },
+    "TX7_COMPACTION_STORES": {
+      "kind": "object",
+      "value": "917321982274956714bb28c3fd14e2cb06208079c97528148132d9e1b20ddee7"
+    },
+    "TX8_EPOCH_TRANSITION_STORES": {
+      "kind": "object",
+      "value": "c5ccb3f8d7c71431ebb1979190aa0014ecc7b8c198b7d645f456e8d17eb2a4a8"
+    },
+    "TX9_OFFLINE_QUARANTINE_STORES": {
+      "kind": "object",
+      "value": "093041c5a87744677b5027361ea95461967f8109b26ce7d0beedbf3dde49f004"
+    },
+    "WebSocketSyncTransport": {
+      "kind": "function",
+      "source": "989ec924642f13e621c08fc089d8f3b6fb3818339c666bed9a648a3e78b35a7f"
+    },
+    "allocateLocalMutation": {
+      "kind": "function",
+      "source": "e105be6da63c2d7c3cc43a5a4dcadace93eb92a5bdc2962529ccbd389e6a4b98"
+    },
+    "applyOperationToState": {
+      "kind": "function",
+      "source": "8e4a7976a20891df90f819a66b224b0b0ca5f564d433f4fde7bdf2d9ff6c5af6"
+    },
+    "areDotsEqual": {
+      "kind": "function",
+      "source": "6c6de2c862c339985d7597d5f6a2364c90ba9de6123393f033b4bd8b36fcfbfb"
+    },
+    "blockStreamAndEvictSuccessors": {
+      "kind": "function",
+      "source": "87cf36356c5ace9f098949be012c129357a99504ea9f1f51debac86b400e6d4f"
+    },
+    "bufferOutOfOrderOperation": {
+      "kind": "function",
+      "source": "fef38d8d70ace5f62f9fc50d4b413184a838abf9c3f1bbc11698ba800f827de8"
+    },
+    "buildDraftOperation": {
+      "kind": "function",
+      "source": "b59ee5c611d9ae7fbd24b35c15fe5660b08e16529bd60e152725b1464c49815a"
+    },
+    "buildMutationRecord": {
+      "kind": "function",
+      "source": "66610110e7a64dfc82b7a8d5587e1ecbf764ed46b6e886da612dfee2752dd6f1"
+    },
+    "buildPendingIntent": {
+      "kind": "function",
+      "source": "e5ee492958e9339f1420b573fe12d9f5dbff6bbf90512b18e86de534306bd51d"
+    },
+    "buildV1MigrationPlan": {
+      "kind": "function",
+      "source": "14ef34708d0479c3a165b2785d727ce56da147ae591a2462d1350875e35f9dd1"
+    },
+    "canonicalizeValue": {
+      "kind": "function",
+      "source": "f506c2ffef5cf14aa684ee2828570e290830a6378370bf43d6a750dcb46b3e4d"
+    },
+    "checkAntiEntropyNeeds": {
+      "kind": "function",
+      "source": "20c1a42cda471ee171463cad971b50bbdaf0e290a0005d65eca32d1781244efb"
+    },
+    "checkCommitTimeSecurityState": {
+      "kind": "function",
+      "source": "33e09a577e422bced765b24f1d3db57bfe25c55e61af1ff7a197cfc1e71a726c"
+    },
+    "classifyCausalDependency": {
+      "kind": "function",
+      "source": "ba47ce8d8bca9381f16044d634d688af49cb0322cffb5997d23fb6ce5fbed173"
+    },
+    "cloneNonExtractableKey": {
+      "kind": "function",
+      "source": "a2b9da5ebcc452990d1f67b62295787394c4f8e3d4ef937ee3642bbf55167cd5"
+    },
+    "collectionDatabaseName": {
+      "kind": "function",
+      "source": "4cb9dbde6aa5272a878c636d42c9296a496e7ff450e9fcae39fe46fdf34676f3"
+    },
+    "commitBaselineSnapshot": {
+      "kind": "function",
+      "source": "6ed410ff113028240f0246b73606beba48b7e60c0ee5f2205ad502230a1f32d5"
+    },
+    "commitCheckpoint": {
+      "kind": "function",
+      "source": "9d0a4a0fe430c4c761b8dd38507dfa5f28d8725c6637412a8195521cace2be2b"
+    },
+    "compareCausalDots": {
+      "kind": "function",
+      "source": "37760365d38f0c199a330f62699eb8a9b360255262ebc016c18b23025bae4662"
+    },
+    "compareLamportStamps": {
+      "kind": "function",
+      "source": "8645564c40db8354960bbc6e126c9c987f1c354d75b25a0d51fcd94cf7f3966c"
+    },
+    "compareMutationIds": {
+      "kind": "function",
+      "source": "598be924e5aff6501d0b7bc9f70711776a56e67842b3a101211f8b8b753587c4"
+    },
+    "computeAckSigningPayload": {
+      "kind": "function",
+      "source": "7f86f8d60459dc5eab5affbb9007768de5b90ce51f2ffdf985b7a10e27017376"
+    },
+    "computeCanonicalSnapshotDigest": {
+      "kind": "function",
+      "source": "70a59a8aa8d4bb78f366fe07ea28ccaa5ba5095dcea30298a1881394794ebe1a"
+    },
+    "computeCertificateSigningPayload": {
+      "kind": "function",
+      "source": "240f98271fcc29b4c77e94102ebcb55644f9744dee245894f7502e5d78941b4a"
+    },
+    "computeCommittedItems": {
+      "kind": "function",
+      "source": "c1366388343cd8e4df30065b0a2dd423a0729488554770d23f1101e8dac6b836"
+    },
+    "computeDigestHex": {
+      "kind": "function",
+      "source": "690f58c4ae3d991d6497f12ca7b65d673cd810f8a084c37a396d9b14601dd73d"
+    },
+    "computeDigestSync": {
+      "kind": "function",
+      "source": "9b972924d342f26fb6c46e11ee0b6ec8f2464d3e913f0b79817809e7bee47d83"
+    },
+    "computeEntryByteSize": {
+      "kind": "function",
+      "source": "9db2a8142f1ecdbcaaafe709ef241e0c9173c66ffaa64687df88b1bce91511a5"
+    },
+    "computeOperationByteSize": {
+      "kind": "function",
+      "source": "86ca201c07d5acc76082cd246e44e83b6ee747911b99f3202479e3c8afea4291"
+    },
+    "computeOperationDigest": {
+      "kind": "function",
+      "source": "324e0b23b2348049550c44787bffdb3bfd8869be75088298ae1414e1255a04e5"
+    },
+    "computeOperationSigningPayload": {
+      "kind": "function",
+      "source": "9ed64c1117439f2700fe7aa3b7bc83f6e1ee3c172dc7c1b24a8695390dbc9d6e"
+    },
+    "computeSnapshotDigestSync": {
+      "kind": "function",
+      "source": "a748f8b40d09d57256724110a1ad27d6d246e317bcd4cf1125b51b434ce0654f"
+    },
+    "createBroadcastPrincipal": {
+      "kind": "function",
+      "source": "452d8df3a7751588832103512cfa63eb87d75b4f39f87ce3b82f394b95dde6cc"
+    },
+    "createCompensatingAllocationInput": {
+      "kind": "function",
+      "source": "37337bb63300a2da7f7f6fcca877f537380e5613f31487b5ed6a09e25a4b7a56"
+    },
+    "createD137CollectionAdapter": {
+      "kind": "function",
+      "source": "7230ff529286e863cd6450943ba5f0c90cd75c6dbe2d750e95de6d6450152427"
+    },
+    "createD137SignalAdapter": {
+      "kind": "function",
+      "source": "56de4db53dc23fe9a05f0b66d67dd06794fbf966a58ddb708369a58dbcc30904"
+    },
+    "createDefaultFoundingCertificate": {
+      "kind": "function",
+      "source": "1d2dcec5a166515c082ba53fbb9cf0eea186ade92e5bf3aba5baf6a905a2babf"
+    },
+    "createDiagnosticsController": {
+      "kind": "function",
+      "source": "0da91c6692ca663716a1ee93a248e40fbb53d1cba5809f2f170b39e9c541b87d"
+    },
+    "createDurableAckMessage": {
+      "kind": "function",
+      "source": "bf165cbe134573444387df5769c3571667a097fdb2605d4487004842e865c3ef"
+    },
+    "createFoundingSnapshot": {
+      "kind": "function",
+      "source": "e29f43544e060fc43f05a944d7841b4cd5c755db3ab430e337933514f0078cb5"
+    },
+    "createHttpPrincipal": {
+      "kind": "function",
+      "source": "01b4b727695a0bab422a5d92066473c338ba054bc8f01e7140f8483653179857"
+    },
+    "createInitialReplicaMeta": {
+      "kind": "function",
+      "source": "0e43f5b9c3a574094a03b74920d445a5d76f3aa1cd9e49c7c3568b3e968ba70a"
+    },
+    "createMigrationSigningIdentity": {
+      "kind": "function",
+      "source": "3d28f365c9844ec8ce5f138f5dd9e25e3650bef95e14446b194c2311fa5790b8"
+    },
+    "createMockIDBFactory": {
+      "kind": "function",
+      "source": "518f617f5af449e14eb0bd08f9f83517eadce9865ff39f28238bfe92525bc858"
+    },
+    "createReplicatedCollectionAdapter": {
+      "kind": "function",
+      "source": "7230ff529286e863cd6450943ba5f0c90cd75c6dbe2d750e95de6d6450152427"
+    },
+    "createReplicatedSignalAdapter": {
+      "kind": "function",
+      "source": "56de4db53dc23fe9a05f0b66d67dd06794fbf966a58ddb708369a58dbcc30904"
+    },
+    "createSelfSignedFoundingCertificateAsync": {
+      "kind": "function",
+      "source": "f18dc4afce353e45ee88365277bfcff7061371a63a2f61ee6c2caceae40145b2"
+    },
+    "createStreamRangeRequest": {
+      "kind": "function",
+      "source": "a222983119cb5adbf84cf861b9a5d58e4da98ff1d06d925ebaaee81320ff76f8"
+    },
+    "createWebSocketPrincipal": {
+      "kind": "function",
+      "source": "0326f21e08608bd20c4b195156ba84d8f5e20eb0ed91a597080e1e1f40674fec"
+    },
+    "createWireEnvelope": {
+      "kind": "function",
+      "source": "75e3f26c9fa9ac7d7509ff12a7b6ec85fc297e1cfff8cfc48126224cb1e28d00"
+    },
+    "decodeWireEnvelope": {
+      "kind": "function",
+      "source": "57436e327defc492adbec0f924f3c48cce973a43f37703b72da700877b41e9a6"
+    },
+    "decodeWireOperation": {
+      "kind": "function",
+      "source": "1eadfbf163b4d8132adb12bb9a1a7663f527201446ecf59da6e15ae95df37df4"
+    },
+    "defaultAntiEntropyRateLimiter": {
+      "kind": "object",
+      "value": "c323d31a4589ac9e50e7c798d3dda11bf9e2441d4d9a0fe1379946b358b20420"
+    },
+    "deleteLegacyCollection": {
+      "kind": "function",
+      "source": "53e394b755c8b1639c10a66ca98b9f4b0758e16195384501a99b2c60305a1f25"
+    },
+    "detectConflictedExternalIds": {
+      "kind": "function",
+      "source": "de69155b6d94effd902d43d49868a0f4fcf6e21604cf46ba108b5b976f242519"
+    },
+    "drainCausalDependencyBuffer": {
+      "kind": "function",
+      "source": "38a70e710a5a3a39e353ad32d81d9c865c52a1ee73f4cd0a516d2fdccde1514e"
+    },
+    "drainTransitive": {
+      "kind": "function",
+      "source": "3a2073ca38778078f686c4df2acdcb87ce21bba13b4ad63d388d206691fe01ec"
+    },
+    "enqueueCollectionAllocation": {
+      "kind": "function",
+      "source": "0dccb3bd105ee2265f22b280cc15c163f02e1c15cfdb2ef608384e9dcec770bf"
+    },
+    "entriesDigest": {
+      "kind": "function",
+      "source": "821668de6080a3ceaf280aa6ba83c1f60563227421d5944456ecf38931dbf014"
+    },
+    "evictDependencyBufferForEquivocatedStream": {
+      "kind": "function",
+      "source": "b77573ce42c73e1122846bbc7a366bb2bd334252e75e2cc725aee7bec1e3e34d"
+    },
+    "exciseEquivocatedStream": {
+      "kind": "function",
+      "source": "8f7f39edca49bcb6967a656a69bd99779df31ea25db1b3571be6fc7d249bad01"
+    },
+    "executeEnableRemoteSync": {
+      "kind": "function",
+      "source": "9f024d89a8ae51326c4052ade930fe000e694087f83ad6788de60f3417d017e2"
+    },
+    "executeReplayPlan": {
+      "kind": "function",
+      "source": "f3dbc5e7b3d6102eba1c2bf0e8c5d8cd92d37d8ffd1712c8bcd0c325fabb3324"
+    },
+    "executeSelfCertifiedEpochAdvance": {
+      "kind": "function",
+      "source": "c918cfb27239e258dddbecdcfbf5d5ad009e82aa6c5e6162cf6dc95e05a9fd86"
+    },
+    "finalizeMigration": {
+      "kind": "function",
+      "source": "06f425351abf1220febf05f30698e3bb91a154dc03bbad51f30a499d54389fb1"
+    },
+    "findAllLiveEntries": {
+      "kind": "function",
+      "source": "2ed2c55e10003cd7b0ae15c79ebdbe5c46738c7a068a242f59fb252163d40469"
+    },
+    "findWinningLiveEntry": {
+      "kind": "function",
+      "source": "5f47f54fa24d3db46ce1f7a2fa65fcff8ce5a248c94fad0c11b0d055a0dfd1b7"
+    },
+    "formatMutationId": {
+      "kind": "function",
+      "source": "44fd00f2c9d568c0abd1e6252664ffa0598b3141fa65df954336ebbce312b228"
+    },
+    "generateClientId": {
+      "kind": "function",
+      "source": "d6c10314c6c3d4e08d5b8633dc9c9db1dfcb733026870d5758955b3db5816eb4"
+    },
+    "generateKeyBetween": {
+      "kind": "function",
+      "source": "16406d436a378ecfb2a741f9402c9cb1128e7798350741bf444ce99e1f417ff0"
+    },
+    "generateSigningKeyPair": {
+      "kind": "function",
+      "source": "1b5f0d970d6a2db7da441cfcdceb5f2dced375d4b1350317d6f0320785fdcc96"
+    },
+    "getBaselineSnapshot": {
+      "kind": "function",
+      "source": "c88ac958db1609dc19ab175fcee6090c177150da11f44cf9b64036e3bf88b8f8"
+    },
+    "getDefaultClientId": {
+      "kind": "function",
+      "source": "f18c6fe4940820191be8b856f0a7409b8bc6a2101e95b5b276a33b64b41d3de6"
+    },
+    "getDefaultSyncEngine": {
+      "kind": "function",
+      "source": "47c2c78f68c4353c129b41315182a5f41aa1001566e99147c4d17c4cbf9d68a8"
+    },
+    "handleStreamRangeRequest": {
+      "kind": "function",
+      "source": "30e25186732d5f330dc5e2a6fd03673c682332d19b97dece502424c17ea7f24f"
+    },
+    "ingestDurableAck": {
+      "kind": "function",
+      "source": "78d8bd4f45d9a264c44f6f01db5360713d80a8317a8119879deb8c999bb2549c"
+    },
+    "ingestEpochTransitionCertificate": {
+      "kind": "function",
+      "source": "9a1989b176c0b20eaab3a0b6484976f42d5884775466a828450535aeb0727913"
+    },
+    "ingestRemoteOperation": {
+      "kind": "function",
+      "source": "1f77c09d86f4810f71f5bd1414352962bbd9be251cd81f765e51a11feac9981c"
+    },
+    "ingestStreamRangeResponse": {
+      "kind": "function",
+      "source": "c19d43f3d3abaecca00dff5c79cf4c85b40c7dbe74e059a59d95a79950abac15"
+    },
+    "installEpochCertificate": {
+      "kind": "function",
+      "source": "06d3a26ddd00a76fde10f266fe1eb0db1d4d0cffb9db6d708083bca43b156e6e"
+    },
+    "isSnapshotValidForBaseline": {
+      "kind": "function",
+      "source": "f883992cd2d50f169a4d00e5e6feb33f82e7fa6903209697be6613edf2779120"
+    },
+    "joinFieldRegister": {
+      "kind": "function",
+      "source": "af54b00b4d845a63e9001996b0ecd1cb7488602d3698b87016de1a7f533c38d2"
+    },
+    "joinIncarnationStates": {
+      "kind": "function",
+      "source": "e2b8adbe72e1a1b9384be326bca8dc0a27d5b93b4c59376ac34e738ca44a216a"
+    },
+    "joinPositionRegister": {
+      "kind": "function",
+      "source": "a1502040f76cf6e5a3b7e70698d4eaf0eafc603990623551561d77abd254b841"
+    },
+    "lookupItemIndexKey": {
+      "kind": "function",
+      "source": "761c6409d949b4b85c353a6c8d2ffc96e305a5ecdd34926487be9fe41b496e08"
+    },
+    "makeReactiveMeta": {
+      "kind": "function",
+      "source": "d1112ed9a2f6e41f3bcde600aa2f901e7d310517a6c07580696b6db21675527a"
+    },
+    "materializeVisibleArray": {
+      "kind": "function",
+      "source": "0751a0f5221cfdc944214f425b918f80803583c002a96f4c0336acac6c9c8adf"
+    },
+    "migrateLegacyV1Store": {
+      "kind": "function",
+      "source": "ada0d317c7bc30e337c14f01fcbc3187f9400e935d71c0d03d96cb5a351fbedc"
+    },
+    "normalizeAndBoundDeleteDots": {
+      "kind": "function",
+      "source": "9204b1862d3aa3ec6b4a2a172eeaffe814881c835e937b487af435faa014f68e"
+    },
+    "openDatabase": {
+      "kind": "function",
+      "source": "e2e6a359f04ed5c5b20639a44ce30c6bcdf37bf9d599498181b59be58744ec70"
+    },
+    "parseMutationId": {
+      "kind": "function",
+      "source": "92d128d5dee766e4bbceaf430b3d054939a5e6a288d3d49354c1eeccd657481b"
+    },
+    "persistEngineToStore": {
+      "kind": "function",
+      "source": "9799f8a2f237653c434b69452763ae15a924d5b59f1000e0579476db8e0a7b34"
+    },
+    "planClusterExportReplay": {
+      "kind": "function",
+      "source": "ad1aec8bbcdbfb33299fbf07f7833943e2d3532f85cd41d0e52ef54b4931b999"
+    },
+    "populateInitialEntries": {
+      "kind": "function",
+      "source": "1bd9432e272ab3d841953b1f0f72e8929549baca54fda3af2c17422634953bab"
+    },
+    "preVerifyIncomingOperationAsync": {
+      "kind": "function",
+      "source": "d69cd7508167c80a8774be2c4fc6d977d65fdda14474e174eed793906202d584"
+    },
+    "processRemoteMutation": {
+      "kind": "function",
+      "source": "f6a2bd3f4ce9dd66e12346d887687ec48edb53e1aa48e6148a2aca269967fae9"
+    },
+    "processRemoteWireEnvelope": {
+      "kind": "function",
+      "source": "39c4994408a86d3a0920f42fac632deb96411d36e655f8a122fd7dc97be420dc"
+    },
+    "pruneRollingStreamDigests": {
+      "kind": "function",
+      "source": "f5e18efd147e5dcb9c010403e8f1e88cefb64f97bafa81632cea3dc5e02e0a70"
+    },
+    "readLegacyCollection": {
+      "kind": "function",
+      "source": "0d7129e784bc9d81b17d719dec2bc0a0a6ba9ddd1604f3d87b5a4bc2f3bce029"
+    },
+    "rebuildEntriesState": {
+      "kind": "function",
+      "source": "04a2f4be2d4f5e52cdfeeb52d1b6dc8c476028cd38ec82a43f2298ce5e2921e7"
+    },
+    "recomputeStableFrontier": {
+      "kind": "function",
+      "source": "f5df50ddd842bb334060d0a1f8a977a3a02a69b5b1a3f770829788e334406d19"
+    },
+    "reconcileAllFrontiersPostExcision": {
+      "kind": "function",
+      "source": "f29d8186df2bd99db345271229d945c69784cc51dc0f37ca76d60161c5742b0d"
+    },
+    "recordDurableOperation": {
+      "kind": "function",
+      "source": "c3953233bd45b121ef4ac535606bfb14c6b8ba25fb042c4a83e14b52557bb269"
+    },
+    "recordEpochClosed": {
+      "kind": "function",
+      "source": "004d2530415ce451227f84c16c177a734702e35335452ed6a84529a6bb57abf0"
+    },
+    "recordQuarantine": {
+      "kind": "function",
+      "source": "d18e02ad9cc0fce6b1bf55bbeec1a3a04c58d4459612de42b281645d2d61c514"
+    },
+    "recoverFromStoreOnBoot": {
+      "kind": "function",
+      "source": "c09b0db994c43f73c706b594a567e31468f586ff9d0328db5be23f000fc70fd6"
+    },
+    "reqToPromise": {
+      "kind": "function",
+      "source": "129e2e73a65ad223d1329b7666996789cdf2cc27e9d2195e3844502bc280c217"
+    },
+    "resolveItemIdentifier": {
+      "kind": "function",
+      "source": "f69989dbf268ba56ac121b1bd1a1b2bd7e4616794d02cc24e64055e788870f00"
+    },
+    "resolveNeighborPositions": {
+      "kind": "function",
+      "source": "74946ca9ac132bed09fe15e5a9146f8f91ee8a082a478c27756edcd56a1ca5d5"
+    },
+    "resumeActivation": {
+      "kind": "function",
+      "source": "c6127c1751ec21c4fd3beeb4d9cdfb66ddd7b13fa0b7697712a878b6302aa7d6"
+    },
+    "revalidateFencingAndMembership": {
+      "kind": "function",
+      "source": "e4f06f4db64dc019ae930f4459321fa80a70cd1c49adffef8d5f1daa57690ba9"
+    },
+    "runTx10ReplayBatch": {
+      "kind": "function",
+      "source": "2667b08e9cc33ddd8acd76c5b060ababc779f873dbe7406988d4cd18bab17ed5"
+    },
+    "runTx11LegacyMigration": {
+      "kind": "function",
+      "source": "b23d260763a0348a7451a08cf59c10915abb3322b876504ecfa8bfbcddcb6d10"
+    },
+    "runTx12AntiEntropyPull": {
+      "kind": "function",
+      "source": "1bbdd8e6b1cb1228076561c51481d899a27a94ef589ca9998d2d9aeba99caf01"
+    },
+    "runTx13EquivocationExcision": {
+      "kind": "function",
+      "source": "6a099f4bb0e4b33bbff22661bf8f73f50853df956a1757643ae33997db9496e8"
+    },
+    "runTx1LocalAllocation": {
+      "kind": "function",
+      "source": "7f794f6108277fbae5fc4b2da256ef065e8afefa6ae7b07ecd39f965fda3939d"
+    },
+    "runTx2RemoteDrain": {
+      "kind": "function",
+      "source": "111643104d47b6bfabe0626ba0b2a4de3c50459de1f2dd81b319062f361d07a4"
+    },
+    "runTx3TabLeaseRenewal": {
+      "kind": "function",
+      "source": "1a1339e2d3748a2c24592ca8f85885b28edc66b30f9bf9cba0daab56201368ef"
+    },
+    "runTx4DurableAckReceipt": {
+      "kind": "function",
+      "source": "228b98457d80fa807e3e9736edb8da7eddafc2e57f6e682adc8803638233eece"
+    },
+    "runTx5ServerAcceptanceAck": {
+      "kind": "function",
+      "source": "cfd1c5c086f6b13706f2a0ac95655b723dc1788592a50b1c4b92121325988900"
+    },
+    "runTx6CheckpointCommit": {
+      "kind": "function",
+      "source": "a90bf05f5ecde3ac7b3f82c2fa8328a0feb44e4086da4e64311691fea120bd87"
+    },
+    "runTx7Compaction": {
+      "kind": "function",
+      "source": "31b879bc3292335bb792acb61377f05389809db8aba6f84ba8e28bb5321b656a"
+    },
+    "runTx8EpochTransition": {
+      "kind": "function",
+      "source": "1c13211c3b9a2850606b630df641c6868f52c8a951e992de11ce19d6df53901e"
+    },
+    "runTx9OfflineQuarantine": {
+      "kind": "function",
+      "source": "60d2c75dc32d6a82fa094913ec8e85267beb1305b19a9890d51c1d6f6942818a"
+    },
+    "sha256Hex": {
+      "kind": "function",
+      "source": "2f053d35ae5d6b942b9ec654e882015d944d9aa54dc3f51073e30dcf74498b32"
+    },
+    "signMigrationOperation": {
+      "kind": "function",
+      "source": "bb53a7c3a9cb8be2b8647f953dd0d1c83057f99d19059c7cd88ac1a54c14b732"
+    },
+    "signPayloadAsync": {
+      "kind": "function",
+      "source": "45704f3a3d806a7dd75b8b751ed1ab6457b586dba3a90c7902a2dcc7857bdf3d"
+    },
+    "syncCollection": {
+      "kind": "function",
+      "source": "83dc51ff7524cbf91e58c417a9a6b66fcb723e01142592d2dcc454166c98dd9c"
+    },
+    "syncSignal": {
+      "kind": "function",
+      "source": "133f3e8190586ecf2306f52e8ed18ffd0ba7e1021b86073d2abe661e90ce7218"
+    },
+    "toIncarnationId": {
+      "kind": "function",
+      "source": "ba7ef485f33a8ddd92ba3884e17ac5358c944e16f9be1efaee99b2a324941ec5"
+    },
+    "toOperationKey": {
+      "kind": "function",
+      "source": "0744e0aa84aefa408a443f5927fd26594e134358dcd163eab4af1a318338ea56"
+    },
+    "toOriginStreamKey": {
+      "kind": "function",
+      "source": "d39be6943f26459a71b029c793e065de30d072df11e637f349d3263d76813c70"
+    },
+    "updateRollingStreamDigest": {
+      "kind": "function",
+      "source": "af133f8bbbf100e3c7c8d649b6e06b864521fc1d3b221b9074428c65c7e5c38f"
+    },
+    "upgradeSchemaV2": {
+      "kind": "function",
+      "source": "ab1ce27a8e6f2190705b7525b7a4b0cb635028fee232fab70d56736da04f91c6"
+    },
+    "validateEntrySize": {
+      "kind": "function",
+      "source": "5219af00249367c5e44d9b381238b82656b56b6a26fa07b9f50624a9217b6c9d"
+    },
+    "validateEpochMembershipCertificate": {
+      "kind": "function",
+      "source": "ee555e2fda2bb35bb159140c346c84d295ba2c178904a55a2d524bb4596c8335"
+    },
+    "validateOperationSize": {
+      "kind": "function",
+      "source": "c99add035d91ff26fb1ed9ad4a70b3a7e77d095e6e53294686ff9f1181dc73a7"
+    },
+    "validateTransitionCertificateInvariants": {
+      "kind": "function",
+      "source": "5153b388b183e69ad5cd02543ba30993c1514142015eec71ac52e6382b2ae5f7"
+    },
+    "verifyChannelPrincipal": {
+      "kind": "function",
+      "source": "b8db9680cf3ef74470fc7dc40f49b0bc213d627499e3533a7712e6ad5ae2934a"
+    },
+    "verifySignatureAsync": {
+      "kind": "function",
+      "source": "d6f2adab17acd12c924129fa86b7bc33936027ec74203b6b75b958cfe26a7034"
+    },
+    "visibleDigest": {
+      "kind": "function",
+      "source": "3edf5fcaf4caca17bdc4a96bdefc0914793ef29714f121351ac01d3a71a31ddf"
+    }
+  },
+  "migration/finalize.js": {
+    "finalizeMigration": {
+      "kind": "function",
+      "source": "06f425351abf1220febf05f30698e3bb91a154dc03bbad51f30a499d54389fb1"
+    }
+  },
+  "migration/index.js": {
+    "ProductionV1MigrationRunner": {
+      "kind": "function",
+      "source": "8592af565390a3994b3b057c6e9faac39d258dd816cd17b4dd725c3c53cf179a"
+    },
+    "buildV1MigrationPlan": {
+      "kind": "function",
+      "source": "14ef34708d0479c3a165b2785d727ce56da147ae591a2462d1350875e35f9dd1"
+    },
+    "computeDigestHex": {
+      "kind": "function",
+      "source": "690f58c4ae3d991d6497f12ca7b65d673cd810f8a084c37a396d9b14601dd73d"
+    },
+    "createMigrationSigningIdentity": {
+      "kind": "function",
+      "source": "3d28f365c9844ec8ce5f138f5dd9e25e3650bef95e14446b194c2311fa5790b8"
+    },
+    "deleteLegacyCollection": {
+      "kind": "function",
+      "source": "53e394b755c8b1639c10a66ca98b9f4b0758e16195384501a99b2c60305a1f25"
+    },
+    "finalizeMigration": {
+      "kind": "function",
+      "source": "06f425351abf1220febf05f30698e3bb91a154dc03bbad51f30a499d54389fb1"
+    },
+    "readLegacyCollection": {
+      "kind": "function",
+      "source": "0d7129e784bc9d81b17d719dec2bc0a0a6ba9ddd1604f3d87b5a4bc2f3bce029"
+    },
+    "signMigrationOperation": {
+      "kind": "function",
+      "source": "bb53a7c3a9cb8be2b8647f953dd0d1c83057f99d19059c7cd88ac1a54c14b732"
+    }
+  },
+  "migration/legacy-source.js": {
+    "deleteLegacyCollection": {
+      "kind": "function",
+      "source": "53e394b755c8b1639c10a66ca98b9f4b0758e16195384501a99b2c60305a1f25"
+    },
+    "readLegacyCollection": {
+      "kind": "function",
+      "source": "0d7129e784bc9d81b17d719dec2bc0a0a6ba9ddd1604f3d87b5a4bc2f3bce029"
+    }
+  },
+  "migration/pending-replay.js": {
+    "normalizeLegacyMutation": {
+      "kind": "function",
+      "source": "536752117e9487aebdc7b7b5e4f0c90be94d3c0b41e73b95ca0106fcf60284c1"
+    },
+    "replayPendingMutations": {
+      "kind": "function",
+      "source": "4c46bf0580d028af61944567e1d5f9264a0cc7c38f4930563c74542c043c0a84"
+    }
+  },
+  "migration/plan.js": {
+    "buildV1MigrationPlan": {
+      "kind": "function",
+      "source": "14ef34708d0479c3a165b2785d727ce56da147ae591a2462d1350875e35f9dd1"
+    },
+    "computeDigestHex": {
+      "kind": "function",
+      "source": "690f58c4ae3d991d6497f12ca7b65d673cd810f8a084c37a396d9b14601dd73d"
+    }
+  },
+  "migration/runner.js": {
+    "ProductionV1MigrationRunner": {
+      "kind": "function",
+      "source": "8592af565390a3994b3b057c6e9faac39d258dd816cd17b4dd725c3c53cf179a"
+    }
+  },
+  "migration/signing-identity.js": {
+    "createMigrationSigningIdentity": {
+      "kind": "function",
+      "source": "3d28f365c9844ec8ce5f138f5dd9e25e3650bef95e14446b194c2311fa5790b8"
+    },
+    "signMigrationOperation": {
+      "kind": "function",
+      "source": "bb53a7c3a9cb8be2b8647f953dd0d1c83057f99d19059c7cd88ac1a54c14b732"
+    }
+  },
+  "migration/types.js": {},
+  "overlay/host.js": {
+    "DefaultOverlayHost": {
+      "kind": "function",
+      "source": "50f0c1bb23270b2814db9a286625779f5566c77a49e2129e9304ee2394c395d6"
+    }
+  },
+  "overlay/index.js": {
+    "DefaultOverlayHost": {
+      "kind": "function",
+      "source": "50f0c1bb23270b2814db9a286625779f5566c77a49e2129e9304ee2394c395d6"
+    },
+    "DefaultOverlayReconciler": {
+      "kind": "function",
+      "source": "13b8c89e49259b54978db4ba1bc05529e20556bb6ac70f43228b01b63ea2f0e1"
+    }
+  },
+  "overlay/reconciler.js": {
+    "DefaultOverlayReconciler": {
+      "kind": "function",
+      "source": "13b8c89e49259b54978db4ba1bc05529e20556bb6ac70f43228b01b63ea2f0e1"
+    }
+  },
+  "primitives/syncCollection.js": {
+    "syncCollection": {
+      "kind": "function",
+      "source": "83dc51ff7524cbf91e58c417a9a6b66fcb723e01142592d2dcc454166c98dd9c"
+    }
+  },
+  "primitives/syncSignal.js": {
+    "syncSignal": {
+      "kind": "function",
+      "source": "133f3e8190586ecf2306f52e8ed18ffd0ba7e1021b86073d2abe661e90ce7218"
+    }
+  },
+  "protocol/acks.js": {
+    "computeAckSigningPayload": {
+      "kind": "function",
+      "source": "7f86f8d60459dc5eab5affbb9007768de5b90ce51f2ffdf985b7a10e27017376"
+    },
+    "createDurableAckMessage": {
+      "kind": "function",
+      "source": "bf165cbe134573444387df5769c3571667a097fdb2605d4487004842e865c3ef"
+    },
+    "ingestDurableAck": {
+      "kind": "function",
+      "source": "78d8bd4f45d9a264c44f6f01db5360713d80a8317a8119879deb8c999bb2549c"
+    }
+  },
+  "protocol/allocate.js": {
+    "allocateLocalMutation": {
+      "kind": "function",
+      "source": "e105be6da63c2d7c3cc43a5a4dcadace93eb92a5bdc2962529ccbd389e6a4b98"
+    },
+    "buildDraftOperation": {
+      "kind": "function",
+      "source": "b59ee5c611d9ae7fbd24b35c15fe5660b08e16529bd60e152725b1464c49815a"
+    },
+    "enqueueCollectionAllocation": {
+      "kind": "function",
+      "source": "0dccb3bd105ee2265f22b280cc15c163f02e1c15cfdb2ef608384e9dcec770bf"
+    }
+  },
+  "protocol/antientropy.js": {
+    "ANTI_ENTROPY_LIMITS": {
+      "kind": "object",
+      "value": "2918d5593b6eb81b7286e66d4f0f2126c3f270c53e08d9b76a831dbb83705e02"
+    },
+    "AntiEntropyRateLimiter": {
+      "kind": "function",
+      "source": "6510fce48f1ad166bd01c354da463ca4b276e366e544d2ad52a8ed258975232f"
+    },
+    "checkAntiEntropyNeeds": {
+      "kind": "function",
+      "source": "20c1a42cda471ee171463cad971b50bbdaf0e290a0005d65eca32d1781244efb"
+    },
+    "createDurableAckMessage": {
+      "kind": "function",
+      "source": "bf165cbe134573444387df5769c3571667a097fdb2605d4487004842e865c3ef"
+    },
+    "createStreamRangeRequest": {
+      "kind": "function",
+      "source": "a222983119cb5adbf84cf861b9a5d58e4da98ff1d06d925ebaaee81320ff76f8"
+    },
+    "defaultAntiEntropyRateLimiter": {
+      "kind": "object",
+      "value": "c323d31a4589ac9e50e7c798d3dda11bf9e2441d4d9a0fe1379946b358b20420"
+    },
+    "handleStreamRangeRequest": {
+      "kind": "function",
+      "source": "30e25186732d5f330dc5e2a6fd03673c682332d19b97dece502424c17ea7f24f"
+    },
+    "ingestDurableAck": {
+      "kind": "function",
+      "source": "78d8bd4f45d9a264c44f6f01db5360713d80a8317a8119879deb8c999bb2549c"
+    },
+    "ingestStreamRangeResponse": {
+      "kind": "function",
+      "source": "c19d43f3d3abaecca00dff5c79cf4c85b40c7dbe74e059a59d95a79950abac15"
+    }
+  },
+  "protocol/apply.js": {
+    "applyOperationToState": {
+      "kind": "function",
+      "source": "8e4a7976a20891df90f819a66b224b0b0ca5f564d433f4fde7bdf2d9ff6c5af6"
+    },
+    "areDotsEqual": {
+      "kind": "function",
+      "source": "6c6de2c862c339985d7597d5f6a2364c90ba9de6123393f033b4bd8b36fcfbfb"
+    },
+    "canonicalizeValue": {
+      "kind": "function",
+      "source": "f506c2ffef5cf14aa684ee2828570e290830a6378370bf43d6a750dcb46b3e4d"
+    },
+    "compareCausalDots": {
+      "kind": "function",
+      "source": "37760365d38f0c199a330f62699eb8a9b360255262ebc016c18b23025bae4662"
+    },
+    "compareLamportStamps": {
+      "kind": "function",
+      "source": "8645564c40db8354960bbc6e126c9c987f1c354d75b25a0d51fcd94cf7f3966c"
+    },
+    "entriesDigest": {
+      "kind": "function",
+      "source": "821668de6080a3ceaf280aa6ba83c1f60563227421d5944456ecf38931dbf014"
+    },
+    "joinFieldRegister": {
+      "kind": "function",
+      "source": "af54b00b4d845a63e9001996b0ecd1cb7488602d3698b87016de1a7f533c38d2"
+    },
+    "joinIncarnationStates": {
+      "kind": "function",
+      "source": "e2b8adbe72e1a1b9384be326bca8dc0a27d5b93b4c59376ac34e738ca44a216a"
+    },
+    "joinPositionRegister": {
+      "kind": "function",
+      "source": "a1502040f76cf6e5a3b7e70698d4eaf0eafc603990623551561d77abd254b841"
+    },
+    "materializeVisibleArray": {
+      "kind": "function",
+      "source": "0751a0f5221cfdc944214f425b918f80803583c002a96f4c0336acac6c9c8adf"
+    },
+    "normalizeAndBoundDeleteDots": {
+      "kind": "function",
+      "source": "9204b1862d3aa3ec6b4a2a172eeaffe814881c835e937b487af435faa014f68e"
+    },
+    "sha256Hex": {
+      "kind": "function",
+      "source": "2f053d35ae5d6b942b9ec654e882015d944d9aa54dc3f51073e30dcf74498b32"
+    },
+    "toIncarnationId": {
+      "kind": "function",
+      "source": "ba7ef485f33a8ddd92ba3884e17ac5358c944e16f9be1efaee99b2a324941ec5"
+    },
+    "toOperationKey": {
+      "kind": "function",
+      "source": "0744e0aa84aefa408a443f5927fd26594e134358dcd163eab4af1a318338ea56"
+    },
+    "toOriginStreamKey": {
+      "kind": "function",
+      "source": "d39be6943f26459a71b029c793e065de30d072df11e637f349d3263d76813c70"
+    },
+    "visibleDigest": {
+      "kind": "function",
+      "source": "3edf5fcaf4caca17bdc4a96bdefc0914793ef29714f121351ac01d3a71a31ddf"
+    }
+  },
+  "protocol/canonical.js": {
+    "canonicalizeValue": {
+      "kind": "function",
+      "source": "dd0a43217493cec6868f5413eaa412cb6171edb796f63a53080a81aff93dc6bd"
+    },
+    "computeCanonicalByteSize": {
+      "kind": "function",
+      "source": "f65a375d089cfa059173a38494d3f6970ba9ad8318f6333fbfca002f40a06963"
+    },
+    "sha256Hex": {
+      "kind": "function",
+      "source": "e863d6ecfa8e768562ba805e60139a5e996def328aba41700b53b69f7946dbed"
+    },
+    "toIncarnationId": {
+      "kind": "function",
+      "source": "ba7ef485f33a8ddd92ba3884e17ac5358c944e16f9be1efaee99b2a324941ec5"
+    },
+    "toOperationKey": {
+      "kind": "function",
+      "source": "0744e0aa84aefa408a443f5927fd26594e134358dcd163eab4af1a318338ea56"
+    },
+    "toOriginStreamKey": {
+      "kind": "function",
+      "source": "d39be6943f26459a71b029c793e065de30d072df11e637f349d3263d76813c70"
+    }
+  },
+  "protocol/certificates.js": {
+    "checkCertificateMonotonicity": {
+      "kind": "function",
+      "source": "c594bc0a75fa9a3363ee19527f205525334356960ccb21c542dda05210dfe352"
+    },
+    "createInitialReplicaMeta": {
+      "kind": "function",
+      "source": "0e43f5b9c3a574094a03b74920d445a5d76f3aa1cd9e49c7c3568b3e968ba70a"
+    },
+    "executeEnableRemoteSync": {
+      "kind": "function",
+      "source": "9f024d89a8ae51326c4052ade930fe000e694087f83ad6788de60f3417d017e2"
+    },
+    "executeSelfCertifiedEpochAdvance": {
+      "kind": "function",
+      "source": "c918cfb27239e258dddbecdcfbf5d5ad009e82aa6c5e6162cf6dc95e05a9fd86"
+    },
+    "ingestEpochTransitionCertificate": {
+      "kind": "function",
+      "source": "9a1989b176c0b20eaab3a0b6484976f42d5884775466a828450535aeb0727913"
+    },
+    "installEpochCertificate": {
+      "kind": "function",
+      "source": "06d3a26ddd00a76fde10f266fe1eb0db1d4d0cffb9db6d708083bca43b156e6e"
+    },
+    "resumeActivation": {
+      "kind": "function",
+      "source": "c6127c1751ec21c4fd3beeb4d9cdfb66ddd7b13fa0b7697712a878b6302aa7d6"
+    },
+    "validateEpochMembershipCertificate": {
+      "kind": "function",
+      "source": "ee555e2fda2bb35bb159140c346c84d295ba2c178904a55a2d524bb4596c8335"
+    }
+  },
+  "protocol/dependency.js": {
+    "classifyCausalDependency": {
+      "kind": "function",
+      "source": "ba47ce8d8bca9381f16044d634d688af49cb0322cffb5997d23fb6ce5fbed173"
+    },
+    "drainCausalDependencyBuffer": {
+      "kind": "function",
+      "source": "38a70e710a5a3a39e353ad32d81d9c865c52a1ee73f4cd0a516d2fdccde1514e"
+    },
+    "drainTransitive": {
+      "kind": "function",
+      "source": "3a2073ca38778078f686c4df2acdcb87ce21bba13b4ad63d388d206691fe01ec"
+    },
+    "evictDependencyBufferForEquivocatedStream": {
+      "kind": "function",
+      "source": "b77573ce42c73e1122846bbc7a366bb2bd334252e75e2cc725aee7bec1e3e34d"
+    },
+    "recordDurableOperation": {
+      "kind": "function",
+      "source": "c3953233bd45b121ef4ac535606bfb14c6b8ba25fb042c4a83e14b52557bb269"
+    }
+  },
+  "protocol/engine.js": {
+    "ReplicationEngine": {
+      "kind": "function",
+      "source": "0b4b7f530cafb3d96ade7ae2eabdf5ffa2d05f9ec081b8e0293322a11aeeecb6"
+    },
+    "makeReactiveMeta": {
+      "kind": "function",
+      "source": "d1112ed9a2f6e41f3bcde600aa2f901e7d310517a6c07580696b6db21675527a"
+    }
+  },
+  "protocol/equivocation.js": {
+    "exciseEquivocatedStream": {
+      "kind": "function",
+      "source": "8f7f39edca49bcb6967a656a69bd99779df31ea25db1b3571be6fc7d249bad01"
+    },
+    "rebuildEntriesState": {
+      "kind": "function",
+      "source": "04a2f4be2d4f5e52cdfeeb52d1b6dc8c476028cd38ec82a43f2298ce5e2921e7"
+    }
+  },
+  "protocol/frontiers.js": {
+    "pruneRollingStreamDigests": {
+      "kind": "function",
+      "source": "f5e18efd147e5dcb9c010403e8f1e88cefb64f97bafa81632cea3dc5e02e0a70"
+    },
+    "recomputeStableFrontier": {
+      "kind": "function",
+      "source": "f5df50ddd842bb334060d0a1f8a977a3a02a69b5b1a3f770829788e334406d19"
+    },
+    "reconcileAllFrontiersPostExcision": {
+      "kind": "function",
+      "source": "f29d8186df2bd99db345271229d945c69784cc51dc0f37ca76d60161c5742b0d"
+    },
+    "updateRollingStreamDigest": {
+      "kind": "function",
+      "source": "af133f8bbbf100e3c7c8d649b6e06b864521fc1d3b221b9074428c65c7e5c38f"
+    }
+  },
+  "protocol/index.js": {
+    "ANTI_ENTROPY_LIMITS": {
+      "kind": "object",
+      "value": "2918d5593b6eb81b7286e66d4f0f2126c3f270c53e08d9b76a831dbb83705e02"
+    },
+    "AntiEntropyRateLimiter": {
+      "kind": "function",
+      "source": "6510fce48f1ad166bd01c354da463ca4b276e366e544d2ad52a8ed258975232f"
+    },
+    "PROTOCOL_FAMILY_PREFIX": {
+      "kind": "string",
+      "value": "96d21c2b9c91f46d63e936ac0dbf160ab6cee64a7e972514c37cf6b98e4fd100"
+    },
+    "PROTOCOL_VERSION": {
+      "kind": "string",
+      "value": "d6fe11ad49e626eb62c77af51faf1719741e3f19b2de1f7ac91a8aa69700742a"
+    },
+    "ReplicationEngine": {
+      "kind": "function",
+      "source": "0b4b7f530cafb3d96ade7ae2eabdf5ffa2d05f9ec081b8e0293322a11aeeecb6"
+    },
+    "SYNC_PROTOCOL_LIMITS": {
+      "kind": "object",
+      "value": "81910c2ed63d618c300a06f113aefa7a31ee571de29739e807606922e14b0076"
+    },
+    "allocateLocalMutation": {
+      "kind": "function",
+      "source": "e105be6da63c2d7c3cc43a5a4dcadace93eb92a5bdc2962529ccbd389e6a4b98"
+    },
+    "applyOperationToState": {
+      "kind": "function",
+      "source": "8e4a7976a20891df90f819a66b224b0b0ca5f564d433f4fde7bdf2d9ff6c5af6"
+    },
+    "areDotsEqual": {
+      "kind": "function",
+      "source": "6c6de2c862c339985d7597d5f6a2364c90ba9de6123393f033b4bd8b36fcfbfb"
+    },
+    "blockStreamAndEvictSuccessors": {
+      "kind": "function",
+      "source": "87cf36356c5ace9f098949be012c129357a99504ea9f1f51debac86b400e6d4f"
+    },
+    "bufferOutOfOrderOperation": {
+      "kind": "function",
+      "source": "fef38d8d70ace5f62f9fc50d4b413184a838abf9c3f1bbc11698ba800f827de8"
+    },
+    "buildDraftOperation": {
+      "kind": "function",
+      "source": "b59ee5c611d9ae7fbd24b35c15fe5660b08e16529bd60e152725b1464c49815a"
+    },
+    "canonicalizeValue": {
+      "kind": "function",
+      "source": "f506c2ffef5cf14aa684ee2828570e290830a6378370bf43d6a750dcb46b3e4d"
+    },
+    "checkAntiEntropyNeeds": {
+      "kind": "function",
+      "source": "20c1a42cda471ee171463cad971b50bbdaf0e290a0005d65eca32d1781244efb"
+    },
+    "checkCommitTimeSecurityState": {
+      "kind": "function",
+      "source": "33e09a577e422bced765b24f1d3db57bfe25c55e61af1ff7a197cfc1e71a726c"
+    },
+    "classifyCausalDependency": {
+      "kind": "function",
+      "source": "ba47ce8d8bca9381f16044d634d688af49cb0322cffb5997d23fb6ce5fbed173"
+    },
+    "cloneNonExtractableKey": {
+      "kind": "function",
+      "source": "a2b9da5ebcc452990d1f67b62295787394c4f8e3d4ef937ee3642bbf55167cd5"
+    },
+    "commitBaselineSnapshot": {
+      "kind": "function",
+      "source": "6ed410ff113028240f0246b73606beba48b7e60c0ee5f2205ad502230a1f32d5"
+    },
+    "commitCheckpoint": {
+      "kind": "function",
+      "source": "9d0a4a0fe430c4c761b8dd38507dfa5f28d8725c6637412a8195521cace2be2b"
+    },
+    "compareCausalDots": {
+      "kind": "function",
+      "source": "37760365d38f0c199a330f62699eb8a9b360255262ebc016c18b23025bae4662"
+    },
+    "compareLamportStamps": {
+      "kind": "function",
+      "source": "8645564c40db8354960bbc6e126c9c987f1c354d75b25a0d51fcd94cf7f3966c"
+    },
+    "computeAckSigningPayload": {
+      "kind": "function",
+      "source": "7f86f8d60459dc5eab5affbb9007768de5b90ce51f2ffdf985b7a10e27017376"
+    },
+    "computeCanonicalSnapshotDigest": {
+      "kind": "function",
+      "source": "70a59a8aa8d4bb78f366fe07ea28ccaa5ba5095dcea30298a1881394794ebe1a"
+    },
+    "computeCertificateSigningPayload": {
+      "kind": "function",
+      "source": "240f98271fcc29b4c77e94102ebcb55644f9744dee245894f7502e5d78941b4a"
+    },
+    "computeEntryByteSize": {
+      "kind": "function",
+      "source": "9db2a8142f1ecdbcaaafe709ef241e0c9173c66ffaa64687df88b1bce91511a5"
+    },
+    "computeOperationByteSize": {
+      "kind": "function",
+      "source": "86ca201c07d5acc76082cd246e44e83b6ee747911b99f3202479e3c8afea4291"
+    },
+    "computeOperationDigest": {
+      "kind": "function",
+      "source": "324e0b23b2348049550c44787bffdb3bfd8869be75088298ae1414e1255a04e5"
+    },
+    "computeOperationSigningPayload": {
+      "kind": "function",
+      "source": "9ed64c1117439f2700fe7aa3b7bc83f6e1ee3c172dc7c1b24a8695390dbc9d6e"
+    },
+    "createDurableAckMessage": {
+      "kind": "function",
+      "source": "bf165cbe134573444387df5769c3571667a097fdb2605d4487004842e865c3ef"
+    },
+    "createFoundingSnapshot": {
+      "kind": "function",
+      "source": "e29f43544e060fc43f05a944d7841b4cd5c755db3ab430e337933514f0078cb5"
+    },
+    "createInitialReplicaMeta": {
+      "kind": "function",
+      "source": "0e43f5b9c3a574094a03b74920d445a5d76f3aa1cd9e49c7c3568b3e968ba70a"
+    },
+    "createStreamRangeRequest": {
+      "kind": "function",
+      "source": "a222983119cb5adbf84cf861b9a5d58e4da98ff1d06d925ebaaee81320ff76f8"
+    },
+    "decodeWireOperation": {
+      "kind": "function",
+      "source": "1eadfbf163b4d8132adb12bb9a1a7663f527201446ecf59da6e15ae95df37df4"
+    },
+    "defaultAntiEntropyRateLimiter": {
+      "kind": "object",
+      "value": "c323d31a4589ac9e50e7c798d3dda11bf9e2441d4d9a0fe1379946b358b20420"
+    },
+    "drainCausalDependencyBuffer": {
+      "kind": "function",
+      "source": "38a70e710a5a3a39e353ad32d81d9c865c52a1ee73f4cd0a516d2fdccde1514e"
+    },
+    "drainTransitive": {
+      "kind": "function",
+      "source": "3a2073ca38778078f686c4df2acdcb87ce21bba13b4ad63d388d206691fe01ec"
+    },
+    "enqueueCollectionAllocation": {
+      "kind": "function",
+      "source": "0dccb3bd105ee2265f22b280cc15c163f02e1c15cfdb2ef608384e9dcec770bf"
+    },
+    "entriesDigest": {
+      "kind": "function",
+      "source": "821668de6080a3ceaf280aa6ba83c1f60563227421d5944456ecf38931dbf014"
+    },
+    "evictDependencyBufferForEquivocatedStream": {
+      "kind": "function",
+      "source": "b77573ce42c73e1122846bbc7a366bb2bd334252e75e2cc725aee7bec1e3e34d"
+    },
+    "exciseEquivocatedStream": {
+      "kind": "function",
+      "source": "8f7f39edca49bcb6967a656a69bd99779df31ea25db1b3571be6fc7d249bad01"
+    },
+    "executeEnableRemoteSync": {
+      "kind": "function",
+      "source": "9f024d89a8ae51326c4052ade930fe000e694087f83ad6788de60f3417d017e2"
+    },
+    "executeReplayPlan": {
+      "kind": "function",
+      "source": "f3dbc5e7b3d6102eba1c2bf0e8c5d8cd92d37d8ffd1712c8bcd0c325fabb3324"
+    },
+    "executeSelfCertifiedEpochAdvance": {
+      "kind": "function",
+      "source": "c918cfb27239e258dddbecdcfbf5d5ad009e82aa6c5e6162cf6dc95e05a9fd86"
+    },
+    "generateSigningKeyPair": {
+      "kind": "function",
+      "source": "1b5f0d970d6a2db7da441cfcdceb5f2dced375d4b1350317d6f0320785fdcc96"
+    },
+    "getBaselineSnapshot": {
+      "kind": "function",
+      "source": "c88ac958db1609dc19ab175fcee6090c177150da11f44cf9b64036e3bf88b8f8"
+    },
+    "handleStreamRangeRequest": {
+      "kind": "function",
+      "source": "30e25186732d5f330dc5e2a6fd03673c682332d19b97dece502424c17ea7f24f"
+    },
+    "ingestDurableAck": {
+      "kind": "function",
+      "source": "78d8bd4f45d9a264c44f6f01db5360713d80a8317a8119879deb8c999bb2549c"
+    },
+    "ingestEpochTransitionCertificate": {
+      "kind": "function",
+      "source": "9a1989b176c0b20eaab3a0b6484976f42d5884775466a828450535aeb0727913"
+    },
+    "ingestRemoteOperation": {
+      "kind": "function",
+      "source": "1f77c09d86f4810f71f5bd1414352962bbd9be251cd81f765e51a11feac9981c"
+    },
+    "ingestStreamRangeResponse": {
+      "kind": "function",
+      "source": "c19d43f3d3abaecca00dff5c79cf4c85b40c7dbe74e059a59d95a79950abac15"
+    },
+    "installEpochCertificate": {
+      "kind": "function",
+      "source": "06d3a26ddd00a76fde10f266fe1eb0db1d4d0cffb9db6d708083bca43b156e6e"
+    },
+    "isSnapshotValidForBaseline": {
+      "kind": "function",
+      "source": "f883992cd2d50f169a4d00e5e6feb33f82e7fa6903209697be6613edf2779120"
+    },
+    "joinFieldRegister": {
+      "kind": "function",
+      "source": "af54b00b4d845a63e9001996b0ecd1cb7488602d3698b87016de1a7f533c38d2"
+    },
+    "joinIncarnationStates": {
+      "kind": "function",
+      "source": "e2b8adbe72e1a1b9384be326bca8dc0a27d5b93b4c59376ac34e738ca44a216a"
+    },
+    "joinPositionRegister": {
+      "kind": "function",
+      "source": "a1502040f76cf6e5a3b7e70698d4eaf0eafc603990623551561d77abd254b841"
+    },
+    "makeReactiveMeta": {
+      "kind": "function",
+      "source": "d1112ed9a2f6e41f3bcde600aa2f901e7d310517a6c07580696b6db21675527a"
+    },
+    "materializeVisibleArray": {
+      "kind": "function",
+      "source": "0751a0f5221cfdc944214f425b918f80803583c002a96f4c0336acac6c9c8adf"
+    },
+    "migrateLegacyV1Store": {
+      "kind": "function",
+      "source": "ada0d317c7bc30e337c14f01fcbc3187f9400e935d71c0d03d96cb5a351fbedc"
+    },
+    "normalizeAndBoundDeleteDots": {
+      "kind": "function",
+      "source": "9204b1862d3aa3ec6b4a2a172eeaffe814881c835e937b487af435faa014f68e"
+    },
+    "planClusterExportReplay": {
+      "kind": "function",
+      "source": "ad1aec8bbcdbfb33299fbf07f7833943e2d3532f85cd41d0e52ef54b4931b999"
+    },
+    "preVerifyIncomingOperationAsync": {
+      "kind": "function",
+      "source": "d69cd7508167c80a8774be2c4fc6d977d65fdda14474e174eed793906202d584"
+    },
+    "pruneRollingStreamDigests": {
+      "kind": "function",
+      "source": "f5e18efd147e5dcb9c010403e8f1e88cefb64f97bafa81632cea3dc5e02e0a70"
+    },
+    "rebuildEntriesState": {
+      "kind": "function",
+      "source": "04a2f4be2d4f5e52cdfeeb52d1b6dc8c476028cd38ec82a43f2298ce5e2921e7"
+    },
+    "recomputeStableFrontier": {
+      "kind": "function",
+      "source": "f5df50ddd842bb334060d0a1f8a977a3a02a69b5b1a3f770829788e334406d19"
+    },
+    "reconcileAllFrontiersPostExcision": {
+      "kind": "function",
+      "source": "f29d8186df2bd99db345271229d945c69784cc51dc0f37ca76d60161c5742b0d"
+    },
+    "recordDurableOperation": {
+      "kind": "function",
+      "source": "c3953233bd45b121ef4ac535606bfb14c6b8ba25fb042c4a83e14b52557bb269"
+    },
+    "recordEpochClosed": {
+      "kind": "function",
+      "source": "004d2530415ce451227f84c16c177a734702e35335452ed6a84529a6bb57abf0"
+    },
+    "recordQuarantine": {
+      "kind": "function",
+      "source": "d18e02ad9cc0fce6b1bf55bbeec1a3a04c58d4459612de42b281645d2d61c514"
+    },
+    "resumeActivation": {
+      "kind": "function",
+      "source": "c6127c1751ec21c4fd3beeb4d9cdfb66ddd7b13fa0b7697712a878b6302aa7d6"
+    },
+    "sha256Hex": {
+      "kind": "function",
+      "source": "2f053d35ae5d6b942b9ec654e882015d944d9aa54dc3f51073e30dcf74498b32"
+    },
+    "signPayloadAsync": {
+      "kind": "function",
+      "source": "45704f3a3d806a7dd75b8b751ed1ab6457b586dba3a90c7902a2dcc7857bdf3d"
+    },
+    "toIncarnationId": {
+      "kind": "function",
+      "source": "ba7ef485f33a8ddd92ba3884e17ac5358c944e16f9be1efaee99b2a324941ec5"
+    },
+    "toOperationKey": {
+      "kind": "function",
+      "source": "0744e0aa84aefa408a443f5927fd26594e134358dcd163eab4af1a318338ea56"
+    },
+    "toOriginStreamKey": {
+      "kind": "function",
+      "source": "d39be6943f26459a71b029c793e065de30d072df11e637f349d3263d76813c70"
+    },
+    "updateRollingStreamDigest": {
+      "kind": "function",
+      "source": "af133f8bbbf100e3c7c8d649b6e06b864521fc1d3b221b9074428c65c7e5c38f"
+    },
+    "validateEntrySize": {
+      "kind": "function",
+      "source": "5219af00249367c5e44d9b381238b82656b56b6a26fa07b9f50624a9217b6c9d"
+    },
+    "validateEpochMembershipCertificate": {
+      "kind": "function",
+      "source": "ee555e2fda2bb35bb159140c346c84d295ba2c178904a55a2d524bb4596c8335"
+    },
+    "validateOperationSize": {
+      "kind": "function",
+      "source": "c99add035d91ff26fb1ed9ad4a70b3a7e77d095e6e53294686ff9f1181dc73a7"
+    },
+    "validateTransitionCertificateInvariants": {
+      "kind": "function",
+      "source": "5153b388b183e69ad5cd02543ba30993c1514142015eec71ac52e6382b2ae5f7"
+    },
+    "verifySignatureAsync": {
+      "kind": "function",
+      "source": "d6f2adab17acd12c924129fa86b7bc33936027ec74203b6b75b958cfe26a7034"
+    },
+    "visibleDigest": {
+      "kind": "function",
+      "source": "3edf5fcaf4caca17bdc4a96bdefc0914793ef29714f121351ac01d3a71a31ddf"
+    }
+  },
+  "protocol/ingest.js": {
+    "ingestRemoteOperation": {
+      "kind": "function",
+      "source": "1f77c09d86f4810f71f5bd1414352962bbd9be251cd81f765e51a11feac9981c"
+    },
+    "recordEpochClosed": {
+      "kind": "function",
+      "source": "004d2530415ce451227f84c16c177a734702e35335452ed6a84529a6bb57abf0"
+    }
+  },
+  "protocol/leases.js": {
+    "SYNC_PROTOCOL_LIMITS": {
+      "kind": "object",
+      "value": "7d2317bf69125dccb87fd801183ce4995c8f90b15929db5d9c17370358f94cb1"
+    },
+    "acquireOrRenewTabLease": {
+      "kind": "function",
+      "source": "2e3a6d0d6bd50b642b1ed7a3b7db041cc004d8b977bcbb7ee70d06a48694eeb7"
+    },
+    "assertActiveLeaseFencing": {
+      "kind": "function",
+      "source": "edb589bcec4c0393125bc66b21accd730fdc4157210e489f43f4de6de414bb08"
+    }
+  },
+  "protocol/lifecycle.js": {
+    "createInitialReplicaMeta": {
+      "kind": "function",
+      "source": "0e43f5b9c3a574094a03b74920d445a5d76f3aa1cd9e49c7c3568b3e968ba70a"
+    },
+    "executeEnableRemoteSync": {
+      "kind": "function",
+      "source": "9f024d89a8ae51326c4052ade930fe000e694087f83ad6788de60f3417d017e2"
+    },
+    "executeSelfCertifiedEpochAdvance": {
+      "kind": "function",
+      "source": "c918cfb27239e258dddbecdcfbf5d5ad009e82aa6c5e6162cf6dc95e05a9fd86"
+    },
+    "ingestEpochTransitionCertificate": {
+      "kind": "function",
+      "source": "9a1989b176c0b20eaab3a0b6484976f42d5884775466a828450535aeb0727913"
+    },
+    "installEpochCertificate": {
+      "kind": "function",
+      "source": "06d3a26ddd00a76fde10f266fe1eb0db1d4d0cffb9db6d708083bca43b156e6e"
+    },
+    "resumeActivation": {
+      "kind": "function",
+      "source": "c6127c1751ec21c4fd3beeb4d9cdfb66ddd7b13fa0b7697712a878b6302aa7d6"
+    },
+    "validateEpochMembershipCertificate": {
+      "kind": "function",
+      "source": "ee555e2fda2bb35bb159140c346c84d295ba2c178904a55a2d524bb4596c8335"
+    }
+  },
+  "protocol/limits.js": {
+    "SYNC_PROTOCOL_LIMITS": {
+      "kind": "object",
+      "value": "81910c2ed63d618c300a06f113aefa7a31ee571de29739e807606922e14b0076"
+    }
+  },
+  "protocol/migration.js": {
+    "migrateLegacyV1Store": {
+      "kind": "function",
+      "source": "ada0d317c7bc30e337c14f01fcbc3187f9400e935d71c0d03d96cb5a351fbedc"
+    }
+  },
+  "protocol/preverify.js": {
+    "checkCommitTimeSecurityState": {
+      "kind": "function",
+      "source": "33e09a577e422bced765b24f1d3db57bfe25c55e61af1ff7a197cfc1e71a726c"
+    },
+    "computeCertificateSigningPayload": {
+      "kind": "function",
+      "source": "240f98271fcc29b4c77e94102ebcb55644f9744dee245894f7502e5d78941b4a"
+    },
+    "computeOperationDigest": {
+      "kind": "function",
+      "source": "324e0b23b2348049550c44787bffdb3bfd8869be75088298ae1414e1255a04e5"
+    },
+    "computeOperationSigningPayload": {
+      "kind": "function",
+      "source": "9ed64c1117439f2700fe7aa3b7bc83f6e1ee3c172dc7c1b24a8695390dbc9d6e"
+    },
+    "preVerifyIncomingOperationAsync": {
+      "kind": "function",
+      "source": "d69cd7508167c80a8774be2c4fc6d977d65fdda14474e174eed793906202d584"
+    },
+    "signPayloadAsync": {
+      "kind": "function",
+      "source": "0d788cf9797d359cfe4573482d3d457c9074adf3b2b0a65b06747b7d66971a56"
+    },
+    "validateEpochMembershipCertificate": {
+      "kind": "function",
+      "source": "ee555e2fda2bb35bb159140c346c84d295ba2c178904a55a2d524bb4596c8335"
+    },
+    "validateOperationSize": {
+      "kind": "function",
+      "source": "c99add035d91ff26fb1ed9ad4a70b3a7e77d095e6e53294686ff9f1181dc73a7"
+    },
+    "validateTransitionCertificateInvariants": {
+      "kind": "function",
+      "source": "5153b388b183e69ad5cd02543ba30993c1514142015eec71ac52e6382b2ae5f7"
+    },
+    "verifySignatureAsync": {
+      "kind": "function",
+      "source": "fe0b5171d5481f1b5185082c98cc278fc1878e9932bd2b34bc8fde93aab30fde"
+    }
+  },
+  "protocol/quarantine.js": {
+    "blockStreamAndEvictSuccessors": {
+      "kind": "function",
+      "source": "87cf36356c5ace9f098949be012c129357a99504ea9f1f51debac86b400e6d4f"
+    },
+    "bufferOutOfOrderOperation": {
+      "kind": "function",
+      "source": "fef38d8d70ace5f62f9fc50d4b413184a838abf9c3f1bbc11698ba800f827de8"
+    },
+    "computeEntryByteSize": {
+      "kind": "function",
+      "source": "9db2a8142f1ecdbcaaafe709ef241e0c9173c66ffaa64687df88b1bce91511a5"
+    },
+    "computeOperationByteSize": {
+      "kind": "function",
+      "source": "86ca201c07d5acc76082cd246e44e83b6ee747911b99f3202479e3c8afea4291"
+    },
+    "recordQuarantine": {
+      "kind": "function",
+      "source": "d18e02ad9cc0fce6b1bf55bbeec1a3a04c58d4459612de42b281645d2d61c514"
+    },
+    "validateEntrySize": {
+      "kind": "function",
+      "source": "5219af00249367c5e44d9b381238b82656b56b6a26fa07b9f50624a9217b6c9d"
+    },
+    "validateOperationSize": {
+      "kind": "function",
+      "source": "c99add035d91ff26fb1ed9ad4a70b3a7e77d095e6e53294686ff9f1181dc73a7"
+    }
+  },
+  "protocol/replay.js": {
+    "executeReplayPlan": {
+      "kind": "function",
+      "source": "f3dbc5e7b3d6102eba1c2bf0e8c5d8cd92d37d8ffd1712c8bcd0c325fabb3324"
+    },
+    "planClusterExportReplay": {
+      "kind": "function",
+      "source": "ad1aec8bbcdbfb33299fbf07f7833943e2d3532f85cd41d0e52ef54b4931b999"
+    }
+  },
+  "protocol/sha256.js": {
+    "sha256": {
+      "kind": "function",
+      "source": "6776531531928a74d18c055afd451d5af41d6d9c356f72b0ce1169b3dfec489f"
+    },
+    "sha256Hex": {
+      "kind": "function",
+      "source": "e863d6ecfa8e768562ba805e60139a5e996def328aba41700b53b69f7946dbed"
+    }
+  },
+  "protocol/signing.js": {
+    "checkCommitTimeSecurityState": {
+      "kind": "function",
+      "source": "33e09a577e422bced765b24f1d3db57bfe25c55e61af1ff7a197cfc1e71a726c"
+    },
+    "cloneNonExtractableKey": {
+      "kind": "function",
+      "source": "a2b9da5ebcc452990d1f67b62295787394c4f8e3d4ef937ee3642bbf55167cd5"
+    },
+    "computeCertificateSigningPayload": {
+      "kind": "function",
+      "source": "240f98271fcc29b4c77e94102ebcb55644f9744dee245894f7502e5d78941b4a"
+    },
+    "computeOperationDigest": {
+      "kind": "function",
+      "source": "324e0b23b2348049550c44787bffdb3bfd8869be75088298ae1414e1255a04e5"
+    },
+    "computeOperationSigningPayload": {
+      "kind": "function",
+      "source": "9ed64c1117439f2700fe7aa3b7bc83f6e1ee3c172dc7c1b24a8695390dbc9d6e"
+    },
+    "generateSigningKeyPair": {
+      "kind": "function",
+      "source": "1b5f0d970d6a2db7da441cfcdceb5f2dced375d4b1350317d6f0320785fdcc96"
+    },
+    "preVerifyIncomingOperationAsync": {
+      "kind": "function",
+      "source": "d69cd7508167c80a8774be2c4fc6d977d65fdda14474e174eed793906202d584"
+    },
+    "signPayloadAsync": {
+      "kind": "function",
+      "source": "45704f3a3d806a7dd75b8b751ed1ab6457b586dba3a90c7902a2dcc7857bdf3d"
+    },
+    "validateEpochMembershipCertificate": {
+      "kind": "function",
+      "source": "ee555e2fda2bb35bb159140c346c84d295ba2c178904a55a2d524bb4596c8335"
+    },
+    "validateOperationSize": {
+      "kind": "function",
+      "source": "c99add035d91ff26fb1ed9ad4a70b3a7e77d095e6e53294686ff9f1181dc73a7"
+    },
+    "validateTransitionCertificateInvariants": {
+      "kind": "function",
+      "source": "5153b388b183e69ad5cd02543ba30993c1514142015eec71ac52e6382b2ae5f7"
+    },
+    "verifySignatureAsync": {
+      "kind": "function",
+      "source": "d6f2adab17acd12c924129fa86b7bc33936027ec74203b6b75b958cfe26a7034"
+    }
+  },
+  "protocol/snapshots.js": {
+    "commitBaselineSnapshot": {
+      "kind": "function",
+      "source": "6ed410ff113028240f0246b73606beba48b7e60c0ee5f2205ad502230a1f32d5"
+    },
+    "commitCheckpoint": {
+      "kind": "function",
+      "source": "9d0a4a0fe430c4c761b8dd38507dfa5f28d8725c6637412a8195521cace2be2b"
+    },
+    "computeCanonicalSnapshotDigest": {
+      "kind": "function",
+      "source": "70a59a8aa8d4bb78f366fe07ea28ccaa5ba5095dcea30298a1881394794ebe1a"
+    },
+    "createFoundingSnapshot": {
+      "kind": "function",
+      "source": "e29f43544e060fc43f05a944d7841b4cd5c755db3ab430e337933514f0078cb5"
+    },
+    "getBaselineSnapshot": {
+      "kind": "function",
+      "source": "c88ac958db1609dc19ab175fcee6090c177150da11f44cf9b64036e3bf88b8f8"
+    },
+    "isSnapshotValidForBaseline": {
+      "kind": "function",
+      "source": "f883992cd2d50f169a4d00e5e6feb33f82e7fa6903209697be6613edf2779120"
+    }
+  },
+  "protocol/types.js": {
+    "PROTOCOL_FAMILY_PREFIX": {
+      "kind": "string",
+      "value": "96d21c2b9c91f46d63e936ac0dbf160ab6cee64a7e972514c37cf6b98e4fd100"
+    },
+    "PROTOCOL_VERSION": {
+      "kind": "string",
+      "value": "d6fe11ad49e626eb62c77af51faf1719741e3f19b2de1f7ac91a8aa69700742a"
+    },
+    "SYNC_PROTOCOL_LIMITS": {
+      "kind": "object",
+      "value": "81910c2ed63d618c300a06f113aefa7a31ee571de29739e807606922e14b0076"
+    },
+    "decodeWireOperation": {
+      "kind": "function",
+      "source": "1eadfbf163b4d8132adb12bb9a1a7663f527201446ecf59da6e15ae95df37df4"
+    }
+  },
+  "storage/boot-recovery.js": {
+    "computeSnapshotDigestSync": {
+      "kind": "function",
+      "source": "a748f8b40d09d57256724110a1ad27d6d246e317bcd4cf1125b51b434ce0654f"
+    },
+    "persistEngineToStore": {
+      "kind": "function",
+      "source": "9799f8a2f237653c434b69452763ae15a924d5b59f1000e0579476db8e0a7b34"
+    },
+    "recoverFromStoreOnBoot": {
+      "kind": "function",
+      "source": "c09b0db994c43f73c706b594a567e31468f586ff9d0328db5be23f000fc70fd6"
+    }
+  },
+  "storage/idb-schema.js": {
+    "DB_NAME": {
+      "kind": "string",
+      "value": "6bd9dcd5fc8170e7a9879d5ff2fbbe06ef8eba59515736fb8add0786e60e45c4"
+    },
+    "DB_VERSION": {
+      "kind": "number",
+      "value": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    "LEGACY_DB_NAME": {
+      "kind": "string",
+      "value": "13931a1f83faf61e8aacc87f20ac8bc9666bc0f6a6ec831612157e225c22987d"
+    },
+    "LEGACY_DB_VERSION": {
+      "kind": "number",
+      "value": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    "LEGACY_STORE_NAMES": {
+      "kind": "object",
+      "value": "a39f80622e9e03c93d4d7fe9bc822fd356924a43b50ecd336d2bcc8660426272"
+    },
+    "STORE_NAMES": {
+      "kind": "object",
+      "value": "a466d8747f5f37c5d02ab13c74d90c7e4cce5a309503693ea00df5c7912006da"
+    },
+    "collectionDatabaseName": {
+      "kind": "function",
+      "source": "4cb9dbde6aa5272a878c636d42c9296a496e7ff450e9fcae39fe46fdf34676f3"
+    },
+    "createMockIDBFactory": {
+      "kind": "function",
+      "source": "518f617f5af449e14eb0bd08f9f83517eadce9865ff39f28238bfe92525bc858"
+    },
+    "openDatabase": {
+      "kind": "function",
+      "source": "e2e6a359f04ed5c5b20639a44ce30c6bcdf37bf9d599498181b59be58744ec70"
+    },
+    "reqToPromise": {
+      "kind": "function",
+      "source": "129e2e73a65ad223d1329b7666996789cdf2cc27e9d2195e3844502bc280c217"
+    },
+    "upgradeSchemaV2": {
+      "kind": "function",
+      "source": "ab1ce27a8e6f2190705b7525b7a4b0cb635028fee232fab70d56736da04f91c6"
+    }
+  },
+  "storage/idb-tx.js": {
+    "IndexedDbStoreBackend": {
+      "kind": "function",
+      "source": "62f0f6898b9c3d9e36cde557487ded3ac9e1b8c7ab799154502b60567dbcb0e1"
+    },
+    "TX10_REPLAY_BATCH_STORES": {
+      "kind": "object",
+      "value": "71844ab3c45286c47afbafb8ce6c9cc4ff0fd27659348f22b76b872acbe6cf85"
+    },
+    "TX11_LEGACY_MIGRATION_STORES": {
+      "kind": "object",
+      "value": "26b748698ff29bb9f7ce56c45aca547c2aa4a19c0dbe4793cd015944070d0ada"
+    },
+    "TX12_ANTI_ENTROPY_PULL_STORES": {
+      "kind": "object",
+      "value": "e4d20b7628fbc834bb69bd8c031c6fb32d4953df77688cdf71dbff302efaa630"
+    },
+    "TX13_EQUIVOCATION_EXCISION_STORES": {
+      "kind": "object",
+      "value": "8c692aecc73d01b8dddb257bb11979eea6fccd0c10feba1783dea261d565ebf6"
+    },
+    "TX1_LOCAL_ALLOCATION_STORES": {
+      "kind": "object",
+      "value": "5938cf650ceb2abda631c4a148ba10d091be4db043ded84db4fe87ac46e241b8"
+    },
+    "TX2_REMOTE_DRAIN_STORES": {
+      "kind": "object",
+      "value": "50b0639fd6c92e26accb9386f0c722e66b4f0143e180f2c5a9c124ab1a712e1a"
+    },
+    "TX3_TAB_LEASE_RENEWAL_STORES": {
+      "kind": "object",
+      "value": "32fcb025e838102fdc2f63e8fe871f985cd589ec280769d9fb7dbe02da5a06ba"
+    },
+    "TX4_DURABLE_ACK_RECEIPT_STORES": {
+      "kind": "object",
+      "value": "fdbafe877abcd7ef0902f437cc3e6be86a337842f76ce0c3482d323db344591c"
+    },
+    "TX5_SERVER_ACCEPTANCE_ACK_STORES": {
+      "kind": "object",
+      "value": "7a0059832fbea0ab25cd61dfffc5275c012b17e19d89dabe8193153d046b6505"
+    },
+    "TX6_CHECKPOINT_COMMIT_STORES": {
+      "kind": "object",
+      "value": "e78277fb0a67f3ff0c87dca789fe3fad1db31ceb25499adf9b32fd25061d952d"
+    },
+    "TX7_COMPACTION_STORES": {
+      "kind": "object",
+      "value": "917321982274956714bb28c3fd14e2cb06208079c97528148132d9e1b20ddee7"
+    },
+    "TX8_EPOCH_TRANSITION_STORES": {
+      "kind": "object",
+      "value": "c5ccb3f8d7c71431ebb1979190aa0014ecc7b8c198b7d645f456e8d17eb2a4a8"
+    },
+    "TX9_OFFLINE_QUARANTINE_STORES": {
+      "kind": "object",
+      "value": "093041c5a87744677b5027361ea95461967f8109b26ce7d0beedbf3dde49f004"
+    },
+    "computeDigestSync": {
+      "kind": "function",
+      "source": "9b972924d342f26fb6c46e11ee0b6ec8f2464d3e913f0b79817809e7bee47d83"
+    },
+    "computeSnapshotDigestSync": {
+      "kind": "function",
+      "source": "a748f8b40d09d57256724110a1ad27d6d246e317bcd4cf1125b51b434ce0654f"
+    },
+    "persistEngineToStore": {
+      "kind": "function",
+      "source": "9799f8a2f237653c434b69452763ae15a924d5b59f1000e0579476db8e0a7b34"
+    },
+    "recoverFromStoreOnBoot": {
+      "kind": "function",
+      "source": "c09b0db994c43f73c706b594a567e31468f586ff9d0328db5be23f000fc70fd6"
+    },
+    "revalidateFencingAndMembership": {
+      "kind": "function",
+      "source": "e4f06f4db64dc019ae930f4459321fa80a70cd1c49adffef8d5f1daa57690ba9"
+    },
+    "runTx10ReplayBatch": {
+      "kind": "function",
+      "source": "2667b08e9cc33ddd8acd76c5b060ababc779f873dbe7406988d4cd18bab17ed5"
+    },
+    "runTx11LegacyMigration": {
+      "kind": "function",
+      "source": "b23d260763a0348a7451a08cf59c10915abb3322b876504ecfa8bfbcddcb6d10"
+    },
+    "runTx12AntiEntropyPull": {
+      "kind": "function",
+      "source": "1bbdd8e6b1cb1228076561c51481d899a27a94ef589ca9998d2d9aeba99caf01"
+    },
+    "runTx13EquivocationExcision": {
+      "kind": "function",
+      "source": "6a099f4bb0e4b33bbff22661bf8f73f50853df956a1757643ae33997db9496e8"
+    },
+    "runTx1LocalAllocation": {
+      "kind": "function",
+      "source": "7f794f6108277fbae5fc4b2da256ef065e8afefa6ae7b07ecd39f965fda3939d"
+    },
+    "runTx2RemoteDrain": {
+      "kind": "function",
+      "source": "111643104d47b6bfabe0626ba0b2a4de3c50459de1f2dd81b319062f361d07a4"
+    },
+    "runTx3TabLeaseRenewal": {
+      "kind": "function",
+      "source": "1a1339e2d3748a2c24592ca8f85885b28edc66b30f9bf9cba0daab56201368ef"
+    },
+    "runTx4DurableAckReceipt": {
+      "kind": "function",
+      "source": "228b98457d80fa807e3e9736edb8da7eddafc2e57f6e682adc8803638233eece"
+    },
+    "runTx5ServerAcceptanceAck": {
+      "kind": "function",
+      "source": "cfd1c5c086f6b13706f2a0ac95655b723dc1788592a50b1c4b92121325988900"
+    },
+    "runTx6CheckpointCommit": {
+      "kind": "function",
+      "source": "a90bf05f5ecde3ac7b3f82c2fa8328a0feb44e4086da4e64311691fea120bd87"
+    },
+    "runTx7Compaction": {
+      "kind": "function",
+      "source": "31b879bc3292335bb792acb61377f05389809db8aba6f84ba8e28bb5321b656a"
+    },
+    "runTx8EpochTransition": {
+      "kind": "function",
+      "source": "1c13211c3b9a2850606b630df641c6868f52c8a951e992de11ce19d6df53901e"
+    },
+    "runTx9OfflineQuarantine": {
+      "kind": "function",
+      "source": "60d2c75dc32d6a82fa094913ec8e85267beb1305b19a9890d51c1d6f6942818a"
+    }
+  },
+  "storage/index.js": {
+    "DB_NAME": {
+      "kind": "string",
+      "value": "6bd9dcd5fc8170e7a9879d5ff2fbbe06ef8eba59515736fb8add0786e60e45c4"
+    },
+    "DB_VERSION": {
+      "kind": "number",
+      "value": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    "IndexedDbStoreBackend": {
+      "kind": "function",
+      "source": "62f0f6898b9c3d9e36cde557487ded3ac9e1b8c7ab799154502b60567dbcb0e1"
+    },
+    "LEGACY_DB_NAME": {
+      "kind": "string",
+      "value": "13931a1f83faf61e8aacc87f20ac8bc9666bc0f6a6ec831612157e225c22987d"
+    },
+    "LEGACY_DB_VERSION": {
+      "kind": "number",
+      "value": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    "LEGACY_STORE_NAMES": {
+      "kind": "object",
+      "value": "a39f80622e9e03c93d4d7fe9bc822fd356924a43b50ecd336d2bcc8660426272"
+    },
+    "MemoryStoreBackend": {
+      "kind": "function",
+      "source": "30a58a4502db099b4609fb3d13e345b025f94e7c85dfc91f083b2a5748934c52"
+    },
+    "STORE_NAMES": {
+      "kind": "object",
+      "value": "a466d8747f5f37c5d02ab13c74d90c7e4cce5a309503693ea00df5c7912006da"
+    },
+    "TX10_REPLAY_BATCH_STORES": {
+      "kind": "object",
+      "value": "71844ab3c45286c47afbafb8ce6c9cc4ff0fd27659348f22b76b872acbe6cf85"
+    },
+    "TX11_LEGACY_MIGRATION_STORES": {
+      "kind": "object",
+      "value": "26b748698ff29bb9f7ce56c45aca547c2aa4a19c0dbe4793cd015944070d0ada"
+    },
+    "TX12_ANTI_ENTROPY_PULL_STORES": {
+      "kind": "object",
+      "value": "e4d20b7628fbc834bb69bd8c031c6fb32d4953df77688cdf71dbff302efaa630"
+    },
+    "TX13_EQUIVOCATION_EXCISION_STORES": {
+      "kind": "object",
+      "value": "8c692aecc73d01b8dddb257bb11979eea6fccd0c10feba1783dea261d565ebf6"
+    },
+    "TX1_LOCAL_ALLOCATION_STORES": {
+      "kind": "object",
+      "value": "5938cf650ceb2abda631c4a148ba10d091be4db043ded84db4fe87ac46e241b8"
+    },
+    "TX2_REMOTE_DRAIN_STORES": {
+      "kind": "object",
+      "value": "50b0639fd6c92e26accb9386f0c722e66b4f0143e180f2c5a9c124ab1a712e1a"
+    },
+    "TX3_TAB_LEASE_RENEWAL_STORES": {
+      "kind": "object",
+      "value": "32fcb025e838102fdc2f63e8fe871f985cd589ec280769d9fb7dbe02da5a06ba"
+    },
+    "TX4_DURABLE_ACK_RECEIPT_STORES": {
+      "kind": "object",
+      "value": "fdbafe877abcd7ef0902f437cc3e6be86a337842f76ce0c3482d323db344591c"
+    },
+    "TX5_SERVER_ACCEPTANCE_ACK_STORES": {
+      "kind": "object",
+      "value": "7a0059832fbea0ab25cd61dfffc5275c012b17e19d89dabe8193153d046b6505"
+    },
+    "TX6_CHECKPOINT_COMMIT_STORES": {
+      "kind": "object",
+      "value": "e78277fb0a67f3ff0c87dca789fe3fad1db31ceb25499adf9b32fd25061d952d"
+    },
+    "TX7_COMPACTION_STORES": {
+      "kind": "object",
+      "value": "917321982274956714bb28c3fd14e2cb06208079c97528148132d9e1b20ddee7"
+    },
+    "TX8_EPOCH_TRANSITION_STORES": {
+      "kind": "object",
+      "value": "c5ccb3f8d7c71431ebb1979190aa0014ecc7b8c198b7d645f456e8d17eb2a4a8"
+    },
+    "TX9_OFFLINE_QUARANTINE_STORES": {
+      "kind": "object",
+      "value": "093041c5a87744677b5027361ea95461967f8109b26ce7d0beedbf3dde49f004"
+    },
+    "collectionDatabaseName": {
+      "kind": "function",
+      "source": "4cb9dbde6aa5272a878c636d42c9296a496e7ff450e9fcae39fe46fdf34676f3"
+    },
+    "computeDigestSync": {
+      "kind": "function",
+      "source": "9b972924d342f26fb6c46e11ee0b6ec8f2464d3e913f0b79817809e7bee47d83"
+    },
+    "computeSnapshotDigestSync": {
+      "kind": "function",
+      "source": "a748f8b40d09d57256724110a1ad27d6d246e317bcd4cf1125b51b434ce0654f"
+    },
+    "createMockIDBFactory": {
+      "kind": "function",
+      "source": "518f617f5af449e14eb0bd08f9f83517eadce9865ff39f28238bfe92525bc858"
+    },
+    "openDatabase": {
+      "kind": "function",
+      "source": "e2e6a359f04ed5c5b20639a44ce30c6bcdf37bf9d599498181b59be58744ec70"
+    },
+    "persistEngineToStore": {
+      "kind": "function",
+      "source": "9799f8a2f237653c434b69452763ae15a924d5b59f1000e0579476db8e0a7b34"
+    },
+    "recoverFromStoreOnBoot": {
+      "kind": "function",
+      "source": "c09b0db994c43f73c706b594a567e31468f586ff9d0328db5be23f000fc70fd6"
+    },
+    "reqToPromise": {
+      "kind": "function",
+      "source": "129e2e73a65ad223d1329b7666996789cdf2cc27e9d2195e3844502bc280c217"
+    },
+    "revalidateFencingAndMembership": {
+      "kind": "function",
+      "source": "e4f06f4db64dc019ae930f4459321fa80a70cd1c49adffef8d5f1daa57690ba9"
+    },
+    "runTx10ReplayBatch": {
+      "kind": "function",
+      "source": "2667b08e9cc33ddd8acd76c5b060ababc779f873dbe7406988d4cd18bab17ed5"
+    },
+    "runTx11LegacyMigration": {
+      "kind": "function",
+      "source": "b23d260763a0348a7451a08cf59c10915abb3322b876504ecfa8bfbcddcb6d10"
+    },
+    "runTx12AntiEntropyPull": {
+      "kind": "function",
+      "source": "1bbdd8e6b1cb1228076561c51481d899a27a94ef589ca9998d2d9aeba99caf01"
+    },
+    "runTx13EquivocationExcision": {
+      "kind": "function",
+      "source": "6a099f4bb0e4b33bbff22661bf8f73f50853df956a1757643ae33997db9496e8"
+    },
+    "runTx1LocalAllocation": {
+      "kind": "function",
+      "source": "7f794f6108277fbae5fc4b2da256ef065e8afefa6ae7b07ecd39f965fda3939d"
+    },
+    "runTx2RemoteDrain": {
+      "kind": "function",
+      "source": "111643104d47b6bfabe0626ba0b2a4de3c50459de1f2dd81b319062f361d07a4"
+    },
+    "runTx3TabLeaseRenewal": {
+      "kind": "function",
+      "source": "1a1339e2d3748a2c24592ca8f85885b28edc66b30f9bf9cba0daab56201368ef"
+    },
+    "runTx4DurableAckReceipt": {
+      "kind": "function",
+      "source": "228b98457d80fa807e3e9736edb8da7eddafc2e57f6e682adc8803638233eece"
+    },
+    "runTx5ServerAcceptanceAck": {
+      "kind": "function",
+      "source": "cfd1c5c086f6b13706f2a0ac95655b723dc1788592a50b1c4b92121325988900"
+    },
+    "runTx6CheckpointCommit": {
+      "kind": "function",
+      "source": "a90bf05f5ecde3ac7b3f82c2fa8328a0feb44e4086da4e64311691fea120bd87"
+    },
+    "runTx7Compaction": {
+      "kind": "function",
+      "source": "31b879bc3292335bb792acb61377f05389809db8aba6f84ba8e28bb5321b656a"
+    },
+    "runTx8EpochTransition": {
+      "kind": "function",
+      "source": "1c13211c3b9a2850606b630df641c6868f52c8a951e992de11ce19d6df53901e"
+    },
+    "runTx9OfflineQuarantine": {
+      "kind": "function",
+      "source": "60d2c75dc32d6a82fa094913ec8e85267beb1305b19a9890d51c1d6f6942818a"
+    },
+    "upgradeSchemaV2": {
+      "kind": "function",
+      "source": "ab1ce27a8e6f2190705b7525b7a4b0cb635028fee232fab70d56736da04f91c6"
+    }
+  },
+  "storage/indexeddb.js": {
+    "IndexedDbDriver": {
+      "kind": "function",
+      "source": "cffa509e686c077e9a1b9d5c33930ad0a4431c7bf112f093e3bb90537a00162b"
+    }
+  },
+  "storage/memory-backend.js": {
+    "MemoryStoreBackend": {
+      "kind": "function",
+      "source": "30a58a4502db099b4609fb3d13e345b025f94e7c85dfc91f083b2a5748934c52"
+    }
+  },
+  "storage/memory.js": {
+    "MemoryDriver": {
+      "kind": "function",
+      "source": "ee9d45b077af0f453ba39f398d7b557e1de3207146b0f6e63b1131a797342aa0"
+    }
+  },
+  "storage/opfs.js": {
+    "OpfsDriver": {
+      "kind": "function",
+      "source": "2fda3cfd01c43f8e20cb48f26723296dd791699da862c3b9ba030b9a73740bbb"
+    }
+  },
+  "transport/broadcast-transport.js": {
+    "BroadcastChannelSyncTransport": {
+      "kind": "function",
+      "source": "29a52fb2bc9572c199647b1048353be7f5f801aa9eb6fc4c6eb3cc2c4ae4397c"
+    }
+  },
+  "transport/envelope.js": {
+    "createWireEnvelope": {
+      "kind": "function",
+      "source": "75e3f26c9fa9ac7d7509ff12a7b6ec85fc297e1cfff8cfc48126224cb1e28d00"
+    },
+    "decodeWireEnvelope": {
+      "kind": "function",
+      "source": "57436e327defc492adbec0f924f3c48cce973a43f37703b72da700877b41e9a6"
+    }
+  },
+  "transport/http-transport.js": {
+    "HttpSyncTransport": {
+      "kind": "function",
+      "source": "51c9bd9f7384f559032c7543ba69f880a3a07fe12ef0b0b622df20fac347950a"
+    }
+  },
+  "transport/index.js": {
+    "AuthenticatedWebSocketTransport": {
+      "kind": "function",
+      "source": "99d5e86456c30ab5219e98462ff4f3cab9c7e19ac0b02b80064177dd8a253f2c"
+    },
+    "BroadcastChannelSyncTransport": {
+      "kind": "function",
+      "source": "29a52fb2bc9572c199647b1048353be7f5f801aa9eb6fc4c6eb3cc2c4ae4397c"
+    },
+    "HttpSyncTransport": {
+      "kind": "function",
+      "source": "51c9bd9f7384f559032c7543ba69f880a3a07fe12ef0b0b622df20fac347950a"
+    },
+    "MultiTabCoordinator": {
+      "kind": "function",
+      "source": "c66ddf2ce001eb588bbe860077a95b4e7143a51ad84e4b9fd29dad795e906797"
+    },
+    "createBroadcastPrincipal": {
+      "kind": "function",
+      "source": "452d8df3a7751588832103512cfa63eb87d75b4f39f87ce3b82f394b95dde6cc"
+    },
+    "createHttpPrincipal": {
+      "kind": "function",
+      "source": "01b4b727695a0bab422a5d92066473c338ba054bc8f01e7140f8483653179857"
+    },
+    "createWebSocketPrincipal": {
+      "kind": "function",
+      "source": "0326f21e08608bd20c4b195156ba84d8f5e20eb0ed91a597080e1e1f40674fec"
+    },
+    "createWireEnvelope": {
+      "kind": "function",
+      "source": "75e3f26c9fa9ac7d7509ff12a7b6ec85fc297e1cfff8cfc48126224cb1e28d00"
+    },
+    "decodeWireEnvelope": {
+      "kind": "function",
+      "source": "57436e327defc492adbec0f924f3c48cce973a43f37703b72da700877b41e9a6"
+    },
+    "verifyChannelPrincipal": {
+      "kind": "function",
+      "source": "b8db9680cf3ef74470fc7dc40f49b0bc213d627499e3533a7712e6ad5ae2934a"
+    }
+  },
+  "transport/multi-tab.js": {
+    "MultiTabCoordinator": {
+      "kind": "function",
+      "source": "c66ddf2ce001eb588bbe860077a95b4e7143a51ad84e4b9fd29dad795e906797"
+    }
+  },
+  "transport/principal.js": {
+    "createBroadcastPrincipal": {
+      "kind": "function",
+      "source": "452d8df3a7751588832103512cfa63eb87d75b4f39f87ce3b82f394b95dde6cc"
+    },
+    "createHttpPrincipal": {
+      "kind": "function",
+      "source": "01b4b727695a0bab422a5d92066473c338ba054bc8f01e7140f8483653179857"
+    },
+    "createWebSocketPrincipal": {
+      "kind": "function",
+      "source": "0326f21e08608bd20c4b195156ba84d8f5e20eb0ed91a597080e1e1f40674fec"
+    },
+    "verifyChannelPrincipal": {
+      "kind": "function",
+      "source": "b8db9680cf3ef74470fc7dc40f49b0bc213d627499e3533a7712e6ad5ae2934a"
+    }
+  },
+  "transport/websocket-transport.js": {
+    "AuthenticatedWebSocketTransport": {
+      "kind": "function",
+      "source": "99d5e86456c30ab5219e98462ff4f3cab9c7e19ac0b02b80064177dd8a253f2c"
+    }
+  },
+  "types.js": {}
+}

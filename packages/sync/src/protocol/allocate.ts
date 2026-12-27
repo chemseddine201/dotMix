@@ -3,20 +3,20 @@
  */
 
 import { assertActiveLeaseFencing } from "./leases.js";
-import { validateOperationSize } from "./quarantine.js";
+import { validateOperationSize } from "./state/quarantine.js";
 import {
   computeOperationDigest,
   computeOperationSigningPayload,
 } from "./preverify.js";
 import { signPayloadAsync } from "./signing.js";
+import { applyOperationToState } from "./state/apply.js";
 import {
-  applyOperationToState,
   toOperationKey,
   toOriginStreamKey,
   toIncarnationId,
-} from "./apply.js";
-import { updateRollingStreamDigest } from "./frontiers.js";
-import { drainCausalDependencyBuffer } from "./dependency.js";
+} from "./primitives.js";
+import { updateRollingStreamDigest } from "./state/frontiers.js";
+import { drainCausalDependencyBuffer } from "./state/dependency.js";
 import {
   SYNC_PROTOCOL_LIMITS,
   PROTOCOL_VERSION,

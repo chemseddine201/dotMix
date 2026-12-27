@@ -18,7 +18,7 @@ import {
   ingestEpochTransitionCertificate as ingestTransition,
   resumeActivation as resumeAct,
 } from "./lifecycle.js";
-import { createFoundingSnapshot } from "./snapshots.js";
+import { createFoundingSnapshot } from "./state/snapshots.js";
 import type {
   EntryStateRecord,
   EpochMembershipCertificate,

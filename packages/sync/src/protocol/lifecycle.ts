@@ -3,7 +3,7 @@
  * Enforces Option A Risk D-1, Defect 7, Defect 8.
  */
 
-import { toIncarnationId } from "./apply.js";
+import { toIncarnationId } from "./primitives.js";
 import {
   computeCertificateSigningPayload,
   signPayloadAsync,
@@ -15,7 +15,7 @@ import {
   commitBaselineSnapshot,
   commitCheckpoint,
   computeCanonicalSnapshotDigest,
-} from "./snapshots.js";
+} from "./state/snapshots.js";
 import { PROTOCOL_VERSION } from "./types.js";
 import type {
   EpochMembershipCertificate,

@@ -1,0 +1,34 @@
+apply.canonicalizeValue(scalar) 42
+canonical.canonicalizeValue(scalar) 42
+apply.canonicalizeValue(text) "héllo   world"
+canonical.canonicalizeValue(text) "héllo   world"
+apply.canonicalizeValue(nested) {"a":{"x":0,"y":1.5},"b":[1,2,{"a":true,"z":null}]}
+canonical.canonicalizeValue(nested) {"a":{"x":0,"y":1.5},"b":[1,2,{"a":true,"z":null}]}
+apply.canonicalizeValue(sparse) [1,,3]
+canonical.canonicalizeValue(sparse) [1,null,3]
+apply.canonicalizeValue(dates) {"when":"2026-01-01T00:00:00.000Z"}
+canonical.canonicalizeValue(dates) {"when":"2026-01-01T00:00:00.000Z"}
+apply.canonicalizeValue(empty) {"list":[],"map":{}}
+canonical.canonicalizeValue(empty) {"list":[],"map":{}}
+apply.sha256Hex(0) e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sha256.sha256Hex(0) e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+idbTx.computeDigestSync(0) e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+plan.computeDigestHex(0) e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+apply.sha256Hex(3) ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+sha256.sha256Hex(3) ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+idbTx.computeDigestSync(3) ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+plan.computeDigestHex(3) ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+apply.sha256Hex(4) ebe067cdd551d6e08b6204599d1ad60c5ec7d653af5020180bb413d36b37d52e
+sha256.sha256Hex(4) ebe067cdd551d6e08b6204599d1ad60c5ec7d653af5020180bb413d36b37d52e
+idbTx.computeDigestSync(4) ebe067cdd551d6e08b6204599d1ad60c5ec7d653af5020180bb413d36b37d52e
+plan.computeDigestHex(4) ebe067cdd551d6e08b6204599d1ad60c5ec7d653af5020180bb413d36b37d52e
+apply.sha256Hex(1000) 44f8354494a5ba03ba1792a8d3e9c534c47a9181980fde7a3f44b06ef2ae7c7f
+sha256.sha256Hex(1000) 44f8354494a5ba03ba1792a8d3e9c534c47a9181980fde7a3f44b06ef2ae7c7f
+idbTx.computeDigestSync(1000) 44f8354494a5ba03ba1792a8d3e9c534c47a9181980fde7a3f44b06ef2ae7c7f
+plan.computeDigestHex(1000) 44f8354494a5ba03ba1792a8d3e9c534c47a9181980fde7a3f44b06ef2ae7c7f
+founding certificate {"baselineStableFrontier":{"1:probe-replica":0},"collectionId":"digest_probe","coordinatorKeyId":"key:probe-replica:v1","coordinatorReplicaId":"probe-replica","coordinatorSignature":"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","epochCertificateId":"cert:digest_probe:1","epochNumber":1,"memberBindings":{"probe-replica":{"authorKeyId":"key:probe-replica:v1","authorPublicKeyHex":"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","role":"WRITER_REPLICA","signingAlgorithm":"ECDSA_P256"}},"protocolVersion":"replicated.v3.3.1"}
+operation count 68
+operation digests 46ce34188ee24149d5dae7d9e08be64d8f6a99903bc0776c2545f4afb4ee00f2
+entries state a03dd566053b7c56a979e4a07b5c17fd7988ac55c9e96e0ea68b9bf922bb3821
+snapshot 0 canonical digest 277af388bce62a4071387f573bf8de7f6f80b0ceaae4da009810fd7a537c4549
+snapshot 0 boot digest 842f10dfbad6fa8e0d22f45008cb9cc28c43bfe7acbdf5bb7ed12f93baac5015

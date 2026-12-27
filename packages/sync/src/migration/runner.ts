@@ -7,12 +7,12 @@
  * Zero external dependencies.
  */
 
-import type { MigrationResult, MigrationRunner, MigrationStatus } from "../adapter/contract.js";
+import type { MigrationResult, MigrationRunner, MigrationStatus } from "../contracts.js";
 import type { StoreBackend } from "../storage/memory-backend.js";
 import { runTx11LegacyMigration } from "../storage/idb-tx.js";
 import { ReplicationEngine } from "../protocol/engine.js";
-import { commitCheckpoint } from "../protocol/snapshots.js";
-import { toIncarnationId } from "../protocol/apply.js";
+import { commitCheckpoint } from "../protocol/state/snapshots.js";
+import { toIncarnationId } from "../protocol/primitives.js";
 import {
   type CausalDot,
   type EntryStateRecord,

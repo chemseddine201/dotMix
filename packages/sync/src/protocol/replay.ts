@@ -2,7 +2,7 @@
  * @dotmix/sync — Offline Outbox Replay & Lossless Local State Cluster Export
  */
 
-import { canonicalizeValue, toIncarnationId, compareCausalDots } from "./apply.js";
+import { canonicalizeValue, toIncarnationId, compareCausalDots } from "./primitives.js";
 import type { LocalMutationPayloadInput } from "./allocate.js";
 import type {
   CausalDot,

@@ -1,144 +1,23 @@
 /**
  * @dotmix/compiler-semantic/directives/expr-helpers — ESTree expression normalization, bare-getter tracking, and directive import stripping.
+ *
+ * Expression normalization lives here; bare-getter tracking, directive import stripping and the
+ * script directive hints have their own modules, re-exported here so this import path keeps its names.
  */
 
-import * as ts from "typescript";
 import {
-  DIRECTIVES_IMPORT_PATH,
-  PERMISSIONS_IMPORT_PATH,
   deepFreeze,
   isESTreeNode,
-  type ComponentNode,
   type ESTreeNode,
   type EachBlockNode,
   type EachExtNode,
   type IfBlockNode
 } from "@dotmix/ast";
+import { collectShadowedForNode, markBareGetterIdents } from "./bare-getter-tracking.js";
 
-export interface DirectiveScriptHints {
-  readonly signalSetters: ReadonlySet<string>;
-  readonly formFieldsByVar: ReadonlyMap<string, ReadonlySet<string>>;
-}
-
-export function collectScriptDirectiveHints(ast: ComponentNode): DirectiveScriptHints {
-  const signalSetters = new Set<string>();
-  const formFieldsByVar = new Map<string, ReadonlySet<string>>();
-  if (!ast.script?.content) {
-    return { signalSetters, formFieldsByVar };
-  }
-  const sf = ts.createSourceFile(ast.span.file ?? "script.ts", ast.script.content, ts.ScriptTarget.Latest, true);
-  for (const stmt of sf.statements) {
-    if (!ts.isVariableStatement(stmt)) continue;
-    for (const decl of stmt.declarationList.declarations) {
-      if (!decl.initializer || !ts.isCallExpression(decl.initializer)) continue;
-      const calleeText = ts.isIdentifier(decl.initializer.expression) ? decl.initializer.expression.text : "";
-      if ((calleeText === "signal" || calleeText === "createSignal") && ts.isArrayBindingPattern(decl.name)) {
-        const setterElem = decl.name.elements[1];
-        if (setterElem && ts.isBindingElement(setterElem) && ts.isIdentifier(setterElem.name)) {
-          signalSetters.add(setterElem.name.text);
-        }
-      } else if (calleeText === "createForm" && ts.isIdentifier(decl.name)) {
-        const arg0 = decl.initializer.arguments[0];
-        if (arg0 && ts.isObjectLiteralExpression(arg0)) {
-          const fieldNames = new Set<string>();
-          const readPropName = (name: ts.PropertyName): string | undefined =>
-            ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : undefined;
-          const initialProp = arg0.properties.find((prop) => {
-            if (!ts.isPropertyAssignment(prop) && !ts.isShorthandPropertyAssignment(prop)) return false;
-            const propName = readPropName(prop.name);
-            return propName === "initialValues" || propName === "initial";
-          });
-          const sourceObj = initialProp
-            ? (ts.isPropertyAssignment(initialProp) && ts.isObjectLiteralExpression(initialProp.initializer)
-                ? initialProp.initializer
-                : undefined)
-            : arg0;
-          if (sourceObj) {
-            for (const prop of sourceObj.properties) {
-              if (!ts.isPropertyAssignment(prop) && !ts.isShorthandPropertyAssignment(prop)) continue;
-              const fieldName = readPropName(prop.name);
-              if (fieldName) fieldNames.add(fieldName);
-            }
-          }
-          if (fieldNames.size > 0) formFieldsByVar.set(decl.name.text, fieldNames);
-        }
-      }
-    }
-  }
-  return { signalSetters, formFieldsByVar };
-}
-import { collectPatternIdentifiers } from "../scope-analyzer.js";
-
-const BARE_GETTER_AST_MAP = new WeakMap<ESTreeNode, ReadonlySet<string>>();
-
-export function markBareGetterIdents(astNode: ESTreeNode, names: ReadonlySet<string>): void {
-  if (names.size > 0) {
-    BARE_GETTER_AST_MAP.set(astNode, names);
-  }
-}
-
-export function hasBareGetterRef(astNode: ESTreeNode): boolean {
-  return BARE_GETTER_AST_MAP.has(astNode);
-}
-
-export function getBareGetterIdents(astNode: ESTreeNode): ReadonlySet<string> | undefined {
-  return BARE_GETTER_AST_MAP.get(astNode);
-}
-
-const DIRECTIVE_RUNTIME_EXPORTS = new Set(["createAuth", "AuthProvider", "useAuth", "createKeepAlive", "createErrorBoundary"]);
-
-export function stripDirectiveImportsFromJs(jsCode: string, stripCanPermission: boolean, emptyFallback = ""): string {
-  if (!jsCode.trim()) return jsCode;
-  const sourceFile = ts.createSourceFile("strip.js", jsCode, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
-  const removals: Array<{ start: number; end: number; replacement: string }> = [];
-
-  for (const stmt of sourceFile.statements) {
-    if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
-    const specText = stmt.moduleSpecifier.text;
-    const isDirectivesModule = specText === DIRECTIVES_IMPORT_PATH;
-    const isPermissionsModule = stripCanPermission && specText === PERMISSIONS_IMPORT_PATH;
-    if (!isDirectivesModule && !isPermissionsModule) continue;
-
-    const bindings = stmt.importClause?.namedBindings;
-    if (!bindings || !ts.isNamedImports(bindings)) {
-      if (isDirectivesModule) removals.push({ start: stmt.getFullStart(), end: stmt.getEnd(), replacement: "" });
-      continue;
-    }
-
-    const remaining = bindings.elements.filter((specifier) => {
-      const importedName = (specifier.propertyName ?? specifier.name).text;
-      return isDirectivesModule
-        ? DIRECTIVE_RUNTIME_EXPORTS.has(importedName) || (!stripCanPermission && importedName === "Can")
-        : importedName !== "Can";
-    });
-    if (remaining.length === 0) removals.push({ start: stmt.getFullStart(), end: stmt.getEnd(), replacement: "" });
-    else if (remaining.length < bindings.elements.length) {
-      const keptSpecifiers = remaining.map((specifier) => specifier.getText(sourceFile)).join(", ");
-      removals.push({ start: bindings.getStart(sourceFile), end: bindings.getEnd(), replacement: `{ ${keptSpecifiers} }` });
-    }
-  }
-
-  if (removals.length === 0) return jsCode;
-  let output = jsCode;
-  for (let i = removals.length - 1; i >= 0; i--) {
-    const edit = removals[i]!;
-    output = output.slice(0, edit.start) + edit.replacement + output.slice(edit.end);
-  }
-  const trimmed = output.trim();
-  return trimmed.length === 0 ? emptyFallback : trimmed;
-}
-
-function collectShadowedForNode(node: ESTreeNode, shadowed: ReadonlySet<string>): ReadonlySet<string> {
-  if (node.type !== "ArrowFunctionExpression" && node.type !== "FunctionExpression") {
-    return shadowed;
-  }
-  const nextSet = new Set(shadowed);
-  const params = Array.isArray(node.params) ? (node.params as ESTreeNode[]) : [];
-  for (const paramNode of params) {
-    collectPatternIdentifiers(paramNode, nextSet);
-  }
-  return nextSet;
-}
+export * from "./script-directive-hints.js";
+export { markBareGetterIdents, hasBareGetterRef, getBareGetterIdents, transformWithBareGetters } from "./bare-getter-tracking.js";
+export * from "./directive-import-stripping.js";
 
 export function cloneAndRewriteAst(
   node: ESTreeNode,
@@ -341,67 +220,6 @@ function shiftAstNodeOffsets(
     return deepFreeze(nextRecord as unknown as ESTreeNode);
   }
   return visitShift(node);
-}
-
-export function transformWithBareGetters(
-  rawExpression: string,
-  expressionAst: ESTreeNode,
-  loopGetterMap: ReadonlyMap<string, string>
-): string {
-  const bareIdents = BARE_GETTER_AST_MAP.get(expressionAst);
-  if (!bareIdents || bareIdents.size === 0) {
-    return rawExpression;
-  }
-  const baseOffset = expressionAst.start ?? 0;
-
-  function emitWithBare(node: ESTreeNode, shadowed: ReadonlySet<string>): string {
-    const relStart = (node.start ?? baseOffset) - baseOffset;
-    const relEnd = (node.end ?? baseOffset + rawExpression.length) - baseOffset;
-    if (
-      node.type === "TSAsExpression" ||
-      node.type === "TSTypeAssertion" ||
-      node.type === "TSNonNullExpression" ||
-      node.type === "TSSatisfiesExpression"
-    ) {
-      const inner = node.expression as ESTreeNode | undefined;
-      if (inner) return emitWithBare(inner, shadowed);
-    }
-    if (node.type === "Identifier" && typeof node.name === "string") {
-      if (!shadowed.has(node.name) && loopGetterMap.has(node.name)) {
-        const getterName = loopGetterMap.get(node.name)!;
-        return bareIdents!.has(node.name) ? getterName : `${getterName}()`;
-      }
-      return rawExpression.slice(relStart, relEnd);
-    }
-    const nextShadowed = collectShadowedForNode(node, shadowed);
-    const replacements: Array<{ start: number; end: number; text: string }> = [];
-    for (const [propKey, propValue] of Object.entries(node)) {
-      if (propKey === "type" || propKey === "start" || propKey === "end" || propKey === "loc" || propKey === "range" || propKey === "typeAnnotation" || propKey === "typeParameters" || propKey === "returnType") continue;
-      if (node.type === "MemberExpression" && propKey === "property" && node.computed === false) continue;
-      if ((node.type === "Property" || node.type === "ObjectProperty") && propKey === "key" && node.computed === false && node.shorthand !== true) continue;
-      if (Array.isArray(propValue)) {
-        for (const elem of propValue) {
-          if (isESTreeNode(elem) && typeof elem.start === "number" && typeof elem.end === "number" && !elem.type.startsWith("TS")) {
-            replacements.push({ start: elem.start - baseOffset, end: elem.end - baseOffset, text: emitWithBare(elem, nextShadowed) });
-          }
-        }
-      } else if (isESTreeNode(propValue) && typeof propValue.start === "number" && typeof propValue.end === "number" && !propValue.type.startsWith("TS")) {
-        replacements.push({ start: propValue.start - baseOffset, end: propValue.end - baseOffset, text: emitWithBare(propValue, nextShadowed) });
-      }
-    }
-    if (replacements.length === 0) return rawExpression.slice(relStart, relEnd);
-    replacements.sort((left, right) => left.start - right.start);
-    let out = "";
-    let cursor = relStart;
-    for (const rep of replacements) {
-      if (rep.start < cursor || rep.end > relEnd) continue;
-      out += rawExpression.slice(cursor, rep.start) + rep.text;
-      cursor = rep.end;
-    }
-    return out + rawExpression.slice(cursor, relEnd);
-  }
-
-  return emitWithBare(expressionAst, new Set());
 }
 
 export function normalizePredicateToCanonicalArrow(

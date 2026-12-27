@@ -9,7 +9,7 @@
 import type { StoreBackend } from "../storage/memory-backend.js";
 import { IndexedDbStoreBackend } from "../storage/idb-tx.js";
 import { collectionDatabaseName } from "../storage/idb-schema.js";
-import { recoverFromStoreOnBoot } from "../storage/boot-recovery.js";
+import { recoverFromStoreOnBoot } from "../bootstrap/boot-recovery.js";
 import { deleteLegacyCollection } from "./legacy-source.js";
 import type { LegacyArchiveRecord } from "./types.js";
 

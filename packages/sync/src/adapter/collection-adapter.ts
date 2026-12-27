@@ -26,7 +26,7 @@ import type {
   MigrationRunner,
   OverlayHost,
   TransportHost,
-} from "./contract.js";
+} from "../contracts.js";
 import { DefaultOverlayHost } from "../overlay/host.js";
 import {
   buildMutationRecord, buildPendingIntent, createCompensatingAllocationInput,
@@ -39,7 +39,7 @@ import {
 import { processRemoteMutation } from "./remote-handler.js";
 import {
   createInitialTemporaryEngine, flushBatchOperations, flushBatchWithBackpressure, initializeAdapterStorage,
-} from "./storage-init.js";
+} from "../bootstrap/storage-init.js";
 
 let hasWarnedCompactDeprecation = false;
 

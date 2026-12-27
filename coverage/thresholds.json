@@ -1,0 +1,129 @@
+{
+  "packages": {
+    "sync": {
+      "mode": "gate",
+      "lines": 74,
+      "branches": 78,
+      "functions": 76,
+      "baseline": "74.40% lines, 78.30% branches, 76.53% functions on master 67bfd49 (Node 22.24, every sync test passing), rounded down"
+    },
+    "ast": {
+      "mode": "report",
+      "reason": "Report only until a baseline is measured with a full npm ci: without css-tree and happy-dom most compiler tests could not run, so the measured numbers are too low to gate on."
+    },
+    "diagnostics": {
+      "mode": "report",
+      "reason": "Report only until a baseline is measured with a full npm ci: without css-tree and happy-dom most compiler tests could not run, so the measured numbers are too low to gate on."
+    },
+    "compiler-frontend": {
+      "mode": "report",
+      "reason": "Report only until a baseline is measured with a full npm ci: without css-tree and happy-dom most compiler tests could not run, so the measured numbers are too low to gate on."
+    },
+    "compiler-semantic": {
+      "mode": "report",
+      "reason": "Report only until a baseline is measured with a full npm ci: without css-tree and happy-dom most compiler tests could not run, so the measured numbers are too low to gate on."
+    },
+    "compiler-codegen": {
+      "mode": "report",
+      "reason": "Report only until a baseline is measured with a full npm ci: without css-tree and happy-dom most compiler tests could not run, so the measured numbers are too low to gate on."
+    },
+    "compiler-css": {
+      "mode": "report",
+      "reason": "Report only until a baseline is measured with a full npm ci: without css-tree and happy-dom most compiler tests could not run, so the measured numbers are too low to gate on."
+    },
+    "compiler-ssr": {
+      "mode": "report",
+      "reason": "Report only until a baseline is measured with a full npm ci: without css-tree and happy-dom most compiler tests could not run, so the measured numbers are too low to gate on."
+    },
+    "cli": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "helpers": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "image": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "interop": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "language-server": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "router": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "runtime": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "sanitizer-dompurify": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "server-node": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "stream": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    },
+    "vite-plugin": {
+      "mode": "report",
+      "reason": "Classified as report only when the coverage check started requiring every package with sources to be classified; no gate until a baseline is measured with a full npm ci on the pinned Node."
+    }
+  },
+  "exclusions": [
+    {
+      "file": "packages/sync/src/adapter/contract.ts",
+      "reason": "Re-export-only module that keeps an old import path working after the sync split; it has no code of its own."
+    },
+    {
+      "file": "packages/sync/src/adapter/signing-key-store.ts",
+      "reason": "Re-export-only module that keeps an old import path working after the sync split; it has no code of its own."
+    },
+    {
+      "file": "packages/sync/src/adapter/storage-init.ts",
+      "reason": "Re-export-only module that keeps an old import path working after the sync split; it has no code of its own."
+    },
+    {
+      "file": "packages/sync/src/protocol/apply.ts",
+      "reason": "Re-export-only module that keeps an old import path working after the sync split; it has no code of its own."
+    },
+    {
+      "file": "packages/sync/src/protocol/dependency.ts",
+      "reason": "Re-export-only module that keeps an old import path working after the sync split; it has no code of its own."
+    },
+    {
+      "file": "packages/sync/src/protocol/equivocation.ts",
+      "reason": "Re-export-only module that keeps an old import path working after the sync split; it has no code of its own."
+    },
+    {
+      "file": "packages/sync/src/protocol/frontiers.ts",
+      "reason": "Re-export-only module that keeps an old import path working after the sync split; it has no code of its own."
+    },
+    {
+      "file": "packages/sync/src/protocol/migration.ts",
+      "reason": "Re-export-only module that keeps an old import path working after the sync split; it has no code of its own."
+    },
+    {
+      "file": "packages/sync/src/protocol/quarantine.ts",
+      "reason": "Re-export-only module that keeps an old import path working after the sync split; it has no code of its own."
+    },
+    {
+      "file": "packages/sync/src/protocol/snapshots.ts",
+      "reason": "Re-export-only module that keeps an old import path working after the sync split; it has no code of its own."
+    },
+    {
+      "file": "packages/sync/src/storage/boot-recovery.ts",
+      "reason": "Re-export-only module that keeps an old import path working after the sync split; it has no code of its own."
+    }
+  ]
+}

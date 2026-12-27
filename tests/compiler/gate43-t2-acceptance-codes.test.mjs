@@ -1,6 +1,5 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
 import {
   parse,
@@ -12,6 +11,7 @@ import {
 import {
   REPO_ROOT,
   collectC1Files,
+  readC1Source,
   loadC3Invalid,
   loadOracle
 } from "../fixtures/gate43/helpers.mjs";
@@ -46,7 +46,7 @@ describe("Gate 43 T2 — Acceptance & Diagnostic Code Parity (R8, R9)", () => {
     assert.strictEqual(files.length, oracle.counts.c1);
 
     for (const filePath of files) {
-      const source = fs.readFileSync(filePath, "utf8");
+      const source = readC1Source(filePath);
       const rel = path.relative(REPO_ROOT, filePath).split(path.sep).join("/");
       const expected = oracle.c1[rel];
       assert.ok(expected, `Missing oracle entry for C1 file: ${rel}`);

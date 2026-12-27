@@ -9,11 +9,8 @@ import {
   type AwaitBlockNode,
   type CanAnyBlockNode,
   type CannotBlockNode,
-  type ComponentCallNode,
   type ComponentNode,
   type ESTreeNode,
-  type EachBlockNode,
-  type EachExtNode,
   type EnvGateNode,
   type ForBlockNode,
   type GuestBlockNode,
@@ -24,24 +21,22 @@ import {
   type UnlessBlockNode
 } from "@dotmix/ast";
 import { DiagnosticCodes, type Diagnostic } from "@dotmix/diagnostics";
-import { buildCanonicalSkipStopFromControls, extractEachKeyBody, rewriteEachIndexInTemplateTree } from "./expr-each-helpers.js";
-import { normalizePredicateToCanonicalArrow } from "./expr-helpers.js";
+import { buildCanonicalSkipStopFromControls, rewriteEachIndexInTemplateTree } from "./expr-each-helpers.js";
 import { lowerExtendedDirectiveComponent } from "./lower-components-extended.js";
+import { lowerCanComponent } from "./lower-authorization.js";
+import { lowerSwitchComponent } from "./lower-switch.js";
 import {
   buildImportedDirectiveLookup,
   extractAttrExpression,
   extractChildRenderOrNodes,
   extractPropAsTemplateNodes,
   findAttr,
-  isNonWhitespaceText,
-  lowerCanComponent,
-  lowerSwitchComponent,
-  matchBranchComponent,
   pushDirectiveError,
   splitPrimaryAndElseChildren,
-  unpackArrayOrCommaExpressions,
-  type ImportedDirectiveTarget
-} from "./lower-components-shared.js";
+  unpackArrayOrCommaExpressions
+} from "./directive-component-reader.js";
+import { lowerIfComponent } from "./lower-conditionals.js";
+import { lowerEachComponent } from "./lower-loops.js";
 
 function extractStaticStringArray(expr: ESTreeNode | undefined): string[] | null {
   if (!expr) return null;
@@ -57,171 +52,6 @@ function extractStaticStringArray(expr: ESTreeNode | undefined): string[] | null
     return out.length > 0 ? out : null;
   }
   return null;
-}
-
-function lowerIfComponent(
-  node: ComponentCallNode,
-  lookup: ReadonlyMap<string, ImportedDirectiveTarget>,
-  diagnostics: Diagnostic[],
-  lowerList: (list: readonly TemplateNode[]) => readonly TemplateNode[]
-): TemplateNode {
-  const condSlice = extractAttrExpression(findAttr(node, "condition"), node.span);
-  if (!condSlice) {
-    pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<If>' requires a 'condition' prop.", node.span);
-    return node;
-  }
-  const primaryNodes: TemplateNode[] = [];
-  const elseIfBranches: Array<{ cond: ESTreeNode; raw: string; body: readonly TemplateNode[]; span: ComponentCallNode["span"] }> = [];
-  let elseNodes: readonly TemplateNode[] | null = null;
-
-  for (const child of node.children) {
-    const elseIfComp = matchBranchComponent(child, lookup, "ElseIf");
-    if (elseIfComp) {
-      if (elseNodes !== null) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_DIRECTIVE_BRANCH_ORDER, "'<ElseIf>' cannot appear after '<Else>'.", elseIfComp.span);
-        continue;
-      }
-      const subCond = extractAttrExpression(findAttr(elseIfComp, "condition"), elseIfComp.span);
-      if (!subCond) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<ElseIf>' requires a 'condition' prop.", elseIfComp.span);
-        continue;
-      }
-      elseIfBranches.push({ cond: subCond.expression, raw: subCond.raw, body: lowerList(elseIfComp.children), span: elseIfComp.span });
-      continue;
-    }
-    const elseComp = matchBranchComponent(child, lookup, "Else");
-    if (elseComp) {
-      if (elseNodes !== null) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_DIRECTIVE_BRANCH_ORDER, "Duplicate '<Else>' inside '<If>'.", elseComp.span);
-        continue;
-      }
-      elseNodes = lowerList(elseComp.children);
-      continue;
-    }
-    if ((elseIfBranches.length > 0 || elseNodes !== null) && isNonWhitespaceText(child)) {
-      pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_DIRECTIVE_BRANCH_ORDER, "Content cannot appear after '<ElseIf>' or '<Else>' inside '<If>'.", child.span);
-      continue;
-    }
-    primaryNodes.push(child);
-  }
-
-  let alternate: readonly TemplateNode[] | IfBlockNode | null = elseNodes;
-  for (let i = elseIfBranches.length - 1; i >= 0; i--) {
-    const branch = elseIfBranches[i]!;
-    alternate = deepFreeze({
-      type: "IfBlock",
-      form: "component",
-      condition: branch.cond,
-      rawCondition: branch.raw,
-      consequent: branch.body,
-      alternate,
-      span: branch.span
-    });
-  }
-
-  return deepFreeze({
-    type: "IfBlock",
-    form: "component",
-    condition: condSlice.expression,
-    rawCondition: condSlice.raw,
-    consequent: lowerList(primaryNodes),
-    alternate,
-    span: node.span
-  });
-}
-
-function lowerEachComponent(
-  node: ComponentCallNode,
-  lookup: ReadonlyMap<string, ImportedDirectiveTarget>,
-  diagnostics: Diagnostic[],
-  lowerList: (list: readonly TemplateNode[]) => readonly TemplateNode[]
-): TemplateNode {
-  const dataSlice = extractAttrExpression(findAttr(node, "data"), node.span);
-  if (!dataSlice) {
-    pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_PARSE_SYNTAX, "'<Each>' requires a 'data' prop.", node.span);
-    return node;
-  }
-  const renderSlice = extractAttrExpression(findAttr(node, "render"), node.span);
-  const asAttr = findAttr(node, "as");
-  const asPropName = asAttr?.type === "StaticAttribute" ? asAttr.value : null;
-  const fallbackProp = extractPropAsTemplateNodes(findAttr(node, "fallback"));
-  const skipSlice = extractAttrExpression(findAttr(node, "skip"), node.span);
-  const stopSlice = extractAttrExpression(findAttr(node, "stop"), node.span);
-  const keyPropSlice = extractAttrExpression(findAttr(node, "key"), node.span);
-
-  const primaryChildren: TemplateNode[] = [];
-  let emptyNodes: readonly TemplateNode[] = fallbackProp ? lowerList(fallbackProp.nodes) : deepFreeze([]);
-  let hasEmptyChild = false;
-
-  for (const child of node.children) {
-    const emptyComp = matchBranchComponent(child, lookup, "Empty");
-    if (emptyComp) {
-      if (hasEmptyChild) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_DIRECTIVE_BRANCH_ORDER, "Duplicate '<Empty>' inside '<Each>'.", emptyComp.span);
-        continue;
-      }
-      if (fallbackProp) {
-        pushDirectiveError(diagnostics, DiagnosticCodes.MIX_ERR_DIRECTIVE_ELSE_CONFLICT, "Cannot specify both 'fallback' prop and '<Empty>' child on '<Each>'.", emptyComp.span);
-      }
-      hasEmptyChild = true;
-      emptyNodes = lowerList(emptyComp.children);
-      continue;
-    }
-    primaryChildren.push(child);
-  }
-
-  const { params, nodes } = extractChildRenderOrNodes(primaryChildren, lowerList);
-  const itemIdentifier = params[0] ?? asPropName ?? "item";
-  const indexIdentifier = params[1] ?? null;
-  const normalizedChildren = rewriteEachIndexInTemplateTree(nodes, indexIdentifier);
-
-  const normalizedKey = keyPropSlice
-    ? extractEachKeyBody(keyPropSlice.expression, keyPropSlice.raw, itemIdentifier, indexIdentifier)
-    : null;
-  const keyExpr = normalizedKey
-    ? normalizedKey.expression
-    : deepFreeze({ type: "Identifier", name: itemIdentifier, start: node.span.start.offset, end: node.span.end.offset, range: [node.span.start.offset, node.span.end.offset] as const, loc: node.span });
-  const rawKeyExpr = normalizedKey ? normalizedKey.raw : itemIdentifier;
-  const explicitKey = keyPropSlice !== null;
-
-  if (!renderSlice && !skipSlice && !stopSlice && !hasEmptyChild && !fallbackProp) {
-    return deepFreeze({
-      type: "EachBlock",
-      form: "component",
-      collection: dataSlice.expression,
-      rawCollection: dataSlice.raw,
-      itemIdentifier,
-      indexIdentifier,
-      keyExpression: keyExpr,
-      rawKeyExpression: rawKeyExpr,
-      explicitKey,
-      children: normalizedChildren,
-      span: node.span
-    }) as EachBlockNode;
-  }
-
-  return createDirectiveNode<EachExtNode>({
-    type: "EachExtBlock",
-    form: "component",
-    collection: dataSlice.expression,
-    rawCollection: dataSlice.raw,
-    itemIdentifier,
-    indexIdentifier,
-    keyExpression: keyExpr,
-    rawKeyExpression: rawKeyExpr,
-    explicitKey,
-    controls: deepFreeze([]),
-    skipExpression: skipSlice ? skipSlice.expression : null,
-    rawSkipExpression: skipSlice ? normalizePredicateToCanonicalArrow(skipSlice.expression, skipSlice.raw) : null,
-    stopExpression: stopSlice ? stopSlice.expression : null,
-    rawStopExpression: stopSlice ? normalizePredicateToCanonicalArrow(stopSlice.expression, stopSlice.raw) : null,
-    renderComponent: renderSlice ? renderSlice.expression : null,
-    rawRenderComponent: renderSlice ? renderSlice.raw : null,
-    renderPropName: asPropName ?? (renderSlice ? "item" : null),
-    children: normalizedChildren,
-    empty: emptyNodes,
-    span: node.span
-  });
 }
 
 export function lowerDirectiveComponents(

@@ -12,22 +12,22 @@ import {
   recordQuarantine,
   bufferOutOfOrderOperation,
   blockStreamAndEvictSuccessors,
-} from "./quarantine.js";
+} from "./state/quarantine.js";
 import {
   exciseEquivocatedStream,
   rebuildEntriesState,
-} from "./equivocation.js";
+} from "./state/equivocation.js";
 import {
   evictDependencyBufferForEquivocatedStream,
   recordDurableOperation,
   drainTransitive,
-} from "./dependency.js";
+} from "./state/dependency.js";
+import { applyOperationToState } from "./state/apply.js";
 import {
-  applyOperationToState,
   toOperationKey,
   toOriginStreamKey,
   toIncarnationId,
-} from "./apply.js";
+} from "./primitives.js";
 import type {
   InTransactionContext,
   OperationDisposition,

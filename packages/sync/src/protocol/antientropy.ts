@@ -2,7 +2,7 @@
  * @dotmix/sync — Authenticated Anti-Entropy Range Pull Protocol
  */
 
-import { sha256Hex } from "./apply.js";
+import { sha256Hex } from "./primitives.js";
 import {
   computeOperationDigest,
   computeOperationSigningPayload,

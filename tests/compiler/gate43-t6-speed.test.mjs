@@ -5,7 +5,7 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import ts from "typescript";
 import { parse } from "../../packages/compiler-frontend/dist/index.js";
-import { REPO_ROOT, collectC1Files } from "../fixtures/gate43/helpers.mjs";
+import { REPO_ROOT, collectC1Files, readC1Source } from "../fixtures/gate43/helpers.mjs";
 
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
@@ -21,7 +21,7 @@ describe("Gate 43 T6 — Frontend Parse Speed Budget (R10)", () => {
     const files = collectC1Files();
     const sources = files.map((filePath) => ({
       filePath,
-      source: fs.readFileSync(filePath, "utf8")
+      source: readC1Source(filePath)
     }));
 
     function runA() {

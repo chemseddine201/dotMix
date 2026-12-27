@@ -1,0 +1,14 @@
+# Every text file uses LF line endings in the repository and in working trees on every OS,
+# so parser fixtures and hashes (tests/fixtures/gate43/oracle.json) see the same bytes everywhere.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.avif binary
+*.woff binary
+*.woff2 binary
+*.vsix binary

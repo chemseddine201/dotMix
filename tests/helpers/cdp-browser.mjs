@@ -9,14 +9,19 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { findInstalledBrowser } from "../../node_modules/@dotmix/cli/dist/browser/detector.js";
+import { browserSkip } from "./browser-requirement.mjs";
 
 /** The browser found the same way `mix test --browser` finds it (MIX_BROWSER_PATH, then the platform's usual install paths). */
 export const installedBrowserPath = findInstalledBrowser();
 
-/** `skip` option for suites that need a real browser: a reason when none is installed, otherwise false. */
-export const browserSkipReason = installedBrowserPath === null
-  ? "no Chromium-based browser installed (set MIX_BROWSER_PATH to run this suite)"
-  : false;
+/**
+ * `skip` option for suites that need a real browser: a reason when none is installed, otherwise false.
+ * With MIX_REQUIRE_BROWSER=1 a missing browser throws instead (see browser-requirement.mjs).
+ */
+export const browserSkipReason = browserSkip(
+  installedBrowserPath,
+  "no Chromium-based browser installed (set MIX_BROWSER_PATH to run this suite)"
+);
 
 export class CdpPage {
   constructor(browser, pageInfo, ws) {

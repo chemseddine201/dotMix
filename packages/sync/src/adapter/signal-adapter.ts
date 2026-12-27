@@ -8,7 +8,7 @@
 
 import { signal } from "@dotmix/runtime";
 import type { SyncSignalOptions, SyncStatus } from "../types.js";
-import type { ReplicatedSignalAdapter } from "./contract.js";
+import type { ReplicatedSignalAdapter } from "../contracts.js";
 import { createReplicatedCollectionAdapter } from "./collection-adapter.js";
 
 interface SingleValueItem<T> {

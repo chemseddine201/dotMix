@@ -11,7 +11,7 @@
  */
 
 import { generateKeyBetween } from "../crdt/fractional.js";
-import { toIncarnationId } from "../protocol/apply.js";
+import { toIncarnationId } from "../protocol/primitives.js";
 import type { CausalDot, EntryStateRecord, LamportStamp } from "../protocol/types.js";
 import type { LegacyV1MutationRecord } from "./types.js";
 

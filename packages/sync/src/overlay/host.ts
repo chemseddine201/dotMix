@@ -7,7 +7,7 @@
  */
 
 import { signal } from "@dotmix/runtime";
-import type { OverlayHost, OverlayReconciler, PendingIntent } from "../adapter/contract.js";
+import type { OverlayHost, OverlayReconciler, PendingIntent } from "../contracts.js";
 import { DefaultOverlayReconciler } from "./reconciler.js";
 
 export type OverlayChangeNotifier<T> = (effectiveItems: readonly T[]) => void;
