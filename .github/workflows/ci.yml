@@ -7,6 +7,12 @@ on:
   pull_request:
     branches: [ master ]
 
+env:
+  # Toolchain the coverage gate and the recorded baselines are measured with. The test matrix keeps one
+  # leg per supported Node major; every job prints the exact versions it ran with.
+  PINNED_NODE_VERSION: "24.22.1"
+  PINNED_NPM_VERSION: "10.9.4"
+
 jobs:
   test:
     name: Node ${{ matrix.node-version }} (${{ matrix.os }})
@@ -28,8 +34,14 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: npm
 
+      - name: Record toolchain
+        run: |
+          node --version
+          npm --version
+
       - name: Install dependencies
-        run: npm install
+        # Exactly the versions in package-lock.json; fails if the lockfile and package.json disagree.
+        run: npm ci
 
       - name: Build packages
         run: npm run build
@@ -37,15 +49,77 @@ jobs:
       - name: Run linter
         run: npm run lint
 
+      - name: Check package manifests against imports
+        run: npm run check:manifests
+
       - name: Run test suites
         # Each failed test is also reported as an annotation on the run.
         run: npm run test:ci
+        env:
+          # A real-browser suite that finds no Chromium fails instead of being skipped.
+          MIX_REQUIRE_BROWSER: "1"
 
       - name: Run performance and timing suites
         run: npm run test:perf
         env:
           # Shared 2-core runners are about twice as slow as a developer machine; budgets stay strict locally.
           MIX_PERF_BUDGET_SCALE: "2"
+          MIX_REQUIRE_BROWSER: "1"
 
       - name: Enforce bundle size budgets
         run: node tools/release/measure-size.mjs --check
+
+      - name: Size report (published tarball and per-entry user cost, report only)
+        if: always()
+        run: node tools/release/size-report.mjs
+
+  coverage:
+    # Records coverage of packages/** with Node's built-in test coverage, checks the per-package gates in
+    # coverage/thresholds.json (sync gated, compiler packages report only for now) and uploads the report.
+    name: Coverage report (ubuntu-latest, pinned Node)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          # The coverage ratchet reads coverage/thresholds.json at the merge base with origin/master.
+          fetch-depth: 0
+
+      - name: Setup Node.js ${{ env.PINNED_NODE_VERSION }}
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.PINNED_NODE_VERSION }}
+          cache: npm
+
+      - name: Pin npm ${{ env.PINNED_NPM_VERSION }} and check the toolchain
+        run: |
+          npm install --global "npm@${PINNED_NPM_VERSION}"
+          node --version
+          npm --version
+          test "$(node --version)" = "v${PINNED_NODE_VERSION}" || { echo "Node is $(node --version), pinned v${PINNED_NODE_VERSION}"; exit 1; }
+          test "$(npm --version)" = "${PINNED_NPM_VERSION}" || { echo "npm is $(npm --version), pinned ${PINNED_NPM_VERSION}"; exit 1; }
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build packages
+        run: npm run build
+
+      - name: Run test suites with coverage
+        run: npm run test:coverage
+        env:
+          MIX_REQUIRE_BROWSER: "1"
+
+      - name: Check per-package coverage gates
+        run: npm run coverage:check
+        env:
+          COVERAGE_RATCHET_REF: origin/master
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+          if-no-files-found: warn
