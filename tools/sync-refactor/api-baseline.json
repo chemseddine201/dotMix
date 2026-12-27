@@ -2,7 +2,7 @@
   "adapter/collection-adapter.js": {
     "ReplicatedCollectionAdapterImpl": {
       "kind": "function",
-      "source": "de15d1b233f7b1fd922293a9a0d4db749ed577ab5ff921b6ede20ebe19e11d63"
+      "source": "6eaa5634f1f3c064d094c4dda120f8f2342ff641144a188eb10b8f734f180872"
     },
     "createReplicatedCollectionAdapter": {
       "kind": "function",
@@ -48,7 +48,7 @@
     },
     "ReplicatedCollectionAdapterImpl": {
       "kind": "function",
-      "source": "de15d1b233f7b1fd922293a9a0d4db749ed577ab5ff921b6ede20ebe19e11d63"
+      "source": "6eaa5634f1f3c064d094c4dda120f8f2342ff641144a188eb10b8f734f180872"
     },
     "buildMutationRecord": {
       "kind": "function",
@@ -108,7 +108,7 @@
     },
     "processRemoteWireEnvelope": {
       "kind": "function",
-      "source": "39c4994408a86d3a0920f42fac632deb96411d36e655f8a122fd7dc97be420dc"
+      "source": "5a32eb4700959b9d4a2a3913f604dda8b4b1301a11642154b73820cc433b741e"
     },
     "resolveItemIdentifier": {
       "kind": "function",
@@ -156,7 +156,7 @@
     },
     "processRemoteWireEnvelope": {
       "kind": "function",
-      "source": "39c4994408a86d3a0920f42fac632deb96411d36e655f8a122fd7dc97be420dc"
+      "source": "5a32eb4700959b9d4a2a3913f604dda8b4b1301a11642154b73820cc433b741e"
     }
   },
   "adapter/signal-adapter.js": {
@@ -182,7 +182,7 @@
     },
     "flushBatchOperations": {
       "kind": "function",
-      "source": "e9761b4985478232617e8a1e42afe01ffda88cd2d3a1c7a7d3ad530845394665"
+      "source": "247676251e4a04800ed9221a451e109239af10b02a5e8eada68e5d193f1f6483"
     },
     "flushBatchWithBackpressure": {
       "kind": "function",
@@ -190,7 +190,7 @@
     },
     "initializeAdapterStorage": {
       "kind": "function",
-      "source": "6aad5bd930e61cf8247a0f66aff29e7ac766fbc7de08d077ef0b23f828b71af7"
+      "source": "4b4df4490b753aadecf37e51b65b8cd7759dfcd3b0b38f54765e9927f6821e6e"
     },
     "resolveStoreBackend": {
       "kind": "function",
@@ -290,11 +290,11 @@
     },
     "AuthenticatedWebSocketTransport": {
       "kind": "function",
-      "source": "99d5e86456c30ab5219e98462ff4f3cab9c7e19ac0b02b80064177dd8a253f2c"
+      "source": "75398654cd534292743224d80949311ecf3391bf1c7f04b02e4468b32144734d"
     },
     "BroadcastChannelSyncTransport": {
       "kind": "function",
-      "source": "29a52fb2bc9572c199647b1048353be7f5f801aa9eb6fc4c6eb3cc2c4ae4397c"
+      "source": "053dda944426cf80ed4d3438cbda6247985c55677a044b041a34528f65692437"
     },
     "BroadcastChannelTransport": {
       "kind": "function",
@@ -302,11 +302,11 @@
     },
     "D137CollectionAdapterImpl": {
       "kind": "function",
-      "source": "de15d1b233f7b1fd922293a9a0d4db749ed577ab5ff921b6ede20ebe19e11d63"
+      "source": "6eaa5634f1f3c064d094c4dda120f8f2342ff641144a188eb10b8f734f180872"
     },
     "D137Engine": {
       "kind": "function",
-      "source": "0b4b7f530cafb3d96ade7ae2eabdf5ffa2d05f9ec081b8e0293322a11aeeecb6"
+      "source": "efaf28063e3c020affc7f295d0442123cd6f23fb0bbf4a4cf0a18bff27a6259c"
     },
     "D137_V331_LIMITS": {
       "kind": "object",
@@ -338,7 +338,7 @@
     },
     "HttpSyncTransport": {
       "kind": "function",
-      "source": "51c9bd9f7384f559032c7543ba69f880a3a07fe12ef0b0b622df20fac347950a"
+      "source": "f4ff6643e95319edd468251dfac618e2ae963d5c3de5327b0bc115569829da9d"
     },
     "IndexedDbDriver": {
       "kind": "function",
@@ -382,11 +382,11 @@
     },
     "MultiTabCoordinator": {
       "kind": "function",
-      "source": "c66ddf2ce001eb588bbe860077a95b4e7143a51ad84e4b9fd29dad795e906797"
+      "source": "e93b0dc5e73a0af8e80d17974e3440ad742690bc5f46c7a6feddea37867e385a"
     },
     "OpfsDriver": {
       "kind": "function",
-      "source": "2fda3cfd01c43f8e20cb48f26723296dd791699da862c3b9ba030b9a73740bbb"
+      "source": "0c30d24ca409f5208dadf061b4ccdad82c71c461366d5bf9c3ec1986874f5e22"
     },
     "PROTOCOL_FAMILY_PREFIX": {
       "kind": "string",
@@ -410,11 +410,11 @@
     },
     "ReplicatedCollectionAdapterImpl": {
       "kind": "function",
-      "source": "de15d1b233f7b1fd922293a9a0d4db749ed577ab5ff921b6ede20ebe19e11d63"
+      "source": "6eaa5634f1f3c064d094c4dda120f8f2342ff641144a188eb10b8f734f180872"
     },
     "ReplicationEngine": {
       "kind": "function",
-      "source": "0b4b7f530cafb3d96ade7ae2eabdf5ffa2d05f9ec081b8e0293322a11aeeecb6"
+      "source": "efaf28063e3c020affc7f295d0442123cd6f23fb0bbf4a4cf0a18bff27a6259c"
     },
     "STORE_NAMES": {
       "kind": "object",
@@ -726,7 +726,7 @@
     },
     "executeEnableRemoteSync": {
       "kind": "function",
-      "source": "9f024d89a8ae51326c4052ade930fe000e694087f83ad6788de60f3417d017e2"
+      "source": "ddeea349e37bb432f3a497febebd9c7cf0cb1f4bd6bbb9be793b1530a5e58ed5"
     },
     "executeReplayPlan": {
       "kind": "function",
@@ -786,7 +786,7 @@
     },
     "ingestEpochTransitionCertificate": {
       "kind": "function",
-      "source": "9a1989b176c0b20eaab3a0b6484976f42d5884775466a828450535aeb0727913"
+      "source": "709b6f78c7018517d5816d6d69f0acc1f3ac6013e79c195adb4a24816226d4a5"
     },
     "ingestRemoteOperation": {
       "kind": "function",
@@ -866,7 +866,7 @@
     },
     "processRemoteWireEnvelope": {
       "kind": "function",
-      "source": "39c4994408a86d3a0920f42fac632deb96411d36e655f8a122fd7dc97be420dc"
+      "source": "5a32eb4700959b9d4a2a3913f604dda8b4b1301a11642154b73820cc433b741e"
     },
     "pruneRollingStreamDigests": {
       "kind": "function",
@@ -902,7 +902,7 @@
     },
     "recoverFromStoreOnBoot": {
       "kind": "function",
-      "source": "c09b0db994c43f73c706b594a567e31468f586ff9d0328db5be23f000fc70fd6"
+      "source": "052b46d60faadeb3b1339f258b4e3e246023270a40e370ccf0cb84ba45a47ee6"
     },
     "reqToPromise": {
       "kind": "function",
@@ -918,7 +918,7 @@
     },
     "resumeActivation": {
       "kind": "function",
-      "source": "c6127c1751ec21c4fd3beeb4d9cdfb66ddd7b13fa0b7697712a878b6302aa7d6"
+      "source": "e58e0fb62200826b928652e9b0fa50c261151d6f457664ab33ee3105bcfbdf04"
     },
     "revalidateFencingAndMembership": {
       "kind": "function",
@@ -990,11 +990,11 @@
     },
     "syncCollection": {
       "kind": "function",
-      "source": "83dc51ff7524cbf91e58c417a9a6b66fcb723e01142592d2dcc454166c98dd9c"
+      "source": "74cb7228e6b3cb605b32789e4be0060c417e2e53eba4c48634d8556619f743a5"
     },
     "syncSignal": {
       "kind": "function",
-      "source": "133f3e8190586ecf2306f52e8ed18ffd0ba7e1021b86073d2abe661e90ce7218"
+      "source": "335bfe73ddd8ea3793cb3767f03c8fb7b2e082ed909861dd4612c9b39575f965"
     },
     "toIncarnationId": {
       "kind": "function",
@@ -1022,7 +1022,7 @@
     },
     "validateEpochMembershipCertificate": {
       "kind": "function",
-      "source": "ee555e2fda2bb35bb159140c346c84d295ba2c178904a55a2d524bb4596c8335"
+      "source": "5398d6415d9df3fa6a2946eea78aeeea345171622ed59dfe0b4f81ecd5e4cefc"
     },
     "validateOperationSize": {
       "kind": "function",
@@ -1043,6 +1043,50 @@
     "visibleDigest": {
       "kind": "function",
       "source": "3edf5fcaf4caca17bdc4a96bdefc0914793ef29714f121351ac01d3a71a31ddf"
+    },
+    "checkCoordinatorTrust": {
+      "kind": "function",
+      "source": "5d1c44f3bdd79395f9a2542ca5515317e948f6817941436bc85cbded46353bf7"
+    },
+    "SYNC_TAB_READ_ONLY": {
+      "kind": "string",
+      "value": "1c26c5e65a9753963561f9279f97891913160361b962a652c48d17ed35df1c5a"
+    },
+    "createReadOnlyTabError": {
+      "kind": "function",
+      "source": "53dbff52326199c003ea3bed8ab3e180cc00520b66266bc1b05c31fa466dbc6d"
+    },
+    "defaultTabLockManager": {
+      "kind": "function",
+      "source": "cfb40e07e425b688f87f01ff36b79cd36a274ce60ec2f2b02d31156e08bdb0c1"
+    },
+    "electSharedStorePrimary": {
+      "kind": "function",
+      "source": "a5a023c179f4bc95e81cd2c621b793d14d68f2af53ac01454a3e3c9fd6a7d3bf"
+    },
+    "reportTransportError": {
+      "kind": "function",
+      "source": "3863aa9ddeb51445fa99e39c5a89f6ad1fcb3f48c8a82a0ce7cda13607f5ade4"
+    },
+    "runIsolatedListener": {
+      "kind": "function",
+      "source": "91ca8d053a0b111f3e351d94ea60936c87d55113b1d998e127ae96c7a533cf57"
+    },
+    "DEFAULT_BACKOFF_MAX_MILLISECONDS": {
+      "kind": "number",
+      "value": "891937cb335016e9c7074c3781dcb1364e0c660733a8889bbeae83e6aa759be6"
+    },
+    "backoffDelayMilliseconds": {
+      "kind": "function",
+      "source": "00068e743ed43955598165050807b4c3f5b0a39915ce63a24b2b8bbaa6b328e6"
+    },
+    "enforceQueueCap": {
+      "kind": "function",
+      "source": "b137238b0c758444d21aef4ff9c85e89de859e1157842d2c54dafec52ecba698"
+    },
+    "trimQueueToCap": {
+      "kind": "function",
+      "source": "f06549b4c26b04990c7b817182d788f7e04afdae8ed1191a0e6ced9c8110d070"
     }
   },
   "migration/finalize.js": {
@@ -1157,13 +1201,13 @@
   "primitives/syncCollection.js": {
     "syncCollection": {
       "kind": "function",
-      "source": "83dc51ff7524cbf91e58c417a9a6b66fcb723e01142592d2dcc454166c98dd9c"
+      "source": "74cb7228e6b3cb605b32789e4be0060c417e2e53eba4c48634d8556619f743a5"
     }
   },
   "primitives/syncSignal.js": {
     "syncSignal": {
       "kind": "function",
-      "source": "133f3e8190586ecf2306f52e8ed18ffd0ba7e1021b86073d2abe661e90ce7218"
+      "source": "335bfe73ddd8ea3793cb3767f03c8fb7b2e082ed909861dd4612c9b39575f965"
     }
   },
   "protocol/acks.js": {
@@ -1335,7 +1379,7 @@
     },
     "executeEnableRemoteSync": {
       "kind": "function",
-      "source": "9f024d89a8ae51326c4052ade930fe000e694087f83ad6788de60f3417d017e2"
+      "source": "ddeea349e37bb432f3a497febebd9c7cf0cb1f4bd6bbb9be793b1530a5e58ed5"
     },
     "executeSelfCertifiedEpochAdvance": {
       "kind": "function",
@@ -1343,7 +1387,7 @@
     },
     "ingestEpochTransitionCertificate": {
       "kind": "function",
-      "source": "9a1989b176c0b20eaab3a0b6484976f42d5884775466a828450535aeb0727913"
+      "source": "709b6f78c7018517d5816d6d69f0acc1f3ac6013e79c195adb4a24816226d4a5"
     },
     "installEpochCertificate": {
       "kind": "function",
@@ -1351,11 +1395,15 @@
     },
     "resumeActivation": {
       "kind": "function",
-      "source": "c6127c1751ec21c4fd3beeb4d9cdfb66ddd7b13fa0b7697712a878b6302aa7d6"
+      "source": "e58e0fb62200826b928652e9b0fa50c261151d6f457664ab33ee3105bcfbdf04"
     },
     "validateEpochMembershipCertificate": {
       "kind": "function",
-      "source": "ee555e2fda2bb35bb159140c346c84d295ba2c178904a55a2d524bb4596c8335"
+      "source": "5398d6415d9df3fa6a2946eea78aeeea345171622ed59dfe0b4f81ecd5e4cefc"
+    },
+    "checkCoordinatorTrust": {
+      "kind": "function",
+      "source": "5d1c44f3bdd79395f9a2542ca5515317e948f6817941436bc85cbded46353bf7"
     }
   },
   "protocol/dependency.js": {
@@ -1383,7 +1431,7 @@
   "protocol/engine.js": {
     "ReplicationEngine": {
       "kind": "function",
-      "source": "0b4b7f530cafb3d96ade7ae2eabdf5ffa2d05f9ec081b8e0293322a11aeeecb6"
+      "source": "efaf28063e3c020affc7f295d0442123cd6f23fb0bbf4a4cf0a18bff27a6259c"
     },
     "makeReactiveMeta": {
       "kind": "function",
@@ -1437,7 +1485,7 @@
     },
     "ReplicationEngine": {
       "kind": "function",
-      "source": "0b4b7f530cafb3d96ade7ae2eabdf5ffa2d05f9ec081b8e0293322a11aeeecb6"
+      "source": "efaf28063e3c020affc7f295d0442123cd6f23fb0bbf4a4cf0a18bff27a6259c"
     },
     "SYNC_PROTOCOL_LIMITS": {
       "kind": "object",
@@ -1581,7 +1629,7 @@
     },
     "executeEnableRemoteSync": {
       "kind": "function",
-      "source": "9f024d89a8ae51326c4052ade930fe000e694087f83ad6788de60f3417d017e2"
+      "source": "ddeea349e37bb432f3a497febebd9c7cf0cb1f4bd6bbb9be793b1530a5e58ed5"
     },
     "executeReplayPlan": {
       "kind": "function",
@@ -1609,7 +1657,7 @@
     },
     "ingestEpochTransitionCertificate": {
       "kind": "function",
-      "source": "9a1989b176c0b20eaab3a0b6484976f42d5884775466a828450535aeb0727913"
+      "source": "709b6f78c7018517d5816d6d69f0acc1f3ac6013e79c195adb4a24816226d4a5"
     },
     "ingestRemoteOperation": {
       "kind": "function",
@@ -1693,7 +1741,7 @@
     },
     "resumeActivation": {
       "kind": "function",
-      "source": "c6127c1751ec21c4fd3beeb4d9cdfb66ddd7b13fa0b7697712a878b6302aa7d6"
+      "source": "e58e0fb62200826b928652e9b0fa50c261151d6f457664ab33ee3105bcfbdf04"
     },
     "sha256Hex": {
       "kind": "function",
@@ -1725,7 +1773,7 @@
     },
     "validateEpochMembershipCertificate": {
       "kind": "function",
-      "source": "ee555e2fda2bb35bb159140c346c84d295ba2c178904a55a2d524bb4596c8335"
+      "source": "5398d6415d9df3fa6a2946eea78aeeea345171622ed59dfe0b4f81ecd5e4cefc"
     },
     "validateOperationSize": {
       "kind": "function",
@@ -1742,6 +1790,10 @@
     "visibleDigest": {
       "kind": "function",
       "source": "3edf5fcaf4caca17bdc4a96bdefc0914793ef29714f121351ac01d3a71a31ddf"
+    },
+    "checkCoordinatorTrust": {
+      "kind": "function",
+      "source": "5d1c44f3bdd79395f9a2542ca5515317e948f6817941436bc85cbded46353bf7"
     }
   },
   "protocol/ingest.js": {
@@ -1761,7 +1813,7 @@
     },
     "acquireOrRenewTabLease": {
       "kind": "function",
-      "source": "2e3a6d0d6bd50b642b1ed7a3b7db041cc004d8b977bcbb7ee70d06a48694eeb7"
+      "source": "3c8e7f7055483241d036369ba673f31d56debf8b7d9e47ea9d87d8e443fce742"
     },
     "assertActiveLeaseFencing": {
       "kind": "function",
@@ -1775,7 +1827,7 @@
     },
     "executeEnableRemoteSync": {
       "kind": "function",
-      "source": "9f024d89a8ae51326c4052ade930fe000e694087f83ad6788de60f3417d017e2"
+      "source": "ddeea349e37bb432f3a497febebd9c7cf0cb1f4bd6bbb9be793b1530a5e58ed5"
     },
     "executeSelfCertifiedEpochAdvance": {
       "kind": "function",
@@ -1783,7 +1835,7 @@
     },
     "ingestEpochTransitionCertificate": {
       "kind": "function",
-      "source": "9a1989b176c0b20eaab3a0b6484976f42d5884775466a828450535aeb0727913"
+      "source": "709b6f78c7018517d5816d6d69f0acc1f3ac6013e79c195adb4a24816226d4a5"
     },
     "installEpochCertificate": {
       "kind": "function",
@@ -1791,11 +1843,15 @@
     },
     "resumeActivation": {
       "kind": "function",
-      "source": "c6127c1751ec21c4fd3beeb4d9cdfb66ddd7b13fa0b7697712a878b6302aa7d6"
+      "source": "e58e0fb62200826b928652e9b0fa50c261151d6f457664ab33ee3105bcfbdf04"
     },
     "validateEpochMembershipCertificate": {
       "kind": "function",
-      "source": "ee555e2fda2bb35bb159140c346c84d295ba2c178904a55a2d524bb4596c8335"
+      "source": "5398d6415d9df3fa6a2946eea78aeeea345171622ed59dfe0b4f81ecd5e4cefc"
+    },
+    "checkCoordinatorTrust": {
+      "kind": "function",
+      "source": "5d1c44f3bdd79395f9a2542ca5515317e948f6817941436bc85cbded46353bf7"
     }
   },
   "protocol/limits.js": {
@@ -1837,7 +1893,7 @@
     },
     "validateEpochMembershipCertificate": {
       "kind": "function",
-      "source": "ee555e2fda2bb35bb159140c346c84d295ba2c178904a55a2d524bb4596c8335"
+      "source": "5398d6415d9df3fa6a2946eea78aeeea345171622ed59dfe0b4f81ecd5e4cefc"
     },
     "validateOperationSize": {
       "kind": "function",
@@ -1937,7 +1993,7 @@
     },
     "validateEpochMembershipCertificate": {
       "kind": "function",
-      "source": "ee555e2fda2bb35bb159140c346c84d295ba2c178904a55a2d524bb4596c8335"
+      "source": "5398d6415d9df3fa6a2946eea78aeeea345171622ed59dfe0b4f81ecd5e4cefc"
     },
     "validateOperationSize": {
       "kind": "function",
@@ -2007,7 +2063,7 @@
     },
     "recoverFromStoreOnBoot": {
       "kind": "function",
-      "source": "c09b0db994c43f73c706b594a567e31468f586ff9d0328db5be23f000fc70fd6"
+      "source": "052b46d60faadeb3b1339f258b4e3e246023270a40e370ccf0cb84ba45a47ee6"
     }
   },
   "storage/idb-schema.js": {
@@ -2127,7 +2183,7 @@
     },
     "recoverFromStoreOnBoot": {
       "kind": "function",
-      "source": "c09b0db994c43f73c706b594a567e31468f586ff9d0328db5be23f000fc70fd6"
+      "source": "052b46d60faadeb3b1339f258b4e3e246023270a40e370ccf0cb84ba45a47ee6"
     },
     "revalidateFencingAndMembership": {
       "kind": "function",
@@ -2297,7 +2353,7 @@
     },
     "recoverFromStoreOnBoot": {
       "kind": "function",
-      "source": "c09b0db994c43f73c706b594a567e31468f586ff9d0328db5be23f000fc70fd6"
+      "source": "052b46d60faadeb3b1339f258b4e3e246023270a40e370ccf0cb84ba45a47ee6"
     },
     "reqToPromise": {
       "kind": "function",
@@ -2385,13 +2441,13 @@
   "storage/opfs.js": {
     "OpfsDriver": {
       "kind": "function",
-      "source": "2fda3cfd01c43f8e20cb48f26723296dd791699da862c3b9ba030b9a73740bbb"
+      "source": "0c30d24ca409f5208dadf061b4ccdad82c71c461366d5bf9c3ec1986874f5e22"
     }
   },
   "transport/broadcast-transport.js": {
     "BroadcastChannelSyncTransport": {
       "kind": "function",
-      "source": "29a52fb2bc9572c199647b1048353be7f5f801aa9eb6fc4c6eb3cc2c4ae4397c"
+      "source": "053dda944426cf80ed4d3438cbda6247985c55677a044b041a34528f65692437"
     }
   },
   "transport/envelope.js": {
@@ -2407,25 +2463,25 @@
   "transport/http-transport.js": {
     "HttpSyncTransport": {
       "kind": "function",
-      "source": "51c9bd9f7384f559032c7543ba69f880a3a07fe12ef0b0b622df20fac347950a"
+      "source": "f4ff6643e95319edd468251dfac618e2ae963d5c3de5327b0bc115569829da9d"
     }
   },
   "transport/index.js": {
     "AuthenticatedWebSocketTransport": {
       "kind": "function",
-      "source": "99d5e86456c30ab5219e98462ff4f3cab9c7e19ac0b02b80064177dd8a253f2c"
+      "source": "75398654cd534292743224d80949311ecf3391bf1c7f04b02e4468b32144734d"
     },
     "BroadcastChannelSyncTransport": {
       "kind": "function",
-      "source": "29a52fb2bc9572c199647b1048353be7f5f801aa9eb6fc4c6eb3cc2c4ae4397c"
+      "source": "053dda944426cf80ed4d3438cbda6247985c55677a044b041a34528f65692437"
     },
     "HttpSyncTransport": {
       "kind": "function",
-      "source": "51c9bd9f7384f559032c7543ba69f880a3a07fe12ef0b0b622df20fac347950a"
+      "source": "f4ff6643e95319edd468251dfac618e2ae963d5c3de5327b0bc115569829da9d"
     },
     "MultiTabCoordinator": {
       "kind": "function",
-      "source": "c66ddf2ce001eb588bbe860077a95b4e7143a51ad84e4b9fd29dad795e906797"
+      "source": "e93b0dc5e73a0af8e80d17974e3440ad742690bc5f46c7a6feddea37867e385a"
     },
     "createBroadcastPrincipal": {
       "kind": "function",
@@ -2450,12 +2506,52 @@
     "verifyChannelPrincipal": {
       "kind": "function",
       "source": "b8db9680cf3ef74470fc7dc40f49b0bc213d627499e3533a7712e6ad5ae2934a"
+    },
+    "SYNC_TAB_READ_ONLY": {
+      "kind": "string",
+      "value": "1c26c5e65a9753963561f9279f97891913160361b962a652c48d17ed35df1c5a"
+    },
+    "createReadOnlyTabError": {
+      "kind": "function",
+      "source": "53dbff52326199c003ea3bed8ab3e180cc00520b66266bc1b05c31fa466dbc6d"
+    },
+    "defaultTabLockManager": {
+      "kind": "function",
+      "source": "cfb40e07e425b688f87f01ff36b79cd36a274ce60ec2f2b02d31156e08bdb0c1"
+    },
+    "electSharedStorePrimary": {
+      "kind": "function",
+      "source": "a5a023c179f4bc95e81cd2c621b793d14d68f2af53ac01454a3e3c9fd6a7d3bf"
+    },
+    "reportTransportError": {
+      "kind": "function",
+      "source": "3863aa9ddeb51445fa99e39c5a89f6ad1fcb3f48c8a82a0ce7cda13607f5ade4"
+    },
+    "runIsolatedListener": {
+      "kind": "function",
+      "source": "91ca8d053a0b111f3e351d94ea60936c87d55113b1d998e127ae96c7a533cf57"
+    },
+    "DEFAULT_BACKOFF_MAX_MILLISECONDS": {
+      "kind": "number",
+      "value": "891937cb335016e9c7074c3781dcb1364e0c660733a8889bbeae83e6aa759be6"
+    },
+    "backoffDelayMilliseconds": {
+      "kind": "function",
+      "source": "00068e743ed43955598165050807b4c3f5b0a39915ce63a24b2b8bbaa6b328e6"
+    },
+    "enforceQueueCap": {
+      "kind": "function",
+      "source": "b137238b0c758444d21aef4ff9c85e89de859e1157842d2c54dafec52ecba698"
+    },
+    "trimQueueToCap": {
+      "kind": "function",
+      "source": "f06549b4c26b04990c7b817182d788f7e04afdae8ed1191a0e6ced9c8110d070"
     }
   },
   "transport/multi-tab.js": {
     "MultiTabCoordinator": {
       "kind": "function",
-      "source": "c66ddf2ce001eb588bbe860077a95b4e7143a51ad84e4b9fd29dad795e906797"
+      "source": "e93b0dc5e73a0af8e80d17974e3440ad742690bc5f46c7a6feddea37867e385a"
     }
   },
   "transport/principal.js": {
@@ -2479,7 +2575,7 @@
   "transport/websocket-transport.js": {
     "AuthenticatedWebSocketTransport": {
       "kind": "function",
-      "source": "99d5e86456c30ab5219e98462ff4f3cab9c7e19ac0b02b80064177dd8a253f2c"
+      "source": "75398654cd534292743224d80949311ecf3391bf1c7f04b02e4468b32144734d"
     }
   },
   "types.js": {}

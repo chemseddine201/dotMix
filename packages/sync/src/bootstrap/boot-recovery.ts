@@ -187,8 +187,18 @@ export async function recoverFromStoreOnBoot(
     }
   }
 
+  // The replica's own id is in its persisted meta; the first member is only a fallback for a store
+  // without one (members are sorted, so it is often another replica's id).
+  const storedReplicaMeta = await backend.runTransaction(["replica_meta"], "readonly", (transaction) =>
+    transaction.get<Record<string, unknown>>("replica_meta", collectionId)
+  );
+  const storedReplicaId = storedReplicaMeta?.["replicaId"];
+  const ownReplicaId =
+    typeof storedReplicaId === "string" && acceptedSnapshot.epochCertificate.memberBindings[storedReplicaId]
+      ? storedReplicaId
+      : undefined;
   const selectedReplicaId =
-    explicitReplicaId ?? acceptedSnapshot.members[0] ?? "A";
+    explicitReplicaId ?? ownReplicaId ?? acceptedSnapshot.members[0] ?? "A";
   const memberBinding = acceptedSnapshot.epochCertificate.memberBindings[selectedReplicaId];
   const assignedAuthorKeyId = memberBinding?.authorKeyId ?? "key-default";
 
@@ -242,9 +252,7 @@ export async function recoverFromStoreOnBoot(
     );
 
   if (persistedReplicaMeta) {
-    if (typeof persistedReplicaMeta["authorKeyId"] === "string") {
-      reconstructedEngine.meta.authorKeyId = persistedReplicaMeta["authorKeyId"];
-    }
+    restoreReplicaState(reconstructedEngine, persistedReplicaMeta, selectedReplicaId);
     const persistedNextSequence = persistedReplicaMeta["nextLocalSequence"];
     if (
       typeof persistedNextSequence === "number" &&
@@ -368,6 +376,31 @@ const persistedRecordCaches = new WeakMap<ReplicationEngine, PersistedRecordCach
  * after the transaction succeeds, so a failed write (for example QuotaExceededError) is
  * retried in full by the next flush.
  */
+/**
+ * Restores the replica's own state from its persisted meta, only when the meta is this replica's:
+ * its key id, whether remote sync is on, the pinned coordinator and an activation still waiting for
+ * the coordinator's certificate.
+ */
+function restoreReplicaState(engine: ReplicationEngine, persisted: Record<string, unknown>, replicaId: string): void {
+  if (persisted["replicaId"] !== undefined && persisted["replicaId"] !== replicaId) return;
+  if (typeof persisted["authorKeyId"] === "string") engine.meta.authorKeyId = persisted["authorKeyId"];
+  if (persisted["remoteSyncEnabled"] === true) engine.meta.remoteSyncEnabled = true;
+  const anchor = persisted["trustedCoordinator"] as Record<string, unknown> | undefined;
+  if (
+    anchor && typeof anchor["coordinatorReplicaId"] === "string" &&
+    typeof anchor["coordinatorKeyId"] === "string" && typeof anchor["authorPublicKeyHex"] === "string"
+  ) {
+    engine.meta.trustedCoordinator = {
+      coordinatorReplicaId: anchor["coordinatorReplicaId"], coordinatorKeyId: anchor["coordinatorKeyId"],
+      authorPublicKeyHex: anchor["authorPublicKeyHex"],
+    };
+  }
+  const lifecycle = persisted["lifecycleState"];
+  if (lifecycle === "FOUNDING_SNAPSHOT_STAGED" || lifecycle === "COORDINATOR_ACCEPTANCE_PENDING") {
+    engine.meta.lifecycleState = lifecycle;
+  }
+}
+
 export async function persistEngineToStore(
   backend: StoreBackend,
   engine: ReplicationEngine

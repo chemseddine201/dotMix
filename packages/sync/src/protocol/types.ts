@@ -266,6 +266,8 @@ export interface ReplicaMetaRecord {
   activeSnapshotSeq: number;
   baselineSnapshotSeq?: number | undefined;
   remoteSyncEnabled: boolean;
+  /** The coordinator pinned out of band at activation (see protocol/coordinator-trust.ts). */
+  trustedCoordinator?: { readonly coordinatorReplicaId: ReplicaId; readonly coordinatorKeyId: string; readonly authorPublicKeyHex: string } | undefined;
   lifecycleState: LifecycleState;
   activeReplayPlan?: ReplayPlanRecord | undefined;
   leaseHolderTabId: string;

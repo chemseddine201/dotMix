@@ -21,6 +21,7 @@ import { getDefaultSyncEngine, SyncEngine } from "../engine/engine.js";
 import { IndexedDbDriver } from "../storage/indexeddb.js";
 import { OpfsDriver } from "../storage/opfs.js";
 import { createReplicatedCollectionAdapter } from "../adapter/collection-adapter.js";
+import { warnImplicitLegacyOpfs } from "../storage/opfs-notice.js";
 
 function resolveDriver(
   driverOpt: SyncDriver | "memory" | "indexeddb" | "opfs" | undefined,
@@ -62,6 +63,7 @@ export function syncCollection<T>(
   let selectedEngine = options.engine === "d137" ? "replicated" : options.engine;
   if (!selectedEngine) {
     selectedEngine = options.driver === "opfs" ? "legacy" : "replicated";
+    if (options.driver === "opfs") warnImplicitLegacyOpfs("syncCollection", key);
   }
   if (selectedEngine === "replicated") {
     return engine.getOrCreateCollection(key, () => createReplicatedCollectionAdapter<T>(options));

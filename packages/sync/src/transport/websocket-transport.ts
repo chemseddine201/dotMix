@@ -14,6 +14,9 @@ import {
 } from "./envelope.js";
 import { createWebSocketPrincipal } from "./principal.js";
 import type { StreamRangeRequest } from "../protocol/antientropy.js";
+import { enforceQueueCap, runIsolatedListener, type TransportErrorHandler } from "./transport-errors.js";
+import { SYNC_PROTOCOL_LIMITS } from "../protocol/limits.js";
+import { backoffDelayMilliseconds, DEFAULT_BACKOFF_MAX_MILLISECONDS, type BackoffPolicy } from "./backoff.js";
 
 export interface WebSocketTransportOptions {
   readonly serverWebSocketUrl?: string | undefined;
@@ -23,9 +26,17 @@ export interface WebSocketTransportOptions {
   readonly connectionIdentifier?: string | undefined;
   readonly reconnectIntervalMilliseconds?: number | undefined;
   readonly reconnectIntervalMs?: number | undefined;
+  /** Longest reconnect delay (default 30 s): the delay doubles from the interval up to this. */
+  readonly reconnectMaxMilliseconds?: number | undefined;
+  /** Jitter source in [0, 1), for tests (default Math.random). */
+  readonly backoffRandom?: (() => number) | undefined;
+  /** Most envelopes (and, separately, packets) held while disconnected (default SYNC_PROTOCOL_LIMITS.MAX_OUTBOX_OPS_SOFT_LIMIT). */
+  readonly maxQueuedEnvelopes?: number | undefined;
   readonly handshakeToken?: string | undefined;
   readonly getResumeRangeRequests?: (() => StreamRangeRequest[]) | undefined;
   readonly webSocketFactory?: ((targetUrl: string) => WebSocket) | undefined;
+  /** Receives a listener that threw or rejected (the other listeners still run). */
+  readonly onTransportError?: TransportErrorHandler | undefined;
 }
 
 export class AuthenticatedWebSocketTransport implements SyncChannel {
@@ -39,6 +50,10 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
   private readonly handshakeToken?: string | undefined;
   private readonly getResumeRangeRequests?: (() => StreamRangeRequest[]) | undefined;
   private readonly webSocketFactory?: ((targetUrl: string) => WebSocket) | undefined;
+  private readonly onTransportError?: TransportErrorHandler | undefined;
+  private readonly reconnectPolicy: BackoffPolicy;
+  private reconnectAttempts = 0;
+  private readonly maxQueuedEnvelopes: number;
 
   private activeWebSocket: WebSocket | null = null;
   private outgoingEnvelopeQueue: WireEnvelope[] = [];
@@ -63,6 +78,13 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
     this.handshakeToken = options.handshakeToken;
     this.getResumeRangeRequests = options.getResumeRangeRequests;
     this.webSocketFactory = options.webSocketFactory;
+    this.onTransportError = options.onTransportError;
+    this.maxQueuedEnvelopes = options.maxQueuedEnvelopes ?? SYNC_PROTOCOL_LIMITS.MAX_OUTBOX_OPS_SOFT_LIMIT;
+    this.reconnectPolicy = {
+      baseMilliseconds: this.reconnectIntervalMilliseconds,
+      maxMilliseconds: options.reconnectMaxMilliseconds ?? DEFAULT_BACKOFF_MAX_MILLISECONDS,
+      random: options.backoffRandom,
+    };
 
     this.setupSocket();
   }
@@ -81,6 +103,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
       this.activeWebSocket.send(JSON.stringify(packet));
     } else {
       this.outgoingPacketQueue.push(packet);
+      enforceQueueCap(this.outgoingPacketQueue, this.maxQueuedEnvelopes, "websocket", this.onTransportError);
     }
   }
 
@@ -95,6 +118,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
       this.activeWebSocket.send(JSON.stringify(envelope));
     } else {
       this.outgoingEnvelopeQueue.push(envelope);
+      enforceQueueCap(this.outgoingEnvelopeQueue, this.maxQueuedEnvelopes, "websocket", this.onTransportError);
     }
   }
 
@@ -163,6 +187,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
   }
 
   private handleSocketOpen(): void {
+    this.reconnectAttempts = 0;
     if (this.handshakeToken) {
       const handshakeEnvelope = createWireEnvelope(
         "serverAck",
@@ -237,11 +262,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
       if (decodeResult.ok) {
         const principal = this.getPrincipal();
         for (const listener of this.envelopeListeners) {
-          try {
-            void listener(decodeResult.value, principal);
-          } catch {
-            // Suppress unhandled listener error
-          }
+          runIsolatedListener(() => listener(decodeResult.value, principal), "websocket", this.onTransportError);
         }
         return;
       }
@@ -250,11 +271,7 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
       const candidatePacket = parsedJson as Partial<SyncPacket>;
       if (Array.isArray(candidatePacket.mutations) || Array.isArray(candidatePacket.acks)) {
         for (const handler of this.legacyPacketHandlers) {
-          try {
-            void handler(parsedJson as SyncPacket);
-          } catch {
-            // Suppress unhandled handler error
-          }
+          runIsolatedListener(() => handler(parsedJson as SyncPacket), "websocket", this.onTransportError);
         }
       }
     } catch {
@@ -268,11 +285,14 @@ export class AuthenticatedWebSocketTransport implements SyncChannel {
     this.scheduleReconnect();
   }
 
+  /** Reconnects with exponential backoff and jitter; a successful open resets the backoff. */
   private scheduleReconnect(): void {
     if (this.isClosed || this.reconnectTimer) return;
+    const delay = backoffDelayMilliseconds(this.reconnectAttempts, this.reconnectPolicy);
+    this.reconnectAttempts += 1;
     this.reconnectTimer = globalThis.setTimeout(() => {
       this.reconnectTimer = null;
       this.setupSocket();
-    }, this.reconnectIntervalMilliseconds);
+    }, delay);
   }
 }

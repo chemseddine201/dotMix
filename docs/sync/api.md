@@ -37,6 +37,7 @@ interface SyncCollection<T> {
   readonly pendingCount: () => number;
   readonly status: () => SyncStatus; // "synced" | "offline" | "syncing" | "error"
   readonly errorCode?: () => string | undefined;
+  readonly isReadOnly?: () => boolean; // true in a follower tab of a shared store (see 2.6)
   readonly ready: Promise<void>;
 
   // Synchronous item retrieval
@@ -61,7 +62,7 @@ interface SyncCollection<T> {
 |---|---|---|---|
 | `key` | `string` | `"default_collection"` | Unique collection storage and stream identifier. |
 | `engine` | `"replicated" \| "legacy"` | `"replicated"` | Replication engine selector. Defaults to replicated engine. |
-| `driver` | `"indexeddb" \| "memory" \| "opfs"` | `"indexeddb"` | Storage driver backend. OPFS is restricted to legacy engine in release 1. |
+| `driver` | `"indexeddb" \| "memory" \| "opfs"` | `"indexeddb"` | Storage driver backend. OPFS is restricted to the legacy engine in release 1: with no `engine`, `"opfs"` selects the legacy engine and prints a console warning (pass `engine: "legacy"` to choose it explicitly); with `engine: "replicated"` it is not persisted (status `"error"`, `SYNC_OPFS_NOT_SUPPORTED`) and also warns. |
 | `idField` | `keyof T \| ((item: T) => string)` | `"id"` | Property or resolver extracting the unique item identifier. |
 | `initialItems` | `readonly T[]` | `[]` | Seed records materialized synchronously on initial uninitialized startup. |
 | `syncEngine` | `SyncEngine` | Global Default | Custom or shared `SyncEngine` instance managing transports. |
@@ -92,6 +93,18 @@ Requires migration stage `checkpoint_committed` (already `finalized` returns `{ 
 ### 2.5 `errorCode()`
 
 On `engine: "replicated"` collections, `errorCode(): string | undefined` returns the `SYNC_*` code behind an `"error"` status: for example `SYNC_OPFS_NOT_SUPPORTED`, `SYNC_MIGRATION_FAILED` or `SYNC_STORAGE_QUOTA_EXCEEDED`. The value is `undefined` when there is no error.
+
+### 2.6 `isReadOnly()` and `SYNC_TAB_READ_ONLY`
+
+When several tabs open the same `engine: "replicated"` collection on one IndexedDB store, only the primary tab writes. In the others `isReadOnly()` returns `true` (it is reactive and turns `false` when the tab takes over), and every write rejects with an error whose `name` is `SyncReadOnlyTabError` and `code` is `SYNC_TAB_READ_ONLY`; no optimistic item is left behind. `enableRemoteSync` returns `{ ok: false, code: "SYNC_TAB_READ_ONLY" }`. Reads stay current. Collections on a private store (memory, or one store per tab) are never read-only.
+
+```typescript
+try {
+  await todos.insert(todo);
+} catch (error) {
+  if (error.code === "SYNC_TAB_READ_ONLY") showBanner("This tab is read-only; edit in the other tab.");
+}
+```
 
 ## 3. Behavior Changes & Architectural Deltas
 

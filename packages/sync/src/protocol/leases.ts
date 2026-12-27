@@ -49,7 +49,8 @@ export function acquireOrRenewTabLease(
   meta: TabLeaseMeta,
   callerTabId: string,
   currentWallMs: number,
-  observedContenderMonotonicStallMs: number
+  observedContenderMonotonicStallMs: number,
+  staleThresholdMs: number = SYNC_PROTOCOL_LIMITS.TAB_LEASE_TAKEOVER_STALE_MS
 ): { ok: boolean; fencingTerm: number; code?: string; detail?: string } {
   const currentLease = tabLeases.get(meta.collectionId);
 
@@ -78,7 +79,7 @@ export function acquireOrRenewTabLease(
     return { ok: true, fencingTerm: updated.leaseFencingTerm };
   }
 
-  if (observedContenderMonotonicStallMs >= SYNC_PROTOCOL_LIMITS.TAB_LEASE_TAKEOVER_STALE_MS) {
+  if (observedContenderMonotonicStallMs >= staleThresholdMs) {
     const nextFencingTerm = currentLease.leaseFencingTerm + 1;
     const takeoverRecord: TabLeaseRecord = {
       collectionId: meta.collectionId,

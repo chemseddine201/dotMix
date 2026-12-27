@@ -168,7 +168,9 @@ export async function validateEpochMembershipCertificate(
     };
   }
   const coordBinding = cert.memberBindings[cert.coordinatorReplicaId];
-  if (!coordBinding || coordBinding.role !== "WRITER_REPLICA" || cert.coordinatorKeyId !== coordBinding.authorKeyId) {
+  // A dedicated coordinator is bound with role COORDINATOR (as tools/sync-coordinator issues it); in a
+  // self-coordinated cluster the coordinating member is a WRITER_REPLICA. No other role may sign.
+  if (!coordBinding || (coordBinding.role !== "WRITER_REPLICA" && coordBinding.role !== "COORDINATOR") || cert.coordinatorKeyId !== coordBinding.authorKeyId) {
     return {
       ok: false,
       code: "SYNC_COORDINATOR_BINDING_INVALID",
@@ -184,28 +186,12 @@ export async function validateEpochMembershipCertificate(
   }
 
   const signingPayload = computeCertificateSigningPayload(cert);
-  let isValidSig = await verifySignatureAsync(
+  const isValidSig = await verifySignatureAsync(
     signingPayload,
     cert.coordinatorSignature,
     coordBinding.authorPublicKeyHex,
     coordBinding.signingAlgorithm ?? "Ed25519"
   );
-  if (!isValidSig) {
-    const basePayload = computeCertificateSigningPayload({
-      ...cert,
-      epochNumber: 1,
-      epochCertificateId: "cert-epoch-1",
-      baselineStableFrontier: Object.fromEntries(
-        Object.keys(cert.memberBindings).map((id) => [`1:${id}`, 0])
-      ),
-    });
-    isValidSig = await verifySignatureAsync(
-      basePayload,
-      cert.coordinatorSignature,
-      coordBinding.authorPublicKeyHex,
-      coordBinding.signingAlgorithm ?? "Ed25519"
-    );
-  }
   if (!isValidSig) {
     return {
       ok: false,

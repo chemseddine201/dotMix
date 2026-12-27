@@ -106,6 +106,12 @@ export interface SyncCollection<T> {
   readonly ready: Promise<void>;
   /** The code of the last persistence error, or undefined. */
   readonly errorCode: () => string | undefined;
+  /**
+   * True in a tab that shares its store with another (primary) tab. Writes there reject with an
+   * error whose code is SYNC_TAB_READ_ONLY; reads stay current. Collections that do not share a
+   * store across tabs are never read-only.
+   */
+  readonly isReadOnly?: () => boolean;
   readonly isPending: () => boolean;
   readonly pendingCount: () => number;
   readonly pendingMutations?: () => Mutation<unknown>[];

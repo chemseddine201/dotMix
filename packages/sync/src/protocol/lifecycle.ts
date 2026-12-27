@@ -3,12 +3,14 @@
  * Enforces Option A Risk D-1, Defect 7, Defect 8.
  */
 
+import { checkCoordinatorTrust, type CoordinatorTrustAnchor } from "./coordinator-trust.js";
 import { toIncarnationId } from "./primitives.js";
 import {
   computeCertificateSigningPayload,
   signPayloadAsync,
   verifySignatureAsync,
   validateEpochMembershipCertificate,
+  validateTransitionCertificateInvariants,
 } from "./preverify.js";
 import { planClusterExportReplay, executeReplayPlan } from "./replay.js";
 import {
@@ -27,6 +29,7 @@ import type {
 } from "./types.js";
 
 export { validateEpochMembershipCertificate };
+export { checkCoordinatorTrust, type CoordinatorTrustAnchor } from "./coordinator-trust.js";
 
 export function createInitialReplicaMeta(
   collectionId: string,
@@ -118,74 +121,9 @@ export async function ingestEpochTransitionCertificate(
       };
     }
 
-    // Risk D-1 (Permanent Case 2): Non-member check
-    if (!(engine.meta.replicaId in engine.meta.epochCertificate.memberBindings)) {
-      return {
-        ok: false,
-        code: "SYNC_CERTIFICATE_NOT_A_MEMBER",
-        detail: `Receiving replica ${engine.meta.replicaId} is not a member of current certificate`,
-      };
-    }
-
-    const currentCoordId = engine.meta.epochCertificate.coordinatorReplicaId;
-    const currentCoordBinding = engine.meta.epochCertificate.memberBindings[currentCoordId];
-
-    if (!currentCoordBinding || !cert.coordinatorSignature) {
-      return {
-        ok: false,
-        code: "SYNC_CERTIFICATE_SIGNATURE_INVALID",
-        detail: "Current coordinator binding missing or signature missing on transition certificate",
-      };
-    }
-
-    const signingPayload = computeCertificateSigningPayload(cert);
-    const isValidSig = await verifySignatureAsync(
-      signingPayload,
-      cert.coordinatorSignature,
-      currentCoordBinding.authorPublicKeyHex,
-      currentCoordBinding.signingAlgorithm ?? "Ed25519"
-    );
-
-    if (!isValidSig) {
-      return {
-        ok: false,
-        code: "SYNC_CERTIFICATE_SIGNATURE_INVALID",
-        detail: `Coordinator signature verification failed against current coordinator ${currentCoordId}`,
-      };
-    }
-
-    // G32-1 & Risk D-1 (Permanent Case 1): Monotonicity check on listed streams
-    for (const [streamKey, currentFloor] of Object.entries(engine.meta.epochCertificate.baselineStableFrontier)) {
-      if (!(streamKey in cert.baselineStableFrontier)) continue;
-      const newFloor = cert.baselineStableFrontier[streamKey] ?? 0;
-      if (newFloor < currentFloor) {
-        return {
-          ok: false,
-          code: "SYNC_CERTIFICATE_FLOOR_REGRESSION",
-          detail: `Baseline floor for stream ${streamKey} decreased from ${currentFloor} to ${newFloor}`,
-        };
-      }
-    }
-
-    // Readiness: new floor must be <= localDurableFrontier for every stream in new certificate
-    for (const [streamKey, newFloor] of Object.entries(cert.baselineStableFrontier)) {
-      const durable = engine.meta.frontiers.localDurableFrontier[streamKey] ?? 0;
-      if (newFloor > durable) {
-        return {
-          ok: false,
-          code: "SYNC_EPOCH_TRANSITION_NOT_READY",
-          detail: `Baseline floor ${newFloor} for stream ${streamKey} exceeds local durable frontier ${durable}`,
-        };
-      }
-      const currentFloor = engine.meta.epochCertificate.baselineStableFrontier[streamKey] ?? 0;
-      if (newFloor < currentFloor) {
-        return {
-          ok: false,
-          code: "SYNC_CERTIFICATE_FLOOR_REGRESSION",
-          detail: `Baseline floor for stream ${streamKey} decreased from ${currentFloor} to ${newFloor}`,
-        };
-      }
-    }
+    // Membership, current-coordinator signature, floor monotonicity and durable readiness.
+    const invariants = await validateTransitionCertificateInvariants(engine.meta, cert);
+    if (!invariants.ok) return { ok: false, code: invariants.code, detail: invariants.detail };
 
     const baselineSnap = commitBaselineSnapshot(
       engine.meta,
@@ -298,7 +236,8 @@ export async function executeEnableRemoteSync(
   engine: LifecycleEngineTarget,
   mode: "SEED_NEW_REMOTE_EPOCH" | "JOIN_EXISTING_REMOTE_CLUSTER",
   coordinatorCertOrRemoteSnapshot?: EpochMembershipCertificate | SnapshotRecord,
-  assignedReplicaId?: string
+  assignedReplicaId?: string,
+  trustedCoordinator?: CoordinatorTrustAnchor
 ): Promise<{ ok: boolean; code?: string | undefined; detail?: string | undefined }> {
   if (mode === "SEED_NEW_REMOTE_EPOCH") {
     engine.meta.lifecycleState = "FOUNDING_SNAPSHOT_STAGED";
@@ -310,8 +249,11 @@ export async function executeEnableRemoteSync(
       const foundingSnap = engine.snapshotsV2.get(engine.meta.activeSnapshotSeq);
       const valRes = await validateEpochMembershipCertificate(cert, engine.meta.collectionId, foundingSnap);
       if (!valRes.ok) return valRes;
+      const trustRes = checkCoordinatorTrust(engine, cert, trustedCoordinator);
+      if (!trustRes.ok) return trustRes;
 
       installEpochCertificate(engine.meta, cert);
+      if (trustedCoordinator) engine.meta.trustedCoordinator = trustedCoordinator;
       engine.meta.remoteSyncEnabled = true;
       engine.meta.lifecycleState = "ACTIVE";
       return { ok: true };
@@ -328,6 +270,11 @@ export async function executeEnableRemoteSync(
 
   const valCertRes = await validateEpochMembershipCertificate(remoteSnap.epochCertificate, engine.meta.collectionId, remoteSnap);
   if (!valCertRes.ok) return valCertRes;
+  // A join binds the joiner's own key below; the coordinator is checked when one is pinned.
+  if (trustedCoordinator ?? engine.meta.trustedCoordinator) {
+    const trustRes = checkCoordinatorTrust(engine, remoteSnap.epochCertificate, trustedCoordinator, { requireLocalBinding: false });
+    if (!trustRes.ok) return trustRes;
+  }
 
   const expectedSnapDigest = computeCanonicalSnapshotDigest(remoteSnap);
   if (remoteSnap.snapshotDigest !== expectedSnapDigest) {
@@ -408,6 +355,7 @@ export async function executeEnableRemoteSync(
     }
   }
   engine.meta.localLamport = Math.max(engine.meta.localLamport, maxLamport);
+  if (trustedCoordinator) engine.meta.trustedCoordinator = trustedCoordinator;
   engine.meta.remoteSyncEnabled = true;
   engine.meta.lifecycleState = "ACTIVE";
   engine.meta.activeReplayPlan = replayPlan;
@@ -420,7 +368,8 @@ export async function executeEnableRemoteSync(
 
 export async function resumeActivation(
   engine: LifecycleEngineTarget,
-  coordinatorCert?: EpochMembershipCertificate
+  coordinatorCert?: EpochMembershipCertificate,
+  trustedCoordinator?: CoordinatorTrustAnchor
 ): Promise<{ ok: boolean; code?: string | undefined; detail?: string | undefined }> {
   if (engine.meta.activeReplayPlan) {
     await executeReplayPlan(engine, engine.meta.activeReplayPlan);
@@ -435,7 +384,10 @@ export async function resumeActivation(
       const foundingSnap = engine.snapshotsV2.get(engine.meta.activeSnapshotSeq);
       const valRes = await validateEpochMembershipCertificate(coordinatorCert, engine.meta.collectionId, foundingSnap);
       if (!valRes.ok) return valRes;
+      const trustRes = checkCoordinatorTrust(engine, coordinatorCert, trustedCoordinator);
+      if (!trustRes.ok) return trustRes;
       installEpochCertificate(engine.meta, coordinatorCert);
+      if (trustedCoordinator) engine.meta.trustedCoordinator = trustedCoordinator;
       engine.meta.remoteSyncEnabled = true;
       engine.meta.lifecycleState = "ACTIVE";
       return { ok: true };

@@ -36,7 +36,12 @@ import {
   computeCommittedItems, detectConflictedExternalIds, findAllLiveEntries,
   findWinningLiveEntry, populateInitialEntries, resolveNeighborPositions,
 } from "./projection.js";
-import { processRemoteMutation } from "./remote-handler.js";
+import { bindToSyncEngine } from "./sync-engine-binding.js";
+import { DurableCommitQueue } from "./commit-queue.js";
+import type { TabAccess } from "../bootstrap/tab-access.js";
+import { createReadOnlyTabError } from "../transport/primary-election.js";
+import { enableAdapterRemoteSync, type RemoteSyncMode, type RemoteSyncOptions, type RemoteSyncOutcome } from "./remote-onboarding.js";
+import type { EpochMembershipCertificate, SnapshotRecord } from "../protocol/types.js";
 import {
   createInitialTemporaryEngine, flushBatchOperations, flushBatchWithBackpressure, initializeAdapterStorage,
 } from "../bootstrap/storage-init.js";
@@ -53,7 +58,10 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   private storeBackend?: StoreBackend | undefined;
   public isBackpressure: boolean = false;
   private multiTabCoordinator?: MultiTabCoordinator | undefined;
+  private ownsMultiTabCoordinator = false;
   private activeSyncChannel?: SyncChannel | undefined;
+  private detachChannel?: (() => void) | undefined;
+  private tabAccess?: TabAccess | undefined;
   private readonly boundSyncEngine?: SyncEngineType | undefined;
   private readonly unregisterSyncStore?: (() => void) | undefined;
   private readonly mutationHistory = new Map<string, RecordedMutationHistoryEntry<T>>();
@@ -61,17 +69,11 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
 
   private statusSignal = signal<SyncStatus>("synced");
   private errorCodeSignal = signal<string | undefined>(undefined);
+  private readOnlySignal = signal(false);
   private committedItemsSignal = signal<readonly T[]>([]);
   private sequenceCounter = 0;
 
-  // Microtask batching queue for async durable commits
-  private scheduledCommitQueue: Array<{
-    actionTask: () => Promise<ReplicableOperation | undefined>;
-    resolve: () => void;
-    reject: (err: unknown) => void;
-    intentId?: string | undefined;
-  }> = [];
-  private microtaskBatchScheduled = false;
+  private readonly commitQueue: DurableCommitQueue;
   private batchedTransactionCounter = 0;
 
   public get transactionCount(): number { return this.batchedTransactionCounter; }
@@ -85,37 +87,21 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     // Initial temporary engine so items() is immediately callable synchronously
     this.engineInstance = createInitialTemporaryEngine(collectionIdentifier, options.syncEngine);
 
-    if (options.syncEngine && typeof (options.syncEngine as { registerStore?: unknown }).registerStore === "function") {
-      this.boundSyncEngine = options.syncEngine as SyncEngineType;
-      this.unregisterSyncStore = (options.syncEngine as unknown as {
-        registerStore: (storeKey: string, handler: unknown) => () => void;
-      }).registerStore(collectionIdentifier, {
-        applyRemoteMutation: (remoteMutation: Mutation<unknown>): void => {
-          void processRemoteMutation(remoteMutation, this.engineInstance).then((outcome) => {
-            if (outcome.topologyError) {
-              this.statusSignal.set("error");
-              this.errorCodeSignal.set(outcome.topologyError);
-            } else if (outcome.accepted) {
-              this.committedItemsSignal.set(
-                computeCommittedItems(this.engineInstance.entriesState, this.options.idField)
-              );
-              if (this.storeBackend) {
-                void flushBatchOperations(
-                  this.engineInstance,
-                  this.storeBackend,
-                  this.activeSyncChannel,
-                  this.multiTabCoordinator,
-                  []
-                );
-              }
-            }
-          });
-        },
-        rollbackMutation: (mutationIdStr: string): void => this.rollback(mutationIdStr),
-        commitMutation: (mutationIdStr: string): void => this.overlayHost.removeIntent(mutationIdStr),
-        compact: (_ackWatermarkClock: number): number => this.compact(),
-      });
-    }
+    const binding = bindToSyncEngine(options.syncEngine, collectionIdentifier, {
+      getEngine: () => this.engineInstance,
+      onTopologyError: (code) => { this.statusSignal.set("error"); this.errorCodeSignal.set(code); },
+      onAccepted: () => {
+        this.committedItemsSignal.set(computeCommittedItems(this.engineInstance.entriesState, this.options.idField));
+        if (this.storeBackend) {
+          void flushBatchOperations(this.engineInstance, this.storeBackend, this.activeSyncChannel, this.multiTabCoordinator, []);
+        }
+      },
+      rollback: (mutationIdStr) => this.rollback(mutationIdStr),
+      commit: (mutationIdStr) => this.overlayHost.removeIntent(mutationIdStr),
+      compact: () => this.compact(),
+    });
+    this.boundSyncEngine = binding.boundSyncEngine;
+    this.unregisterSyncStore = binding.unregister;
 
     if (options.initialItems && options.initialItems.length > 0) {
       populateInitialEntries(
@@ -130,6 +116,26 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     }
 
     this.ready = this.bootStorageContext();
+    this.commitQueue = new DurableCommitQueue({
+      whenReady: () => this.ready,
+      assertWritable: () => this.tabAccess?.assertWritable(),
+      onRefused: (item) => {
+        if (!item.intentId) return;
+        this.overlayHost.removeIntent(item.intentId);
+        this.mutationHistory.delete(item.intentId);
+      },
+      countTransaction: () => { if (this.storeBackend) this.batchedTransactionCounter++; },
+      flush: (newlyCommittedOps) => flushBatchWithBackpressure(
+        this.engineInstance, this.storeBackend, this.activeSyncChannel, this.multiTabCoordinator, newlyCommittedOps,
+        () => { this.isBackpressure = true; this.statusSignal.set("error"); this.errorCodeSignal.set("SYNC_STORAGE_QUOTA_EXCEEDED"); }
+      ),
+      onFlushed: (batch) => {
+        // A successful durable flush ends the QuotaExceededError backpressure state.
+        if (this.isBackpressure) { this.isBackpressure = false; this.statusSignal.set("synced"); this.errorCodeSignal.set(undefined); }
+        this.committedItemsSignal.set(computeCommittedItems(this.engineInstance.entriesState, this.options.idField));
+        for (const item of batch) if (item.intentId) this.overlayHost.removeIntent(item.intentId);
+      },
+    });
   }
 
   private async bootStorageContext(): Promise<void> {
@@ -151,7 +157,15 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     this.storeBackend = storageContext.storeBackend;
     this.engineInstance = storageContext.engineInstance;
     this.multiTabCoordinator = storageContext.multiTabCoordinator;
+    this.ownsMultiTabCoordinator = storageContext.ownsMultiTabCoordinator === true;
     this.activeSyncChannel = storageContext.activeSyncChannel;
+    this.detachChannel = storageContext.detachChannel;
+    const tabAccess = storageContext.tabAccess;
+    if (tabAccess) {
+      this.tabAccess = tabAccess;
+      this.readOnlySignal.set(tabAccess.isReadOnly());
+      tabAccess.onChange(() => this.readOnlySignal.set(tabAccess.isReadOnly()));
+    }
 
     if (storageContext.initialErrorStatus) {
       this.statusSignal.set(storageContext.initialErrorStatus);
@@ -163,59 +177,15 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     );
   }
 
-  private scheduleDurableCommit(
-    actionTask: () => Promise<ReplicableOperation | undefined>,
-    intentId?: string
-  ): Promise<void> {
-    return new Promise<void>((resolve, reject) => {
-      this.scheduledCommitQueue.push({ actionTask, resolve, reject, intentId });
-
-      if (!this.microtaskBatchScheduled) {
-        this.microtaskBatchScheduled = true;
-        queueMicrotask(async () => {
-          this.microtaskBatchScheduled = false;
-          await this.ready;
-
-          const currentBatch = [...this.scheduledCommitQueue];
-          this.scheduledCommitQueue = [];
-          const newlyCommittedOps: ReplicableOperation[] = [];
-
-          for (const item of currentBatch) {
-            try {
-              const committedOp = await item.actionTask();
-              if (committedOp) newlyCommittedOps.push(committedOp);
-            } catch (executionError) {
-              item.reject(executionError);
-            }
-          }
-
-          if (this.storeBackend) {
-            this.batchedTransactionCounter++;
-          }
-
-          try {
-            await flushBatchWithBackpressure(
-              this.engineInstance, this.storeBackend, this.activeSyncChannel, this.multiTabCoordinator, newlyCommittedOps,
-              () => { this.isBackpressure = true; this.statusSignal.set("error"); this.errorCodeSignal.set("SYNC_STORAGE_QUOTA_EXCEEDED"); }
-            );
-            // A successful durable flush ends the QuotaExceededError backpressure state.
-            if (this.isBackpressure) { this.isBackpressure = false; this.statusSignal.set("synced"); this.errorCodeSignal.set(undefined); }
-            this.committedItemsSignal.set(computeCommittedItems(this.engineInstance.entriesState, this.options.idField));
-            for (const item of currentBatch) {
-              if (item.intentId) this.overlayHost.removeIntent(item.intentId);
-              item.resolve();
-            }
-          } catch (flushError: unknown) {
-            for (const item of currentBatch) item.reject(flushError);
-          }
-        });
-      }
-    });
+  private scheduleDurableCommit(actionTask: () => Promise<ReplicableOperation | undefined>, intentId?: string): Promise<void> {
+    return this.commitQueue.schedule(actionTask, intentId);
   }
 
   public readonly items = (): T[] => this.overlayHost.getEffectiveItems(this.committedItemsSignal());
   public readonly status = (): SyncStatus => (this.boundSyncEngine && this.boundSyncEngine.isOnline() === false) ? "offline" : (this.isPending() ? "syncing" : this.statusSignal());
   public readonly errorCode = (): string | undefined => this.errorCodeSignal();
+  /** True in a tab that shares its store with a primary tab: writes there reject with SYNC_TAB_READ_ONLY. */
+  public readonly isReadOnly = (): boolean => this.readOnlySignal();
   public readonly isPending = (): boolean => this.pendingCount() > 0;
   public readonly pendingCount = (): number => this.overlayHost.pendingIntents().length;
   public readonly pendingMutations = (): Mutation<unknown>[] => this.overlayHost.pendingIntents().map((pendingIntent) => pendingIntent.associatedMutation);
@@ -233,6 +203,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   }
 
   public async insert(itemToInsert: T, targetIndex?: number): Promise<Mutation<T>> {
+    this.refuseIfReadOnly();
     const externalIdentifier = resolveItemIdentifier(itemToInsert, this.options.idField);
     const effectiveItems = this.items();
     const computedTargetIndex = targetIndex !== undefined
@@ -283,6 +254,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   }
 
   public async update(itemIdentifier: string, partialUpdate: Partial<T>): Promise<Mutation<Partial<T>>> {
+    this.refuseIfReadOnly();
     const winningEntry = findWinningLiveEntry(this.engineInstance.entriesState, itemIdentifier);
     const recordedPriorFields: Record<string, unknown> = {};
 
@@ -329,6 +301,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   }
 
   public async delete(itemIdentifier: string): Promise<Mutation<string>> {
+    this.refuseIfReadOnly();
     const liveEntries = findAllLiveEntries(this.engineInstance.entriesState, itemIdentifier);
     const winningEntry = findWinningLiveEntry(this.engineInstance.entriesState, itemIdentifier);
     const recordedPriorFields: Record<string, unknown> = {};
@@ -371,6 +344,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   }
 
   public async reorder(fromIndex: number, toIndex: number): Promise<Mutation<unknown>> {
+    this.refuseIfReadOnly();
     const currentEffective = this.items();
     if (fromIndex < 0 || fromIndex >= currentEffective.length || toIndex < 0 || toIndex >= currentEffective.length) {
       throw new Error(`[syncCollection] Invalid fromIndex ${fromIndex}`);
@@ -433,6 +407,7 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
   }
 
   public async clear(): Promise<void> {
+    this.refuseIfReadOnly();
     const liveIncarnations = [...this.engineInstance.entriesState.values()]
       .filter((entryCandidate) => !entryCandidate.deleted)
       .map((entryCandidate) => entryCandidate.targetBirthDot);
@@ -456,6 +431,10 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     }, mutationRecord.idStr);
   }
 
+  private refuseIfReadOnly(): void {
+    if (this.readOnlySignal()) throw createReadOnlyTabError(this.engineInstance.meta.collectionId);
+  }
+
   public rollback(targetMutationIdStr?: string): void {
     if (targetMutationIdStr) {
       let historyEntry = this.mutationHistory.get(targetMutationIdStr);
@@ -469,10 +448,10 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
         const winning = findWinningLiveEntry(this.engineInstance.entriesState, historyEntry.targetExternalId);
         const compensatingInput = createCompensatingAllocationInput(historyEntry, winning);
         if (compensatingInput) {
-          void this.scheduleDurableCommit(async () => {
+          this.scheduleDurableCommit(async () => {
             const outcome = await this.engineInstance.allocateLocalMutation(compensatingInput);
             return outcome.ok ? outcome.op : undefined;
-          });
+          }).catch((error: unknown) => this.errorCodeSignal.set((error as { code?: string }).code ?? "SYNC_ROLLBACK_FAILED"));
         }
         this.overlayHost.removeIntent(foundKey);
         this.mutationHistory.delete(foundKey);
@@ -483,10 +462,28 @@ export class ReplicatedCollectionAdapterImpl<T> implements ReplicatedCollectionA
     this.committedItemsSignal.set(computeCommittedItems(this.engineInstance.entriesState, this.options.idField));
   }
 
+  /** Seeds or joins a coordinator's cluster (see remote-onboarding.ts); persists and sends the outbox. */
+  public async enableRemoteSync(
+    mode: RemoteSyncMode, certificateOrSnapshot?: EpochMembershipCertificate | SnapshotRecord, options?: RemoteSyncOptions
+  ): Promise<RemoteSyncOutcome> {
+    await this.ready;
+    try {
+      await this.tabAccess?.assertWritable();
+    } catch (error: unknown) {
+      return { ok: false, code: (error as { code?: string }).code, detail: String(error), sentOperations: 0 };
+    }
+    return enableAdapterRemoteSync({
+      engine: this.engineInstance, store: this.storeBackend, channel: this.activeSyncChannel,
+      refreshItems: () => this.committedItemsSignal.set(computeCommittedItems(this.engineInstance.entriesState, this.options.idField)),
+    }, mode, certificateOrSnapshot, options);
+  }
+
   public async close(): Promise<void> {
     await this.ready;
+    this.detachChannel?.();
+    this.tabAccess?.dispose();
     this.unregisterSyncStore?.();
-    this.multiTabCoordinator?.dispose();
+    if (this.ownsMultiTabCoordinator) this.multiTabCoordinator?.dispose();
     if (this.storeBackend) await this.storeBackend.close();
   }
 }

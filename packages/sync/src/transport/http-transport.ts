@@ -13,6 +13,9 @@ import {
 } from "./envelope.js";
 import { createHttpPrincipal } from "./principal.js";
 import type { StreamRangeRequest, StreamRangeResponse } from "../protocol/antientropy.js";
+import { enforceQueueCap, reportTransportError, runIsolatedListener, type TransportErrorHandler } from "./transport-errors.js";
+import { SYNC_PROTOCOL_LIMITS } from "../protocol/limits.js";
+import { backoffDelayMilliseconds, DEFAULT_BACKOFF_MAX_MILLISECONDS, type BackoffPolicy } from "./backoff.js";
 
 export interface HttpTransportOptions {
   readonly endpointUrl: string;
@@ -23,6 +26,16 @@ export interface HttpTransportOptions {
   readonly batchIntervalMilliseconds?: number | undefined;
   readonly customFetchFunction?: typeof fetch | undefined;
   readonly customHeaders?: Record<string, string> | undefined;
+  /** Receives a listener that threw or rejected, and failed sends (which are retried). */
+  readonly onTransportError?: TransportErrorHandler | undefined;
+  /** First retry delay after a failed batch (default 500 ms); it doubles up to retryMaxMilliseconds. */
+  readonly retryBaseMilliseconds?: number | undefined;
+  /** Longest retry delay (default 30 s). */
+  readonly retryMaxMilliseconds?: number | undefined;
+  /** Jitter source in [0, 1), for tests (default Math.random). */
+  readonly backoffRandom?: (() => number) | undefined;
+  /** Most envelopes held while the endpoint is unreachable (default SYNC_PROTOCOL_LIMITS.MAX_OUTBOX_OPS_SOFT_LIMIT). */
+  readonly maxQueuedEnvelopes?: number | undefined;
 }
 
 export class HttpSyncTransport implements SyncChannel {
@@ -36,6 +49,11 @@ export class HttpSyncTransport implements SyncChannel {
   private readonly batchIntervalMilliseconds: number;
   private readonly performFetch: typeof fetch;
   private readonly customHeaders: Record<string, string>;
+  private readonly onTransportError?: TransportErrorHandler | undefined;
+  private readonly retryPolicy: BackoffPolicy;
+  private retryTimer: unknown = null;
+  private failedAttempts = 0;
+  private readonly maxQueuedEnvelopes: number;
 
   private outgoingEnvelopes: WireEnvelope[] = [];
   private batchFlushTimer: unknown = null;
@@ -54,6 +72,13 @@ export class HttpSyncTransport implements SyncChannel {
     this.bearerSessionToken = options.bearerSessionToken;
     this.batchIntervalMilliseconds = options.batchIntervalMilliseconds ?? 50;
     this.customHeaders = options.customHeaders ?? {};
+    this.onTransportError = options.onTransportError;
+    this.maxQueuedEnvelopes = options.maxQueuedEnvelopes ?? SYNC_PROTOCOL_LIMITS.MAX_OUTBOX_OPS_SOFT_LIMIT;
+    this.retryPolicy = {
+      baseMilliseconds: options.retryBaseMilliseconds ?? 500,
+      maxMilliseconds: options.retryMaxMilliseconds ?? DEFAULT_BACKOFF_MAX_MILLISECONDS,
+      random: options.backoffRandom,
+    };
     this.performFetch =
       options.customFetchFunction ??
       (typeof fetch !== "undefined" ? fetch : (null as unknown as typeof fetch));
@@ -76,8 +101,10 @@ export class HttpSyncTransport implements SyncChannel {
   public async sendEnvelope(envelope: WireEnvelope): Promise<void> {
     if (this.isClosed) return;
     this.outgoingEnvelopes.push(envelope);
+    enforceQueueCap(this.outgoingEnvelopes, this.maxQueuedEnvelopes, "http", this.onTransportError);
 
-    if (!this.batchFlushTimer) {
+    // While a retry is pending the envelope waits for it, so an outage is not hammered per send.
+    if (!this.batchFlushTimer && !this.retryTimer) {
       this.batchFlushTimer = globalThis.setTimeout(() => {
         this.batchFlushTimer = null;
         void this.flushBatch();
@@ -95,16 +122,12 @@ export class HttpSyncTransport implements SyncChannel {
     try {
       const transmissionResult = await this.performFetch(`${this.endpointUrl}/envelope`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Mix-Session": this.serverSessionIdentifier,
-          ...(this.bearerSessionToken ? { Authorization: `Bearer ${this.bearerSessionToken}` } : {}),
-          ...this.customHeaders,
-        },
+        headers: this.requestHeaders(),
         body: JSON.stringify({ envelopes: envelopesToTransmit }),
       });
 
       if (transmissionResult.ok) {
+        this.failedAttempts = 0;
         const responseData = (await transmissionResult.json()) as { incomingEnvelopes?: unknown[] };
         if (responseData && Array.isArray(responseData.incomingEnvelopes)) {
           this.processIncomingEnvelopes(responseData.incomingEnvelopes);
@@ -112,11 +135,36 @@ export class HttpSyncTransport implements SyncChannel {
       } else {
         // Re-queue uncommitted envelopes upon transmission failure
         this.outgoingEnvelopes.unshift(...envelopesToTransmit);
+        this.scheduleRetry(`HTTP ${transmissionResult.status}`);
       }
-    } catch {
+    } catch (networkError) {
       // Re-queue uncommitted envelopes upon network failure
       this.outgoingEnvelopes.unshift(...envelopesToTransmit);
+      this.scheduleRetry(undefined, networkError);
     }
+  }
+
+  private scheduleRetry(detail: string | undefined, error?: unknown): void {
+    // Sends made during the failed request queued behind the re-queued batch.
+    enforceQueueCap(this.outgoingEnvelopes, this.maxQueuedEnvelopes, "http", this.onTransportError);
+    reportTransportError(this.onTransportError, { code: "SYNC_TRANSPORT_SEND_FAILED", transport: "http", error, detail });
+    if (this.isClosed || this.retryTimer) return;
+    const delay = backoffDelayMilliseconds(this.failedAttempts, this.retryPolicy);
+    this.failedAttempts += 1;
+    this.retryTimer = globalThis.setTimeout(() => {
+      this.retryTimer = null;
+      void this.flushBatch();
+    }, delay);
+  }
+
+  /** The headers every request carries: content type, session, bearer token, custom headers. */
+  private requestHeaders(): Record<string, string> {
+    return {
+      "Content-Type": "application/json",
+      "X-Mix-Session": this.serverSessionIdentifier,
+      ...(this.bearerSessionToken ? { Authorization: `Bearer ${this.bearerSessionToken}` } : {}),
+      ...this.customHeaders,
+    };
   }
 
   /**
@@ -130,11 +178,7 @@ export class HttpSyncTransport implements SyncChannel {
     try {
       const rangePullResult = await this.performFetch(`${this.endpointUrl}/range`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Mix-Session": this.serverSessionIdentifier,
-          ...this.customHeaders,
-        },
+        headers: this.requestHeaders(),
         body: JSON.stringify(rangeRequest),
       });
 
@@ -168,6 +212,10 @@ export class HttpSyncTransport implements SyncChannel {
       globalThis.clearTimeout(this.batchFlushTimer as ReturnType<typeof setTimeout>);
       this.batchFlushTimer = null;
     }
+    if (this.retryTimer) {
+      globalThis.clearTimeout(this.retryTimer as ReturnType<typeof setTimeout>);
+      this.retryTimer = null;
+    }
     this.outgoingEnvelopes = [];
     this.legacyPacketHandlers.clear();
     this.envelopeListeners.clear();
@@ -179,11 +227,7 @@ export class HttpSyncTransport implements SyncChannel {
       const decodeResult = decodeWireEnvelope(rawEnvelope);
       if (decodeResult.ok) {
         for (const listener of this.envelopeListeners) {
-          try {
-            void listener(decodeResult.value, principal);
-          } catch {
-            // Suppress unhandled listener error
-          }
+          runIsolatedListener(() => listener(decodeResult.value, principal), "http", this.onTransportError);
         }
       }
     }
@@ -194,10 +238,7 @@ export class HttpSyncTransport implements SyncChannel {
     try {
       await this.performFetch(targetUrl, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...this.customHeaders,
-        },
+        headers: this.requestHeaders(),
         body: JSON.stringify(jsonBody),
       });
     } catch {

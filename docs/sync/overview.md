@@ -102,9 +102,10 @@ Snapshots record a canonical SHA-256 digest of normalized state. During cold boo
 
 To ensure safe concurrent access from multiple browser tabs:
 
-1. **Leader Election:** Tabs elect a single primary writer tab using `BroadcastChannel` with time-bounded heartbeat leases (default 5,000 ms).
-2. **Monotonic Fencing Terms:** Every lease renewal increments a monotonic fencing term. Any write operation attempted under a stale fencing term is rejected immediately (`SYNC_FENCE_FAILED`), eliminating split-brain races.
-3. **Reactive Follower Refresh:** Follower tabs observe leader commits via broadcast notifications and refresh their in-memory state directly from IndexedDB.
+1. **Primary-only writes:** Tabs that share one IndexedDB store elect a single primary tab, and only that tab writes. Where the Web Locks API exists (`navigator.locks`, every current browser) the primary is the tab holding an exclusive lock named after the collection; the other tabs queue for it and the next one takes over when the primary closes. Without Web Locks, `BroadcastChannel` heartbeat leases decide, with a short settle period at boot (see `transport/primary-election.ts` for the remaining window in that fallback).
+2. **Read-only followers:** In every other tab `isReadOnly()` is `true` and `insert`, `update`, `delete`, `reorder`, `clear` and `enableRemoteSync` reject with a `SyncReadOnlyTabError` whose `code` is `SYNC_TAB_READ_ONLY`. Nothing is dropped silently; the application can tell the user the tab is read-only.
+3. **Monotonic Fencing Terms:** Every lease takeover increments a monotonic fencing term, and a tab that hears a newer term steps down. A follower that becomes primary reloads the store before its first write.
+4. **Reactive Follower Refresh:** Follower tabs observe the primary's commits (including operations it received from a remote transport) via broadcast notifications and refresh their in-memory state directly from IndexedDB. Followers do not ingest remote operations themselves.
 
 ---
 

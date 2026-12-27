@@ -9,7 +9,7 @@
 
 import type { SyncChannel, SyncCollectionOptions, SyncStatus } from "../types.js";
 import { ReplicationEngine } from "../protocol/engine.js";
-import type { ReplicableOperation, TransportChannelPrincipal } from "../protocol/types.js";
+import type { ReplicableOperation } from "../protocol/types.js";
 import { generateSigningKeyPair } from "../protocol/signing.js";
 import { type StoreBackend, MemoryStoreBackend } from "../storage/memory-backend.js";
 import { IndexedDbStoreBackend } from "../storage/idb-tx.js";
@@ -27,7 +27,15 @@ import {
   createSelfSignedFoundingCertificateAsync,
 } from "../protocol/founding-certificate.js";
 import { populateInitialEntries } from "../adapter/projection.js";
-import { processRemoteWireEnvelope } from "../adapter/remote-handler.js";
+import { attachRemoteChannel, sendWireEnvelope } from "./channel-wiring.js";
+import { createTabAccess, type TabAccess } from "./tab-access.js";
+import { warnReplicatedOpfsNotPersisted } from "../storage/opfs-notice.js";
+
+function randomSuffix(): string {
+  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID().slice(0, 8)
+    : Math.random().toString(36).slice(2, 10);
+}
 
 export function resolveStoreBackend(driverOption: unknown, collectionIdentifier: string): StoreBackend {
   if (
@@ -61,6 +69,12 @@ export interface AdapterStorageContext {
   initialErrorStatus?: SyncStatus | undefined;
   initialErrorCode?: string | undefined;
   diagnosticsController?: DiagnosticsController | undefined;
+  /** False when the coordinator belongs to the BroadcastChannel transport (the transport disposes it). */
+  ownsMultiTabCoordinator?: boolean | undefined;
+  /** Unsubscribes the replica from its channel (called on close). */
+  detachChannel?: (() => void) | undefined;
+  /** Present when the store is shared across tabs: only the primary tab may write. */
+  tabAccess?: TabAccess | undefined;
 }
 
 export function createInitialTemporaryEngine(
@@ -92,6 +106,7 @@ export async function initializeAdapterStorage<T>(
 
   // C4: OPFS persistence is legacy-engine only in release 1
   if (options.driver === "opfs") {
+    warnReplicatedOpfsNotPersisted(collectionIdentifier);
     return {
       storeBackend: new MemoryStoreBackend(),
       engineInstance: createInitialTemporaryEngine(collectionIdentifier, options.syncEngine),
@@ -204,69 +219,88 @@ export async function initializeAdapterStorage<T>(
     await saveSigningKey(store, collectionIdentifier, uniqueReplicaId, keyPair.privateKey);
   }
 
-  // B3: Multi-tab coordination
-  let multiTabCoordinator: MultiTabCoordinator | undefined;
-  if (typeof globalThis.BroadcastChannel !== "undefined") {
-    try {
-      const tabIdentifier = `tab_${activeEngine.meta.replicaId}_${Date.now()}`;
-      multiTabCoordinator = new MultiTabCoordinator({
-        collectionId: collectionIdentifier,
-        tabIdentifier,
-      });
-      multiTabCoordinator.onFollowerRefresh(async () => {
-        try {
-          const refreshResult = await recoverFromStoreOnBoot(store, collectionIdentifier);
-          if (refreshResult.ok && refreshResult.engine) {
-            const refreshedSigningKey = await loadSigningKey(
-              store,
-              collectionIdentifier,
-              refreshResult.engine.meta.replicaId
-            );
-            if (refreshedSigningKey) refreshResult.engine.authorPrivateKey = refreshedSigningKey;
-            onStoreRefresh(refreshResult.engine);
-          }
-        } catch {
-          // Ignore refresh race
-        }
-      });
-    } catch {
-      // Multi-tab not available in environment
-    }
-  }
+  // The engine the channel ingests into; a follower refresh replaces it.
+  let currentEngine = activeEngine;
 
   // C6 S1: Take channel strictly from options.syncEngine
   const candidateChannel =
     (options.syncEngine as unknown as { getChannel?: () => SyncChannel })?.getChannel?.() ??
     (options.syncEngine as unknown as { channel?: SyncChannel })?.channel;
 
+  // B3: Multi-tab coordination. A BroadcastChannel transport already runs a coordinator for this
+  // collection (its principals depend on that coordinator's lease), so it is reused rather than
+  // starting a second contender in the same tab. The lease is taken at boot and followers watch
+  // for a stalled primary; equal terms resolve by tab identifier (see transport/multi-tab.ts).
+  // Tabs share state only through an IndexedDB store; a memory store is private to its instance,
+  // so a follower refresh from it would reload nothing another tab wrote.
+  const sharesStoreAcrossTabs = store instanceof IndexedDbStoreBackend;
+  let multiTabCoordinator: MultiTabCoordinator | undefined;
+  let ownsMultiTabCoordinator = false;
+  const transportCoordinator = (candidateChannel as { coordinator?: unknown } | undefined)?.coordinator;
+  if (transportCoordinator instanceof MultiTabCoordinator && transportCoordinator.collectionId === collectionIdentifier) {
+    multiTabCoordinator = transportCoordinator;
+  } else if (sharesStoreAcrossTabs && typeof globalThis.BroadcastChannel !== "undefined") {
+    try {
+      const tabIdentifier = `tab_${activeEngine.meta.replicaId}_${Date.now()}_${randomSuffix()}`;
+      multiTabCoordinator = new MultiTabCoordinator({
+        collectionId: collectionIdentifier,
+        tabIdentifier,
+      });
+      ownsMultiTabCoordinator = true;
+    } catch {
+      // Multi-tab not available in environment
+    }
+  }
+  const reloadFromStore = async (): Promise<void> => {
+    const refreshResult = await recoverFromStoreOnBoot(store, collectionIdentifier);
+    if (refreshResult.ok && refreshResult.engine) {
+      const refreshedSigningKey = await loadSigningKey(store, collectionIdentifier, refreshResult.engine.meta.replicaId);
+      if (refreshedSigningKey) refreshResult.engine.authorPrivateKey = refreshedSigningKey;
+      currentEngine = refreshResult.engine;
+      onStoreRefresh(refreshResult.engine);
+    }
+  };
+  let tabAccess: TabAccess | undefined;
+  // Reloads run one after another. A follower refresh still running when the tab becomes primary
+  // would otherwise replace the engine after the promotion reload, under the new primary's writes.
+  let reloadChain: Promise<void> = Promise.resolve();
+  const queueReload = (followerOnly: boolean): Promise<void> =>
+    (reloadChain = reloadChain
+      .then(async () => {
+        if (followerOnly && tabAccess && !tabAccess.isReadOnly()) return; // the primary is the writer
+        await reloadFromStore();
+      })
+      .catch(() => undefined)); // Ignore refresh race
+  if (multiTabCoordinator && sharesStoreAcrossTabs) {
+    multiTabCoordinator.onFollowerRefresh(() => void queueReload(true));
+    // Only the primary tab writes to a shared store (see bootstrap/tab-access.ts).
+    tabAccess = await createTabAccess({
+      collectionId: collectionIdentifier, coordinator: multiTabCoordinator, elect: ownsMultiTabCoordinator,
+      reloadFromStore: () => queueReload(false),
+    });
+  } else if (multiTabCoordinator) {
+    multiTabCoordinator.acquirePrimaryLease();
+    multiTabCoordinator.startFollowerMonitoring();
+  }
+
   let activeSyncChannel: SyncChannel | undefined;
+  let detachChannel: (() => void) | undefined;
   if (candidateChannel) {
     activeSyncChannel = candidateChannel;
-    const receiveHandler = async (incomingPacket: unknown) => {
-      const candidateEnvelope =
-        (incomingPacket as { envelope?: unknown }).envelope ?? incomingPacket;
-      const channelPrincipal =
-        (candidateChannel as { principal?: TransportChannelPrincipal })?.principal ??
-        (incomingPacket as { principal?: TransportChannelPrincipal })?.principal;
-      const processingOutcome = await processRemoteWireEnvelope(
-        candidateEnvelope,
-        activeEngine,
-        channelPrincipal
-      );
-
-      if (processingOutcome.topologyError) {
-        onTopologyError(processingOutcome.topologyError);
-      } else if (processingOutcome.accepted) {
-        await persistEngineToStore(store, activeEngine);
-        await onRemoteMessageAccepted();
-      }
-    };
-
-    if (typeof candidateChannel.onReceive === "function") {
-      candidateChannel.onReceive(receiveHandler);
-    } else if (typeof (candidateChannel as { onMessage?: unknown }).onMessage === "function") {
-      (candidateChannel as unknown as { onMessage: (h: typeof receiveHandler) => void }).onMessage(receiveHandler);
-    }
+    detachChannel = attachRemoteChannel(candidateChannel, {
+      getEngine: () => currentEngine,
+      // A follower tab does not ingest: the primary persists what it receives and tells followers to reload.
+      accepts: tabAccess ? () => !tabAccess.isReadOnly() : undefined,
+      onProcessed: async (processingOutcome) => {
+        if (processingOutcome.topologyError) {
+          onTopologyError(processingOutcome.topologyError);
+        } else if (processingOutcome.accepted) {
+          await persistEngineToStore(store, currentEngine);
+          if (tabAccess) multiTabCoordinator?.broadcastPostCommitRefresh([]);
+          await onRemoteMessageAccepted();
+        }
+      },
+    });
   }
 
   const diagnosticsController = createDiagnosticsController(activeEngine);
@@ -275,8 +309,11 @@ export async function initializeAdapterStorage<T>(
     storeBackend: store,
     engineInstance: activeEngine,
     multiTabCoordinator,
+    ownsMultiTabCoordinator,
     activeSyncChannel,
+    detachChannel,
     diagnosticsController,
+    tabAccess,
   };
 }
 
@@ -306,11 +343,7 @@ export async function flushBatchOperations(
         committedOp
       );
       if (activeSyncChannel) {
-        await activeSyncChannel.send({
-          clientId: engineInstance.meta.replicaId,
-          mutations: [],
-          envelope: wireEnvelope,
-        });
+        await sendWireEnvelope(activeSyncChannel, engineInstance.meta.replicaId, wireEnvelope);
       }
     }
     if (multiTabCoordinator) {
