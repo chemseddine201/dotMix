@@ -207,7 +207,7 @@ for (const engine of ENGINES) {
       assert.ok(order.indexOf("A") > order.indexOf("D"), `item A was not the one moved: ${order.join(",")}`);
     });
 
-    it("rollback of a local mutation keeps concurrent remote mutations", { todo }, async () => {
+    it("rollback of a local mutation keeps concurrent remote mutations", async () => {
       const hub = new Hub();
       const a = client(hub, "c1", engine);
       const b = client(hub, "c2", engine);

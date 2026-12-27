@@ -169,3 +169,59 @@ export function mergeEntry<T>(local: RegisterEntry<T>, remote: RegisterEntry<T>)
   }
   return changed;
 }
+
+/** A copy of an entry's registers, for undoing one local operation later. */
+export function snapshotEntry<T>(entry: RegisterEntry<T> | undefined, id: string): RegisterEntry<T> {
+  const source = entry ? normalizeEntry(entry) : createPlaceholderEntry<T>(id);
+  return JSON.parse(JSON.stringify(source)) as RegisterEntry<T>;
+}
+
+/**
+ * Undoes one local operation: every register that this operation still owns (its id is
+ * `operationId`) goes back to its value before the operation; registers that a later operation,
+ * local or remote, has written since are left alone.
+ */
+export function undoOperation<T>(entry: RegisterEntry<T>, before: RegisterEntry<T>, operationId: MutationId): boolean {
+  const owns = (registerId: MutationId | undefined): boolean =>
+    registerId !== undefined && compareMutationIds(registerId, operationId) === 0;
+  let changed = false;
+  if (owns(entry.existenceId)) {
+    entry.deleted = before.deleted;
+    entry.existenceId = before.existenceId;
+    changed = true;
+  }
+  if (owns(entry.positionId)) {
+    entry.indexKey = before.indexKey;
+    entry.positionId = before.positionId;
+    changed = true;
+  }
+  if (owns(entry.valueId)) {
+    // Restore the previous full value, then keep the fields written after this operation.
+    const later = Object.entries(entry.fieldIds ?? {}).filter(([, fieldId]) => !owns(fieldId));
+    const current = isRecordValue(entry.value) ? (entry.value as Record<string, unknown>) : {};
+    entry.value = isRecordValue(before.value) ? ({ ...before.value } as T) : before.value;
+    entry.valueId = before.valueId;
+    entry.fieldIds = { ...(before.fieldIds ?? {}) };
+    if (isRecordValue(entry.value)) {
+      for (const [field, fieldId] of later) {
+        (entry.value as Record<string, unknown>)[field] = current[field];
+        entry.fieldIds[field] = fieldId;
+      }
+    }
+    changed = true;
+  } else if (isRecordValue(entry.value)) {
+    const value = entry.value as Record<string, unknown>;
+    const fieldIds = entry.fieldIds ?? {};
+    for (const [field, fieldId] of Object.entries(fieldIds)) {
+      if (!owns(fieldId)) continue;
+      const previousValue = isRecordValue(before.value) ? (before.value as Record<string, unknown>) : {};
+      if (field in previousValue) value[field] = previousValue[field];
+      else delete value[field];
+      const previousId = before.fieldIds?.[field];
+      if (previousId) fieldIds[field] = previousId;
+      else delete fieldIds[field];
+      changed = true;
+    }
+  }
+  return changed;
+}

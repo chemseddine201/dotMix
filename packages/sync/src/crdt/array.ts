@@ -17,6 +17,8 @@ import {
   createPlaceholderEntry,
   mergeEntry,
   normalizeEntry,
+  snapshotEntry,
+  undoOperation,
   type RegisterEntry,
 } from "./array-registers.js";
 
@@ -243,6 +245,20 @@ export class ReplicableArray<T> {
   /** Applies a move by the index key the moving replica chose (the same on every replica). */
   moveWithKey(id: string, indexKey: string, mutationId: MutationId): boolean {
     return applyPosition(this.entryFor(id), indexKey, mutationId);
+  }
+
+  /** A copy of one entry's registers, taken before a local operation so it can be undone. */
+  captureUndo(id: string): ArrayEntry<T> {
+    return snapshotEntry<T>(this.entries.get(id), id) as ArrayEntry<T>;
+  }
+
+  /**
+   * Undoes one local operation on one entry, keeping whatever other operations (for example
+   * concurrent remote ones) wrote to that entry or to any other entry since.
+   */
+  undo(id: string, before: ArrayEntry<T>, operationId: MutationId): boolean {
+    const entry = this.entries.get(id);
+    return entry ? undoOperation(normalizeEntry(entry), before, operationId) : false;
   }
 
   merge(remoteEntries: ArrayEntry<T>[]): { merged: number; rejectedStale: number } {
