@@ -164,7 +164,7 @@ for (const engine of ENGINES) {
   const todo = engine === "legacy" ? "known legacy defect; must pass on engine replicated" : false;
 
   describe(`legacy sync defects [engine=${engine}]`, () => {
-    it("concurrent updates to different fields both survive and converge", { todo }, async () => {
+    it("concurrent updates to different fields both survive and converge", async () => {
       const hub = new Hub();
       const a = client(hub, "c1", engine);
       const b = client(hub, "c2", engine);
@@ -179,7 +179,7 @@ for (const engine of ENGINES) {
       assert.deepStrictEqual(view(a), [{ id: "x", a: 1, b: 1 }], "a concurrent field update was lost");
     });
 
-    it("an update delivered before its insert is applied, not lost", { todo }, async () => {
+    it("an update delivered before its insert is applied, not lost", async () => {
       const hub = new Hub();
       const a = client(hub, "c1", engine);
       const b = client(hub, "c2", engine);

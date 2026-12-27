@@ -200,7 +200,7 @@
   "crdt/array.js": {
     "ReplicableArray": {
       "kind": "function",
-      "source": "9c6b7c7889cb70dabe9c9d9e1636cc93f335b451ea8d8626cc9a9e8ba20c0c59"
+      "source": "44aae97d4635886784a240826ad1daa8688bac15cf2f340cae52d67cff6028de"
     }
   },
   "crdt/clock.js": {
@@ -406,7 +406,7 @@
     },
     "ReplicableArray": {
       "kind": "function",
-      "source": "9c6b7c7889cb70dabe9c9d9e1636cc93f335b451ea8d8626cc9a9e8ba20c0c59"
+      "source": "44aae97d4635886784a240826ad1daa8688bac15cf2f340cae52d67cff6028de"
     },
     "ReplicatedCollectionAdapterImpl": {
       "kind": "function",

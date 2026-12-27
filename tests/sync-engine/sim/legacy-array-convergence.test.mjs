@@ -26,7 +26,12 @@ function applyRemote(replica, op) {
   if (op.kind === "insert") replica.array.insertWithKey(op.id, op.value, op.indexKey, op.mutationId);
   else if (op.kind === "update") replica.array.update(op.id, op.partial, op.mutationId);
   else if (op.kind === "delete") replica.array.delete(op.id, op.mutationId);
-  else if (op.kind === "move") replica.array.move(op.id, op.targetIndex, op.mutationId);
+  // A move carries the index key its author chose, as syncCollection's move payload does now; a move
+  // without one (an older peer's) falls back to the target index.
+  else if (op.kind === "move") {
+    if (typeof op.indexKey === "string") replica.array.moveWithKey(op.id, op.indexKey, op.mutationId);
+    else replica.array.move(op.id, op.targetIndex, op.mutationId);
+  }
 }
 
 /** One local edit chosen by the PRNG from what the replica currently sees. */
@@ -61,7 +66,7 @@ function localEdit(replica, prng, kinds, counter) {
     const target = pick();
     const targetIndex = Math.floor(prng() * visible.length);
     replica.array.move(target.id, targetIndex, mutationId);
-    op = { kind: "move", id: target.id, targetIndex, mutationId };
+    op = { kind: "move", id: target.id, targetIndex, indexKey: replica.array.getEntry(target.id).indexKey, mutationId };
   }
   op.key = `${replica.name}#${mutationId.sequence}`;
   op.deps = [...replica.seen];
@@ -135,12 +140,12 @@ describe(`legacy ReplicableArray convergence (${SEEDS} seeds, causal delivery, r
     assert.deepEqual(failures.map((failure) => failure.seed), [], JSON.stringify(failures[0], null, 1));
   });
 
-  it("converges when an update and a delete of one item are concurrent", { todo: "open finding: an update arriving on a tombstone is dropped, and a delete older than an applied update is dropped, so the outcome depends on arrival order" }, () => {
+  it("converges when an update and a delete of one item are concurrent", () => {
     const failures = failingSeeds({ kinds: ["append", "updateFull", "delete"] });
     assert.deepEqual(failures.map((failure) => failure.seed), []);
   });
 
-  it("gives the same result for a concurrent update and delete in either arrival order", { todo: "open finding: same as above, minimal two-replica case" }, () => {
+  it("gives the same result for a concurrent update and delete in either arrival order", () => {
     const make = () => {
       const array = new ReplicableArray();
       array.insertWithKey("x", { title: "t" }, "a0", { timestamp: 1, clientId: "a", sequence: 1 });
@@ -167,12 +172,12 @@ describe(`legacy ReplicableArray convergence (${SEEDS} seeds, causal delivery, r
     }
   });
 
-  it("converges with inserts at any position", { todo: "open finding: concurrent inserts at one position share an index key, and a later local insert between them throws" }, () => {
+  it("converges with inserts at any position", () => {
     const failures = failingSeeds({ kinds: ["insert", "updateFull"] });
     assert.deepEqual(failures.map((failure) => failure.seed), []);
   });
 
-  it("can insert between two items that were inserted concurrently at the same position", { todo: "open finding: generateKeyBetween throws on equal neighbour keys" }, () => {
+  it("can insert between two items that were inserted concurrently at the same position", () => {
     const a = new ReplicableArray();
     const b = new ReplicableArray();
     const x = a.insert("x", "X", { timestamp: 1, clientId: "a", sequence: 1 });
@@ -185,12 +190,12 @@ describe(`legacy ReplicableArray convergence (${SEEDS} seeds, causal delivery, r
     assert.deepEqual(a.toArray(), ["X", "Z", "Y"]);
   });
 
-  it("converges when concurrent updates change different fields of one item", { todo: "open finding: entry-level LWW drops a concurrent partial update that arrives after a newer one" }, () => {
+  it("converges when concurrent updates change different fields of one item", () => {
     const failures = failingSeeds({ kinds: ["append", "update"] });
     assert.deepEqual(failures.map((failure) => failure.seed), []);
   });
 
-  it("keeps both fields when two partial updates of one item arrive in either order", { todo: "open finding: minimal case of the partial-update loss" }, () => {
+  it("keeps both fields when two partial updates of one item arrive in either order", () => {
     const make = () => {
       const array = new ReplicableArray();
       array.insertWithKey("x", { title: "t", done: false }, "a0", { timestamp: 1, clientId: "a", sequence: 1 });
@@ -207,7 +212,7 @@ describe(`legacy ReplicableArray convergence (${SEEDS} seeds, causal delivery, r
     assert.deepEqual(reversed.toArray(), inOrder.toArray());
   });
 
-  it("converges with concurrent moves", { todo: "open finding: a remote move carries a target index, not an index key, so replicas compute different keys, and a later move between equal keys throws" }, () => {
+  it("converges with concurrent moves", () => {
     const failures = failingSeeds({ kinds: ["append", "updateFull", "move"] });
     assert.deepEqual(failures.map((failure) => failure.seed), []);
   });
