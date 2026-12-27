@@ -8,7 +8,6 @@ import { toIncarnationId } from "./primitives.js";
 import {
   computeCertificateSigningPayload,
   signPayloadAsync,
-  verifySignatureAsync,
   validateEpochMembershipCertificate,
   validateTransitionCertificateInvariants,
 } from "./preverify.js";
