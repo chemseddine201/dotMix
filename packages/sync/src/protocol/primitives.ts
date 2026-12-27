@@ -3,20 +3,9 @@
  * and the canonical value encoding used by the replicated state (moved verbatim from apply.ts).
  */
 
-import { sha256 } from "./sha256.js";
 import type { CausalDot, LamportStamp } from "./types.js";
 
-export function sha256Hex(utf8Str: string): string {
-  const bytes = sha256(utf8Str);
-  let hex = "";
-  for (let i = 0; i < bytes.length; i++) {
-    const b = bytes[i];
-    if (b !== undefined) {
-      hex += b.toString(16).padStart(2, "0");
-    }
-  }
-  return hex;
-}
+export { sha256Hex } from "./sha256.js";
 
 export function toIncarnationId(dot: CausalDot): string {
   return `${dot.epochNumber}:${dot.replicaId}:${dot.sequence}`;

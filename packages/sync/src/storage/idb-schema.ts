@@ -6,6 +6,8 @@
  * Zero external dependencies.
  */
 
+import { safeClone } from "./clone.js";
+
 export const DB_NAME = "dotmix_sync";
 /** The legacy engine's database. only reads it during migration. */
 export const LEGACY_DB_NAME = "mix_sync_db";
@@ -141,14 +143,6 @@ export async function openDatabase(
       reject(req.error ?? new Error("Failed to open IndexedDB"));
     };
   });
-}
-
-function safeClone<T>(itemToClone: T): T {
-  try {
-    return structuredClone(itemToClone);
-  } catch {
-    return JSON.parse(JSON.stringify(itemToClone)) as T;
-  }
 }
 
 /**

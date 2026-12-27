@@ -7,6 +7,7 @@
  * and S59/S91 boot recovery. Zero external dependencies.
  */
 
+import { safeClone } from "./clone.js";
 import {
   DB_NAME,
   openDatabase,
@@ -17,7 +18,6 @@ import {
   type StoreName,
 } from "./idb-schema.js";
 import type { CrashInjectionHook, StorageTransaction, StoreBackend } from "./memory-backend.js";
-import { sha256 } from "../protocol/sha256.js";
 
 // §5.2 Transaction Scope Matrix (Tx #1..#13)
 export const TX1_LOCAL_ALLOCATION_STORES = [
@@ -118,25 +118,7 @@ export const TX13_EQUIVOCATION_EXCISION_STORES = [
 /**
  * Computes synchronous hex-encoded SHA-256 digest without WebCrypto async ticks.
  */
-export function computeDigestSync(data: Uint8Array | string): string {
-  const bytes = sha256(data);
-  let hex = "";
-  for (let i = 0; i < bytes.length; i++) {
-    const b = bytes[i];
-    if (b !== undefined) {
-      hex += b.toString(16).padStart(2, "0");
-    }
-  }
-  return hex;
-}
-
-function safeClone<T>(itemToClone: T): T {
-  try {
-    return structuredClone(itemToClone);
-  } catch {
-    return JSON.parse(JSON.stringify(itemToClone)) as T;
-  }
-}
+export { sha256Hex as computeDigestSync } from "../protocol/sha256.js";
 
 export class IndexedDbStoreBackend implements StoreBackend {
   readonly name = "indexeddb";

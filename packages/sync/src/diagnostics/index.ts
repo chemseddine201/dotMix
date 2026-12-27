@@ -62,24 +62,6 @@ export class QuarantineInspector {
   public clearQuarantinedEntries(): void {
     this.engineInstance.quarantineJournal.clear();
   }
-
-  private sanitizePayload(operationRecord: unknown): string {
-    if (!operationRecord || typeof operationRecord !== 'object') {
-      return '';
-    }
-    const recordCandidate = operationRecord as Record<string, unknown>;
-    const summaryObject = {
-      kind: recordCandidate.kind,
-      replicaId: recordCandidate.replicaId,
-      seq: recordCandidate.seq,
-      externalId: recordCandidate.externalId
-    };
-    const serializedString = JSON.stringify(summaryObject);
-    if (serializedString.length > 80) {
-      return serializedString.slice(0, 77) + '...';
-    }
-    return serializedString;
-  }
 }
 
 export function createDiagnosticsController(engineInstance: ReplicationEngine): DiagnosticsController {

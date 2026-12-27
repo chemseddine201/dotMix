@@ -5,24 +5,13 @@
  * Zero external dependencies.
  */
 
-import { sha256 } from "../protocol/sha256.js";
 import type {
   LegacyV1EntryPayload,
   LegacyV1MutationRecord,
   V1MigrationPlan,
 } from "./types.js";
 
-export function computeDigestHex(payloadString: string): string {
-  const digestBytes = sha256(payloadString);
-  let hexString = "";
-  for (let index = 0; index < digestBytes.length; index++) {
-    const singleByte = digestBytes[index];
-    if (singleByte !== undefined) {
-      hexString += singleByte.toString(16).padStart(2, "0");
-    }
-  }
-  return hexString;
-}
+export { sha256Hex as computeDigestHex } from "../protocol/sha256.js";
 
 export function buildV1MigrationPlan(
   collectionId: string,

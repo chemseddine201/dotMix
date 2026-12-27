@@ -6,6 +6,7 @@
  * Zero external dependencies.
  */
 
+import { safeClone } from "./clone.js";
 import { STORE_NAMES, type StoreName } from "./idb-schema.js";
 
 export type CrashInjectionHook = (
@@ -37,14 +38,6 @@ export interface StoreBackend {
   ): Promise<T>;
   setCrashInjectionHook(hook?: CrashInjectionHook): void;
   clearCrashInjectionHook(): void;
-}
-
-function safeClone<T>(itemToClone: T): T {
-  try {
-    return structuredClone(itemToClone);
-  } catch {
-    return JSON.parse(JSON.stringify(itemToClone)) as T;
-  }
 }
 
 export class MemoryStoreBackend implements StoreBackend {
