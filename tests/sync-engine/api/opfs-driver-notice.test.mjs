@@ -1,3 +1,4 @@
+/* global console */
 // SY-8: driver "opfs" is not silent any more.
 // Before: driver "opfs" with no engine quietly selected the legacy engine (with its known
 // convergence defects), and engine "replicated" with driver "opfs" kept everything in memory with
