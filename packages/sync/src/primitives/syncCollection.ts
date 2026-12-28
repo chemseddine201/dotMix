@@ -41,7 +41,37 @@ function resolveDriver(
  * coalesce into one per macrotask. A pending save is flushed before another collection reads the
  * same driver and key, and on close, so no reader observes a stale snapshot through this module.
  */
-const pendingSnapshotFlushes = new WeakMap<SyncDriver, Map<string, () => void>>();
+const pendingSnapshotFlushes = new WeakMap<SyncDriver, Map<string, () => unknown>>();
+
+/**
+ * Every pending save, so none is lost when the page is hidden or closed (pagehide, visibilitychange
+ * to hidden) or the Node process is about to exit (beforeExit): the timer is unref'd and would not
+ * keep the process alive, and a page may never run it. A flush starts its driver write
+ * synchronously, inside the handler.
+ */
+const pendingSnapshotSaves = new Set<() => unknown>();
+let lifecycleHooked = false;
+
+function flushAllPendingSnapshots(): void {
+  for (const flush of Array.from(pendingSnapshotSaves)) flush();
+}
+
+function hookLifecycleFlush(): void {
+  if (lifecycleHooked) return;
+  lifecycleHooked = true;
+  const host = globalThis as {
+    addEventListener?: (type: string, listener: () => void) => void;
+    document?: { readonly visibilityState?: string };
+    process?: { on?: (event: string, listener: () => void) => unknown };
+  };
+  if (typeof host.addEventListener === "function") {
+    host.addEventListener("pagehide", flushAllPendingSnapshots);
+    host.addEventListener("visibilitychange", () => {
+      if (host.document?.visibilityState === "hidden") flushAllPendingSnapshots();
+    });
+  }
+  if (typeof host.process?.on === "function") host.process.on("beforeExit", flushAllPendingSnapshots);
+}
 
 function flushPendingSnapshot(driver: SyncDriver, key: string): void {
   pendingSnapshotFlushes.get(driver)?.get(key)?.();
@@ -116,18 +146,42 @@ export function syncCollection<T>(
     }
 
     let snapshotTimer: ReturnType<typeof setTimeout> | null = null;
-    function flushSnapshot(): void {
-      if (snapshotTimer === null) return;
+    // Writes for this key never overlap, so an older snapshot cannot land after a newer one; with no
+    // write in flight a flush calls the driver at once. The legacy engine reports no persistence
+    // errors: a failed write is dropped, never rethrown or left unhandled.
+    let snapshotWritesInFlight = 0;
+    let lastSnapshotWrite: Promise<void> = Promise.resolve();
+    function writeSnapshot(snapshot: ArrayEntry<T>[]): Promise<void> {
+      snapshotWritesInFlight += 1;
+      let write: Promise<unknown>;
+      try {
+        write = Promise.resolve(driver.setItem(key, snapshot));
+      } catch (error) {
+        write = Promise.reject(error);
+      }
+      return write.then(
+        () => { snapshotWritesInFlight -= 1; },
+        () => { snapshotWritesInFlight -= 1; }
+      );
+    }
+    function flushSnapshot(): Promise<void> {
+      if (snapshotTimer === null) return lastSnapshotWrite;
       clearTimeout(snapshotTimer);
       snapshotTimer = null;
+      pendingSnapshotSaves.delete(flushSnapshot);
       const byKey = pendingSnapshotFlushes.get(driver);
       if (byKey?.get(key) === flushSnapshot) byKey.delete(key);
-      void driver.setItem(key, crdtArray.toJSON());
+      const snapshot = crdtArray.toJSON();
+      lastSnapshotWrite =
+        snapshotWritesInFlight === 0 ? writeSnapshot(snapshot) : lastSnapshotWrite.then(() => writeSnapshot(snapshot));
+      return lastSnapshotWrite;
     }
     function saveSnapshot(): void {
       if (snapshotTimer !== null) return;
       snapshotTimer = setTimeout(flushSnapshot, 0);
       (snapshotTimer as { unref?: () => void }).unref?.();
+      hookLifecycleFlush();
+      pendingSnapshotSaves.add(flushSnapshot);
       let byKey = pendingSnapshotFlushes.get(driver);
       if (!byKey) {
         byKey = new Map();
@@ -383,7 +437,7 @@ export function syncCollection<T>(
       },
 
       async close(): Promise<void> {
-        flushSnapshot();
+        await flushSnapshot();
         await driver.close?.();
       },
     };
