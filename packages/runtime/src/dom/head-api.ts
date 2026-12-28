@@ -7,6 +7,7 @@ import {
   getCurrentOwner,
   onCleanup
 } from "../core/index.js";
+import { isForbiddenAttribute } from "./attributes.js";
 import type { HeadCollector } from "./directives/contract-types.js";
 import {
   computeLinkKey,
@@ -97,7 +98,7 @@ function syncElAttrs(el: Element, attrs: Readonly<Record<string, string>>, key: 
   }
   for (const name of toRemove) el.removeAttribute(name);
   for (const [k, v] of Object.entries(attrs)) {
-    if (el.getAttribute(k) !== v) el.setAttribute(k, v);
+    if (!isForbiddenAttribute(k) && el.getAttribute(k) !== v) el.setAttribute(k, v);
   }
   if (el.getAttribute("data-mix-head") !== key) {
     el.setAttribute("data-mix-head", key);
@@ -162,7 +163,7 @@ function syncAttrMap(
   map: Map<string, DomAttrBucket>,
   attrName: string
 ): void {
-  if (!target) return;
+  if (!target || isForbiddenAttribute(attrName)) return;
   const bucket = map.get(attrName);
   if (!bucket) return;
   const top = bucket.entries[bucket.entries.length - 1];

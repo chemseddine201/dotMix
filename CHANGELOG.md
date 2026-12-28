@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Security
+- Server rendering no longer writes an attribute whose name is not a valid
+  HTML attribute name (whitespace, control characters, quotes, `<`, `>`,
+  `/`, `=` or a backtick). A `{...spread}` or head-attribute object key such
+  as `"><img src=x onerror=alert(1)>` could inject markup into server HTML
+  (present since 0.5.0). The client runtime drops such a name with a
+  `MIX_SEC_HTML_CONTEXT` warning instead of throwing from `setAttribute` and
+  aborting the rest of the spread.
+- Inline event-handler attributes are blocked fail-closed again: every
+  `on` + letters name is dropped in the runtime and in server rendering,
+  except the inert `once`, `online` and `onboarding`. The 0.6.0 list of 125
+  known handlers let others through (`oncommand`, `onselectstart`,
+  `onwebkitanimationend`, `onbeforecopy`, `onfullscreenchange`, …).
+- Head attributes (`useHead` meta, link, `htmlAttrs` and `bodyAttrs`, the
+  `<head>` directive, the `@dotmix/server-node` head collector and static
+  page generation) now go through the same attribute policy as every other
+  element. `isForbiddenAttribute` also reports names that are not valid
+  HTML attribute names.
+
+### Fixed
+- Legacy-engine `syncCollection`: a pending snapshot save is written when
+  the page is hidden or closed (`pagehide`, `visibilitychange` to hidden),
+  when a Node process is about to exit, and before `close()` resolves, so a
+  change made just before is no longer lost. Saves stay coalesced. A failed
+  snapshot write no longer escapes as an unhandled rejection.
+- `mix dev` error overlay on Windows: a span file under the project root is
+  shown relative to the root even when the root or the file has no drive
+  letter or a lower-case one.
+
 ## [0.6.0] — 2026-12-27
 
 ### Changed

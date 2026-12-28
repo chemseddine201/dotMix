@@ -2,6 +2,7 @@
  * @dotmix/server-node/directives/head-stacks — SSR StackCollector, HeadCollector, and HTML/stream injection.
  */
 
+import { isForbiddenAttribute } from "@dotmix/runtime";
 import type { HeadCollector, HeadTagRecord, StackCollector } from "@dotmix/runtime";
 
 export type { HeadCollector, HeadTagRecord, StackCollector };
@@ -39,7 +40,8 @@ function escapeHtmlAttr(attributeValue: string): string {
 function formatAttributes(attrs: Readonly<Record<string, string>>): string {
   const parts: string[] = [];
   for (const [attrName, attrValue] of Object.entries(attrs)) {
-    parts.push(`${attrName}="${escapeHtmlAttr(attrValue)}"`);
+    // Invalid names, event handlers and srcdoc are never written (same rule as the runtime).
+    if (!isForbiddenAttribute(attrName)) parts.push(`${attrName}="${escapeHtmlAttr(attrValue)}"`);
   }
   return parts.join(" ");
 }

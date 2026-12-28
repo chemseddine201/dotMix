@@ -309,9 +309,14 @@ function resolveSpanFile(spanFile: unknown, fallback: string, rootDir: string): 
   if (typeof spanFile !== "string" || !spanFile) return fallback;
   const file = spanFile.replace(/\\/g, "/");
   const root = normalizeDriveLetter(path.resolve(rootDir)).replace(/\\/g, "/");
-  if (file === root) return fallback;
-  if (file.startsWith(`${root}/`)) return file.slice(root.length);
-  if (/^[A-Za-z]:\//.test(file) || file.startsWith("/")) return file;
+  if (/^[A-Za-z]:\//.test(file) || file.startsWith("/")) {
+    // Resolve the span file the same way as the root: on Windows a drive-less "/proj/x" becomes
+    // "D:/proj/x" like the root does, and the drive letter gets one casing on both sides.
+    const absolute = normalizeDriveLetter(path.resolve(spanFile)).replace(/\\/g, "/");
+    if (absolute === root) return fallback;
+    if (absolute.startsWith(`${root}/`)) return absolute.slice(root.length);
+    return file;
+  }
   const rel = file.replace(/^\.\//, "");
   // Basename only: attribute to the boundary's directory (sibling import).
   return rel.includes("/") ? `/${rel}` : fallback.slice(0, fallback.lastIndexOf("/") + 1) + rel;

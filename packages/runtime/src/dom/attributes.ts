@@ -53,41 +53,18 @@ export const URL_ATTRIBUTES = frozenSet([
 ]);
 
 /**
- * Real inline event-handler content attributes (HTML/SVG spec). Only these
- * `on*` names execute attacker-controlled script when set from a string;
- * other `on*`-prefixed names (`once`, `online`, `onboarding`, custom-element
- * attributes) are inert and allowed.
+ * Inline event-handler content attributes are blocked fail-closed: every `on` + ASCII letters name
+ * is treated as a handler, because the platform keeps adding handlers (oncommand,
+ * onscrollsnapchange, vendor-prefixed ones) and a list of known names lets each new one through.
+ * The few on-prefixed names below are not handlers and stay allowed; names such as `on-custom` or
+ * `on:click` never match the pattern. The SSR preamble in @dotmix/compiler-ssr uses the same rule.
  */
-const EVENT_HANDLER_ATTRIBUTES = frozenSet([
-  "onabort", "onactivate", "onafterprint", "onanimationcancel",
-  "onanimationend", "onanimationiteration", "onanimationstart", "onauxclick",
-  "onbeforeinput", "onbeforematch", "onbeforeprint", "onbeforetoggle",
-  "onbeforeunload", "onbeforexrselect", "onbegin", "onblur", "oncancel",
-  "oncanplay", "oncanplaythrough", "onchange", "onclick", "onclose",
-  "oncontentvisibilityautostatechange", "oncontextlost", "oncontextmenu",
-  "oncontextrestored", "oncopy", "oncuechange", "oncut", "ondblclick",
-  "ondrag", "ondragend", "ondragenter", "ondragleave", "ondragover",
-  "ondragstart", "ondrop", "ondurationchange", "onemptied", "onend",
-  "onended", "onerror", "onfocus", "onfocusin", "onfocusout", "onformchange",
-  "onformdata", "onforminput", "ongamepadconnected", "ongamepaddisconnected",
-  "ongotpointercapture", "onhashchange", "oninput", "oninvalid", "onkeydown",
-  "onkeypress", "onkeyup", "onlanguagechange", "onload", "onloadeddata",
-  "onloadedmetadata", "onloadstart", "onlostpointercapture", "onmessage",
-  "onmessageerror", "onmousedown", "onmouseenter", "onmouseleave",
-  "onmousemove", "onmouseout", "onmouseover", "onmouseup", "onmousewheel",
-  "onoffline", "ononline", "onpagehide", "onpageshow", "onpaste", "onpause",
-  "onplay", "onplaying", "onpointercancel", "onpointerdown",
-  "onpointerenter", "onpointerleave", "onpointermove", "onpointerout",
-  "onpointerover", "onpointerrawupdate", "onpointerup", "onpopstate",
-  "onprogress", "onratechange", "onreadystatechange", "onrepeat", "onreset",
-  "onresize", "onscroll", "onscrollend", "onsearch", "onsecuritypolicyviolation",
-  "onseeked", "onseeking", "onselect", "onshow", "onslotchange", "onstalled",
-  "onstorage", "onsubmit", "onsuspend", "ontimeupdate", "ontoggle",
-  "ontouchcancel", "ontouchend", "ontouchmove", "ontouchstart",
-  "ontransitioncancel", "ontransitionend", "ontransitionrun",
-  "ontransitionstart", "onunload", "onvolumechange", "onwaiting", "onwheel",
-  "onzoom"
-]);
+const EVENT_HANDLER_NAME = /^on[a-z]+$/;
+const INERT_ON_ATTRIBUTES = frozenSet(["once", "online", "onboarding"]);
+
+function isEventHandlerName(lowerName: string): boolean {
+  return EVENT_HANDLER_NAME.test(lowerName) && !INERT_ON_ATTRIBUTES.has(lowerName);
+}
 
 export const BOOLEAN_ATTRIBUTES = new Set([
   "disabled",
@@ -107,7 +84,24 @@ export const BOOLEAN_ATTRIBUTES = new Set([
   "reversed"
 ]);
 
+/**
+ * HTML attribute-name syntax: no whitespace, control characters, quotes, `<`, `>`, `/`, `=` or a
+ * backtick. A name outside it can only come from data (a spread key) and is dropped; the SSR
+ * preamble in @dotmix/compiler-ssr applies the same rule.
+ */
+const INVALID_ATTRIBUTE_NAME_CHARACTER = /[\s"'<>/=`]/;
+
+function isValidAttributeName(name: string): boolean {
+  if (name.length === 0 || INVALID_ATTRIBUTE_NAME_CHARACTER.test(name)) return false;
+  for (let i = 0; i < name.length; i++) {
+    const code = name.charCodeAt(i);
+    if (code < 0x20 || (code >= 0x7f && code <= 0x9f)) return false;
+  }
+  return true;
+}
+
 interface AttributeClassification {
+  readonly invalid: boolean;
   readonly lowerName: string;
   readonly forbidden: boolean;
   readonly isUrl: boolean;
@@ -124,14 +118,12 @@ function classifyAttribute(name: string): AttributeClassification {
   const cached = classificationCache.get(name);
   if (cached) return cached;
   const lowerName = name.toLowerCase();
-  let normalized = "";
-  for (const ch of lowerName) {
-    const code = ch.charCodeAt(0);
-    if (code > 0x20 && code !== 0x7f) normalized += ch;
-  }
+  // A name with whitespace or control characters is invalid and never written, so the forbidden
+  // check needs no normalization of its own.
   const classification: AttributeClassification = {
+    invalid: !isValidAttributeName(name),
     lowerName,
-    forbidden: normalized === "srcdoc" || EVENT_HANDLER_ATTRIBUTES.has(normalized),
+    forbidden: lowerName === "srcdoc" || isEventHandlerName(lowerName),
     isUrl: URL_ATTRIBUTES.has(lowerName),
     isBoolean: BOOLEAN_ATTRIBUTES.has(lowerName),
     booleanPropName:
@@ -153,9 +145,11 @@ function classifyAttribute(name: string): AttributeClassification {
  * execute attacker-controlled markup/script when set from a string, so they
  * can never be set through the runtime. Use addEventListener()/on* directives
  * for handlers. Removal (null/false) remains allowed for reactive cleanup.
+ * A name that is not a valid HTML attribute name is never written either.
  */
 export function isForbiddenAttribute(name: string): boolean {
-  return classifyAttribute(name).forbidden;
+  const classification = classifyAttribute(name);
+  return classification.invalid || classification.forbidden;
 }
 
 function warnDroppedAttribute(code: string, name: string, reason: string): void {
@@ -246,6 +240,16 @@ export function setAttribute(el: Element, name: string, value: unknown): void {
   // and leave a partial DOM with stale attributes un-removed.
   const classification = classifyAttribute(name);
   const lowerName = classification.lowerName;
+  if (classification.invalid) {
+    if (value !== null && value !== undefined && value !== false) {
+      warnDroppedAttribute(
+        DiagnosticCodes.MIX_SEC_HTML_CONTEXT,
+        name,
+        "the name is not a valid HTML attribute name"
+      );
+    }
+    return;
+  }
   if (classification.forbidden) {
     el.removeAttribute(name);
     if (lowerName !== name) el.removeAttribute(lowerName);
