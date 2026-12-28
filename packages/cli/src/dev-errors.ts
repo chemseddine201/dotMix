@@ -12,10 +12,6 @@ import type { SourceMapV3 } from "@dotmix/compiler-semantic";
 import { normalizeDriveLetter } from "./normalize-path.js";
 
 const B64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-const B64_LOOKUP = new Int8Array(128).fill(-1);
-for (let i = 0; i < B64_CHARS.length; i++) {
-  B64_LOOKUP[B64_CHARS.charCodeAt(i)] = i;
-}
 
 function decodeVlqSegment(segment: string): number[] {
   const values: number[] = [];
@@ -25,8 +21,7 @@ function decodeVlqSegment(segment: string): number[] {
     let shift = 0;
     let cont = true;
     while (cont && idx < segment.length) {
-      const code = segment.charCodeAt(idx++);
-      const digit = code < 128 ? B64_LOOKUP[code]! : -1;
+      const digit = B64_CHARS.indexOf(segment[idx++]!);
       if (digit === -1) return values;
       cont = (digit & 32) !== 0;
       result += (digit & 31) << shift;
@@ -54,7 +49,6 @@ export function decodeSourceMapPosition(
   if (targetLineIdx >= groups.length) return null;
   const targetColIdx = Math.max(0, genCol - 1);
 
-  let origSource = 0;
   let origLine = 0;
   let origCol = 0;
   let bestMatch: { line: number; column: number; dist: number; genCol: number } | null = null;
@@ -70,10 +64,8 @@ export function decodeSourceMapPosition(
       if (fields.length < 1) continue;
       currentGenCol += fields[0]!;
       if (fields.length >= 4) {
-        origSource += fields[1]!;
         origLine += fields[2]!;
         origCol += fields[3]!;
-        void origSource;
         if (lineIdx === targetLineIdx) {
           const dist = Math.abs(currentGenCol - targetColIdx);
           const candidate = { line: origLine + 1, column: origCol + 1, dist, genCol: currentGenCol };
@@ -99,15 +91,15 @@ type SafeFileResult =
 
 function resolveSafeProjectFile(rootDir: string, rawFile: string): SafeFileResult {
   if (!rawFile) return { status: "not_found" };
-  let cleaned = rawFile.split("?")[0]!.replace(/\\/g, "/");
-  cleaned = cleaned.replace(/^https?:\/\/[^/]+/, "");
-  cleaned = cleaned.replace(/^\/+/, "");
+  const cleaned = rawFile
+    .split("?")[0]!
+    .replace(/\\/g, "/")
+    .replace(/^https?:\/\/[^/]+/, "")
+    .replace(/^\/+/, "");
   const normRoot = normalizeDriveLetter(path.resolve(rootDir));
   const candidate = normalizeDriveLetter(path.resolve(normRoot, cleaned));
   const rel = path.relative(normRoot, candidate);
-  if (rel.startsWith("..") || path.isAbsolute(rel)) {
-    return { status: "forbidden" };
-  }
+  if (rel.startsWith("..") || path.isAbsolute(rel)) return { status: "forbidden" };
   if (!fs.existsSync(candidate) || !fs.statSync(candidate).isFile()) {
     return { status: "not_found" };
   }
@@ -134,55 +126,39 @@ export function buildSourceCodeFrame(
   column: number,
   totalWindow: number = 7
 ): CodeFrameResponse {
-  const raw = fs.readFileSync(filePath, "utf-8");
-  const allLines = raw.split(/\r?\n/);
-  const clampedLine = Math.max(1, Math.min(allLines.length, line));
-  const half = Math.floor(totalWindow / 2);
-  let start = Math.max(1, clampedLine - half);
+  const allLines = fs.readFileSync(filePath, "utf-8").split(/\r?\n/);
+  const clamped = Math.max(1, Math.min(allLines.length, line));
+  let start = Math.max(1, clamped - Math.floor(totalWindow / 2));
   const end = Math.min(allLines.length, start + totalWindow - 1);
-  if (end - start + 1 < totalWindow) {
-    start = Math.max(1, end - totalWindow + 1);
-  }
+  if (end - start + 1 < totalWindow) start = Math.max(1, end - totalWindow + 1);
   const lines: CodeFrameLine[] = [];
   for (let ln = start; ln <= end; ln++) {
-    lines.push({
-      num: ln,
-      text: allLines[ln - 1] ?? "",
-      active: ln === clampedLine
-    });
+    lines.push({ num: ln, text: allLines[ln - 1] ?? "", active: ln === clamped });
   }
-  return { file: relPath, line: clampedLine, column: Math.max(1, column), lines };
+  return { file: relPath, line: clamped, column: Math.max(1, column), lines };
 }
 
 function launchEditor(editorSetting: string | undefined, absPath: string, line: number, col: number): { editor: string; target: string } {
-  const editorCmd = (
-    editorSetting ||
-    process.env.MIX_EDITOR ||
-    process.env.VISUAL ||
-    process.env.EDITOR ||
-    "code"
-  ).trim();
-  const parts = editorCmd.split(/\s+/).filter(Boolean);
+  const env = process.env;
+  const parts = (editorSetting || env.MIX_EDITOR || env.VISUAL || env.EDITOR || "code")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
   const bin = parts[0] || "code";
-  const extraArgs = parts.slice(1);
   const baseName = path.basename(bin).toLowerCase().replace(/\.(cmd|exe|bat)$/i, "");
   const target = `${absPath}:${line}:${col}`;
-
-  let args: string[];
-  if (baseName === "code" || baseName === "code-insiders" || baseName === "cursor" || baseName === "codium") {
-    args = [...extraArgs, "-g", target];
-  } else if (baseName === "vim" || baseName === "nvim" || baseName === "nano") {
-    args = [...extraArgs, `+${line}`, absPath];
-  } else {
-    args = [...extraArgs, target];
-  }
+  const isVsCode = ["code", "code-insiders", "cursor", "codium"].includes(baseName);
+  const args = [
+    ...parts.slice(1),
+    ...(isVsCode ? ["-g", target] : ["vim", "nvim", "nano"].includes(baseName) ? [`+${line}`, absPath] : [target]),
+  ];
 
   try {
     const child = spawn(bin, args, {
       detached: true,
       stdio: "ignore",
       windowsHide: true,
-      shell: process.platform === "win32" && (baseName === "code" || baseName === "code-insiders" || baseName === "cursor")
+      shell: process.platform === "win32" && isVsCode && baseName !== "codium"
     });
     child.on("error", () => { /* Ignore missing editor binary */ });
     child.unref();
@@ -223,6 +199,13 @@ export function handleDevErrorEndpoint(
   editorSetting?: string
 ): boolean {
   const pathname = decodeURIComponent(urlObj.pathname);
+  const sendJson = (status: number, body: unknown): void => {
+    res.writeHead(status, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    });
+    res.end(JSON.stringify(body));
+  };
 
   if (pathname === "/__mix/frame" && req.method === "GET") {
     const fileParam = urlObj.searchParams.get("file") ?? "";
@@ -233,8 +216,7 @@ export function handleDevErrorEndpoint(
     const resolved = resolveSafeProjectFile(rootDir, fileParam);
     if (resolved.status !== "ok") {
       const code = resolved.status === "forbidden" ? 403 : 404;
-      res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-      res.end(JSON.stringify({ error: code === 403 ? "Path outside project root" : "File not found in project root" }));
+      sendJson(code, { error: code === 403 ? "Path outside project root" : "File not found in project root" });
       return true;
     }
 
@@ -244,8 +226,7 @@ export function handleDevErrorEndpoint(
       const map = sourceMapCache.get(resolved.absPath);
       const mapped = map ? decodeSourceMapPosition(map, lineParam, colParam) : null;
       if (!mapped) {
-        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-        res.end(JSON.stringify({ unavailable: true, file: resolved.relPath, line: lineParam, column: colParam, lines: [] }));
+        sendJson(200, { unavailable: true, file: resolved.relPath, line: lineParam, column: colParam, lines: [] });
         return true;
       }
       finalLine = mapped.line;
@@ -253,8 +234,7 @@ export function handleDevErrorEndpoint(
     }
 
     const frame = buildSourceCodeFrame(resolved.absPath, resolved.relPath, finalLine, finalCol, 7);
-    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-    res.end(JSON.stringify(frame));
+    sendJson(200, frame);
     return true;
   }
 
@@ -263,13 +243,11 @@ export function handleDevErrorEndpoint(
       const resolved = resolveSafeProjectFile(rootDir, fileParam);
       if (resolved.status !== "ok") {
         const code = resolved.status === "forbidden" ? 403 : 404;
-        res.writeHead(code, { "Content-Type": "application/json; charset=utf-8" });
-        res.end(JSON.stringify({ ok: false, error: code === 403 ? "Path outside project root" : "File not found in project root" }));
+        sendJson(code, { ok: false, error: code === 403 ? "Path outside project root" : "File not found in project root" });
         return;
       }
       const launched = launchEditor(editorSetting, resolved.absPath, lineParam, colParam);
-      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-      res.end(JSON.stringify({ ok: true, ...launched }));
+      sendJson(200, { ok: true, ...launched });
     };
 
     if (req.method === "POST") {
@@ -280,8 +258,7 @@ export function handleDevErrorEndpoint(
           const parsed = JSON.parse(body) as { file?: string; line?: number; column?: number };
           respond(parsed.file ?? "", parsed.line ?? 1, parsed.column ?? 1);
         } catch {
-          res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
-          res.end(JSON.stringify({ ok: false, error: "Invalid JSON payload" }));
+          sendJson(400, { ok: false, error: "Invalid JSON payload" });
         }
       });
       return true;
@@ -298,3 +275,71 @@ export function handleDevErrorEndpoint(
   return false;
 }
 
+// --- Dev-overlay error payload normalization (span.file attribution) ---
+
+export interface DevErrorInfo {
+  readonly code: string;
+  readonly message: string;
+  readonly file: string;
+  readonly line: number;
+  readonly column: number;
+  readonly frame: string;
+}
+
+type SpanLike = { file?: unknown; start?: { line?: unknown; column?: unknown } | null };
+interface DiagnosticLike {
+  code?: unknown;
+  message?: unknown;
+  span?: SpanLike | null;
+  frame?: unknown;
+  diagnostic?: DiagnosticLike | null;
+}
+
+const isPos = (v: unknown): v is number =>
+  typeof v === "number" && Number.isFinite(v) && v >= 1;
+
+function validStart(span: SpanLike | null | undefined): { line: number; column: number } | null {
+  const start = span?.start;
+  if (!start || !isPos(start.line) || !isPos(start.column)) return null;
+  return { line: Math.floor(start.line), column: Math.floor(start.column) };
+}
+
+/** Maps a span file to the web path the overlay/frame endpoint understands. */
+function resolveSpanFile(spanFile: unknown, fallback: string, rootDir: string): string {
+  if (typeof spanFile !== "string" || !spanFile) return fallback;
+  const file = spanFile.replace(/\\/g, "/");
+  const root = normalizeDriveLetter(path.resolve(rootDir)).replace(/\\/g, "/");
+  if (file === root) return fallback;
+  if (file.startsWith(`${root}/`)) return file.slice(root.length);
+  if (/^[A-Za-z]:\//.test(file) || file.startsWith("/")) return file;
+  const rel = file.replace(/^\.\//, "");
+  // Basename only: attribute to the boundary's directory (sibling import).
+  return rel.includes("/") ? `/${rel}` : fallback.slice(0, fallback.lastIndexOf("/") + 1) + rel;
+}
+
+const str = (v: unknown): string => (typeof v === "string" && v ? v : "");
+
+export function toDevErrorPayload(err: unknown, fallback: string, rootDir: string): DevErrorInfo {
+  const outer = (err && typeof err === "object" ? err : {}) as DiagnosticLike;
+  const diag = outer.diagnostic && typeof outer.diagnostic === "object" ? outer.diagnostic : outer;
+  // Partial diagnostic (missing/malformed span) falls back to the outer span.
+  const span = validStart(diag.span) ? diag.span : validStart(outer.span) ? outer.span : null;
+  const start = validStart(span) ?? { line: 1, column: 1 };
+  const code = str(diag.code) || str(outer.code) || "MIX_COMPILE_ERROR";
+  const prefix = `[${code}] `;
+  let message = str(diag.message) || str(outer.message) || String(err);
+  if (message.startsWith(prefix)) message = message.slice(prefix.length);
+  const frame = str(outer.frame) || str(diag.frame);
+  return {
+    code,
+    message,
+    file: resolveSpanFile(span?.file, fallback, rootDir),
+    line: start.line,
+    column: start.column,
+    frame: frame === message || frame === prefix + message ? "" : frame,
+  };
+}
+
+export function devErrorKey(info: DevErrorInfo): string {
+  return [info.code, info.file, info.line, info.column, info.message].join("|");
+}

@@ -22,6 +22,7 @@ import {
   resolveRelativeUri,
   normalizeUri,
   readWorkspaceFileContent,
+  diagnosticFromUnknownError,
 } from "./indexer.js";
 import { extractCssClasses } from "./css-extractor.js";
 import { resolveHover, resolveCompletions } from "./completions.js";
@@ -31,6 +32,7 @@ export {
   offsetToPosition,
   positionToOffset,
   spanToRange,
+  diagnosticFromUnknownError,
   resolveRelativeUri,
   extractCssClasses,
 };
@@ -79,9 +81,27 @@ export class MixLanguageService {
         warnLegacyControlFlow: true,
       });
 
-      for (const diag of desc.diagnostics) {
-        results.push(this.toLspDiagnostic(diag));
-      }
+      const seen = new Set<string>();
+      const pushDiag = (diag: Diagnostic): void => {
+        try {
+          const key = [diag.code, diag.message, diag.span?.file ?? "",
+            diag.span?.start?.line ?? 0, diag.span?.start?.column ?? 0].join("|");
+          if (seen.has(key)) return;
+          seen.add(key);
+          results.push(this.toLspDiagnostic(diag));
+        } catch {
+          // A single malformed diagnostic must not kill the whole file's
+          // diagnostics; spanToRange already falls back, this is belt+braces.
+          results.push({
+            range: { start: { line: 0, character: 0 }, end: { line: 0, character: 1 } },
+            message: String(diag?.message ?? "Unknown diagnostic"),
+            severity: DiagnosticSeverity.Error,
+            source: "mix",
+          });
+        }
+      };
+      for (const diag of desc.diagnostics) pushDiag(diag);
+      for (const diag of desc.warnings ?? []) pushDiag(diag);
 
       if (filename.endsWith(".tix")) {
         // Relative imports resolve from the file's own folder, as in `mix check`.
@@ -90,23 +110,13 @@ export class MixLanguageService {
           ...(uri.startsWith("file:") ? { baseDir: path.dirname(fileURLToPath(uri)) } : {}),
           throwOnError: false,
         });
-        for (const diag of typecheckResult.diagnostics) {
-          results.push(this.toLspDiagnostic(diag));
-        }
+        for (const diag of typecheckResult.diagnostics) pushDiag(diag);
       }
     } catch (err: unknown) {
-      // MixDiagnosticError carries the diagnostic (and its span) nested:
-      // err.diagnostic.span, not err.span.
-      const nested =
-        err && typeof err === "object" && "diagnostic" in err
-          ? (err as { diagnostic: Diagnostic }).diagnostic
-          : null;
-      const d =
-        nested ??
-        (err && typeof err === "object" && "span" in err && "message" in err
-          ? (err as Diagnostic)
-          : null);
-      if (d?.span) {
+      // MixDiagnosticError nests the diagnostic (err.diagnostic.span); a
+      // partial/malformed nested span falls back to the outer span.
+      const d = diagnosticFromUnknownError(err);
+      if (d) {
         results.push(this.toLspDiagnostic(d));
       } else {
         results.push({

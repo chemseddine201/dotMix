@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { SourceSpan } from "@dotmix/ast";
+import type { Diagnostic } from "@dotmix/diagnostics";
 import type { Position, Range } from "./types.js";
 
 export function offsetToPosition(text: string, offset: number): Position {
@@ -38,17 +39,88 @@ export function positionToOffset(text: string, position: Position): number {
   return text.length;
 }
 
+function validPosition(pos: unknown): { line: number; column: number } | null {
+  if (!pos || typeof pos !== "object") return null;
+  const { line, column } = pos as { line?: unknown; column?: unknown };
+  if (typeof line !== "number" || !Number.isFinite(line) || line < 1) return null;
+  if (typeof column !== "number" || !Number.isFinite(column) || column < 1) return null;
+  return { line: Math.floor(line), column: Math.floor(column) };
+}
+
+/** True when `span` has usable start/end positions; malformed spans must
+ *  never crash diagnostics (they fall back instead). */
+export function isValidSpan(span: unknown): span is SourceSpan {
+  if (!span || typeof span !== "object") return false;
+  const candidate = span as { start?: unknown; end?: unknown };
+  return validPosition(candidate.start) !== null && validPosition(candidate.end) !== null;
+}
+
+const FALLBACK_RANGE: Range = {
+  start: { line: 0, character: 0 },
+  end: { line: 0, character: 1 },
+};
+
 export function spanToRange(span: SourceSpan): Range {
-  return {
-    start: {
-      line: Math.max(0, span.start.line - 1),
-      character: Math.max(0, span.start.column - 1),
-    },
-    end: {
-      line: Math.max(0, span.end.line - 1),
-      character: Math.max(0, span.end.column - 1),
-    },
+  if (!isValidSpan(span)) return FALLBACK_RANGE;
+  const start = validPosition(span.start)!;
+  const end = validPosition(span.end)!;
+  const range: Range = {
+    start: { line: start.line - 1, character: start.column - 1 },
+    end: { line: end.line - 1, character: end.column - 1 },
   };
+  if (
+    range.end.line < range.start.line ||
+    (range.end.line === range.start.line && range.end.character < range.start.character)
+  ) {
+    range.end = { line: range.start.line, character: range.start.character + 1 };
+  }
+  return range;
+}
+
+/**
+ * Extracts a diagnostic from a thrown error. A partial nested diagnostic
+ * (missing/malformed span) falls back to the outer error's span; a
+ * malformed span never propagates as a throw.
+ */
+export function diagnosticFromUnknownError(err: unknown): Diagnostic | null {
+  if (!err || typeof err !== "object") return null;
+  const outer = err as {
+    diagnostic?: Partial<Diagnostic> | null;
+    span?: unknown;
+    code?: unknown;
+    message?: unknown;
+    severity?: unknown;
+  };
+  const nested =
+    outer.diagnostic && typeof outer.diagnostic === "object" ? outer.diagnostic : null;
+  const diag: Partial<Diagnostic> | null =
+    nested ?? (outer.span !== undefined || outer.message !== undefined ? (outer as Partial<Diagnostic>) : null);
+  if (!diag) return null;
+  const span = isValidSpan(diag.span)
+    ? diag.span
+    : isValidSpan(outer.span)
+      ? (outer.span as SourceSpan)
+      : {
+          start: { line: 1, column: 1, offset: 0 },
+          end: { line: 1, column: 2, offset: 1 },
+        };
+  const code =
+    typeof diag.code === "string" && diag.code
+      ? diag.code
+      : typeof outer.code === "string" && outer.code
+        ? outer.code
+        : "MIX_COMPILE_ERROR";
+  let message =
+    typeof diag.message === "string" && diag.message
+      ? diag.message
+      : typeof outer.message === "string" && outer.message
+        ? outer.message
+        : String(err);
+  const prefix = `[${code}] `;
+  if (message.startsWith(prefix)) message = message.slice(prefix.length);
+  const severity =
+    diag.severity === "warning" || diag.severity === "info" ? diag.severity : "error";
+  return { code, message, severity, span };
 }
 
 export function getWordAtOffset(

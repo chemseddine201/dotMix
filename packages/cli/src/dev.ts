@@ -26,7 +26,9 @@ import {
 import { servePublicFile } from "./public-files.js";
 import { normalizeDriveLetter } from "./normalize-path.js";
 import { buildImportMetaEnvValues } from "./env-files.js";
-import { appendInlineDevSourceMap, handleDevErrorEndpoint } from "./dev-errors.js";
+import { appendInlineDevSourceMap, handleDevErrorEndpoint, toDevErrorPayload, devErrorKey, type DevErrorInfo } from "./dev-errors.js";
+
+export { toDevErrorPayload, type DevErrorInfo };
 
 export { HMR_CLIENT_SOURCE, rewriteModuleImportsForDev, resolveMixModuleFile, resolveMixPackageRequest };
 
@@ -48,15 +50,6 @@ export interface HmrUpdatePayload {
   readonly kind?: "js" | "css";
   readonly cssContent?: string;
   readonly seq?: number;
-}
-
-interface DiagnosticLike {
-  code?: string;
-  message?: string;
-  span?: { start?: { line?: number; column?: number } };
-  frame?: string;
-  // MixDiagnosticError nests the diagnostic: err.diagnostic.span.
-  diagnostic?: DiagnosticLike;
 }
 
 export interface DevServerHandle {
@@ -113,6 +106,19 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
   const lastJsHashes = new Map<string, string>();
   const lastCssHashes = new Map<string, string>();
   const activeErrors = new Set<string>();
+  const lastErrorKeyByBoundary = new Map<string, string>();
+  const broadcast = (payload: unknown): void => {
+    const serialized = `data: ${JSON.stringify(payload)}\n\n`;
+    for (const client of sseClients) {
+      try { client.write(serialized); } catch { sseClients.delete(client); }
+    }
+  };
+  const broadcastError = (info: DevErrorInfo, boundaryKey: string): void => {
+    const key = devErrorKey(info);
+    if (lastErrorKeyByBoundary.get(boundaryKey) === key) return; // dedupe identical pushes
+    lastErrorKeyByBoundary.set(boundaryKey, key);
+    broadcast({ type: "error", error: info, seq: serverSeq });
+  };
 
   const heartbeatTimer = setInterval(() => {
     for (const client of sseClients) {
@@ -135,10 +141,7 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
       const relWebPath = "/" + path.relative(rootDir, absPath).split(path.sep).join("/");
       const payload: HmrUpdatePayload = { type: "update", file: relWebPath, timestamp: Date.now(), cssUpdated: false, seq: serverSeq };
       const reloadPayload = { type: "full-reload", reason: decision.reason ?? "Module propagation requires full reload", timestamp: Date.now(), seq: serverSeq };
-      const serialized = `data: ${JSON.stringify(reloadPayload)}\n\n`;
-      for (const client of sseClients) {
-        try { client.write(serialized); } catch { sseClients.delete(client); }
-      }
+      broadcast(reloadPayload);
       return payload;
     }
 
@@ -171,17 +174,10 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
               updateKind = "css";
             }
 
+            lastErrorKeyByBoundary.delete(boundaryAbs);
             if (activeErrors.has(boundaryAbs)) {
               activeErrors.delete(boundaryAbs);
-              const clearPayload = {
-                type: "error-cleared",
-                file: boundaryId,
-                seq: serverSeq
-              };
-              const clearSerialized = `data: ${JSON.stringify(clearPayload)}\n\n`;
-              for (const client of sseClients) {
-                try { client.write(clearSerialized); } catch { sseClients.delete(client); }
-              }
+              broadcast({ type: "error-cleared", file: boundaryId, seq: serverSeq });
             }
           } else if (boundaryAbs.endsWith(".ts") || boundaryAbs.endsWith(".js")) {
             const rawSource = (fileContent !== undefined && absPath === boundaryAbs)
@@ -191,24 +187,7 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
           }
         } catch (err: unknown) {
           activeErrors.add(boundaryAbs);
-          const outer = err as DiagnosticLike;
-          const diag = outer.diagnostic ?? outer;
-          const errorPayload = {
-            type: "error",
-            error: {
-              code: diag.code || "MIX_COMPILE_ERROR",
-              message: diag.message || String(err),
-              file: boundaryId,
-              line: diag.span?.start?.line ?? 1,
-              column: diag.span?.start?.column ?? 1,
-              frame: outer.frame || diag.message || String(err)
-            },
-            seq: serverSeq
-          };
-          const errSerialized = `data: ${JSON.stringify(errorPayload)}\n\n`;
-          for (const client of sseClients) {
-            try { client.write(errSerialized); } catch { sseClients.delete(client); }
-          }
+          broadcastError(toDevErrorPayload(err, boundaryId, rootDir), boundaryAbs);
           continue;
         }
       }
@@ -226,10 +205,7 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
       hmrUpdates.push(payload);
       lastPayload = payload;
 
-      const serialized = `data: ${JSON.stringify(payload)}\n\n`;
-      for (const client of sseClients) {
-        try { client.write(serialized); } catch { sseClients.delete(client); }
-      }
+      broadcast(payload);
 
       for (const waiter of hmrWaiters) {
         hmrWaiters.delete(waiter);
@@ -276,6 +252,11 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
 
     const urlObj = new URL(req.url ?? "/", `http://${host}`);
     const pathname = decodeURIComponent(urlObj.pathname);
+    const send = (status: number, type: string, body: string): void => {
+      res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store" });
+      res.end(body);
+    };
+    const sendJs = (body: string): void => send(200, "application/javascript; charset=utf-8", body);
     if (handleDevErrorEndpoint(req, res, urlObj, rootDir, sourceMapCache, options.editor)) return;
 
     // 1. SSE HMR stream
@@ -308,8 +289,7 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
 
     // 2. HMR client runtime script
     if (pathname === "/@dotmix/hmr-client.js") {
-      res.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store" });
-      res.end(HMR_CLIENT_SOURCE);
+      sendJs(HMR_CLIENT_SOURCE);
       return;
     }
 
@@ -320,11 +300,7 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
       if (resolvedFile && fs.existsSync(resolvedFile)) {
         const rawJs = fs.readFileSync(resolvedFile, "utf-8");
         const rewrittenJs = rewriteModuleImportsForDev(rawJs, null, rootDir, moduleGraph);
-        res.writeHead(200, {
-          "Content-Type": "application/javascript; charset=utf-8",
-          "Cache-Control": "no-store"
-        });
-        res.end(rewrittenJs);
+        sendJs(rewrittenJs);
         return;
       }
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
@@ -337,22 +313,27 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
       const targetAbs = normalizeDriveLetter(path.normalize(path.resolve(rootDir, pathname.replace(/^\/+/, ""))));
       const wantScoped = urlObj.searchParams.get("scoped") === "1";
       const resolvedId = plugin.resolveId(`${targetAbs}?mix-css=1${wantScoped ? "&scoped=1" : ""}`);
-      let css = resolvedId ? plugin.load(resolvedId) : null;
-      if (!css && fs.existsSync(targetAbs)) {
-        try {
+      let css: string | null = null;
+      let cssError: DevErrorInfo | null = null;
+      try {
+        css = resolvedId ? plugin.load(resolvedId) : null;
+        if (!css && fs.existsSync(targetAbs)) {
           const src = fs.readFileSync(targetAbs, "utf-8");
           plugin.transform(src, targetAbs);
           css = resolvedId ? plugin.load(resolvedId) : "";
-        } catch {
-          css = "";
         }
+      } catch (err: unknown) {
+        // Surface virtual-CSS compile errors via the overlay instead of
+        // silently serving empty CSS.
+        css = "";
+        cssError = toDevErrorPayload(err, pathname, rootDir);
+        broadcastError(cssError, targetAbs);
       }
-      const jsPayload = createStyleInjectorJs(pathname, css ?? "");
-      res.writeHead(200, {
-        "Content-Type": "application/javascript; charset=utf-8",
-        "Cache-Control": "no-store"
-      });
-      res.end(jsPayload);
+      let jsPayload = createStyleInjectorJs(pathname, css ?? "");
+      if (cssError) {
+        jsPayload += `if (typeof window !== "undefined" && typeof window.__mix_show_error === "function") window.__mix_show_error(${JSON.stringify(cssError)});\n`;
+      }
+      sendJs(jsPayload);
       return;
     }
 
@@ -374,11 +355,7 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
                 const initialCss = resolvedCssId ? (plugin.load(resolvedCssId) ?? "") : "";
                 lastCssHashes.set(resolvedFile, initialCss);
               }
-              res.writeHead(200, {
-                "Content-Type": "application/javascript; charset=utf-8",
-                "Cache-Control": "no-store"
-              });
-              res.end(jsCode);
+              sendJs(jsCode);
               return;
             }
 
@@ -388,11 +365,7 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
                 jsCode = compileScriptModule(resolvedFile, fs.readFileSync(resolvedFile, "utf-8"));
                 moduleCache.set(resolvedFile, jsCode);
               }
-              res.writeHead(200, {
-                "Content-Type": "application/javascript; charset=utf-8",
-                "Cache-Control": "no-store"
-              });
-              res.end(jsCode);
+              sendJs(jsCode);
               return;
             }
 
@@ -404,23 +377,16 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
                 scoped: false
               });
               if (urlObj.searchParams.has("import")) {
-                res.writeHead(200, {
-                  "Content-Type": "application/javascript; charset=utf-8",
-                  "Cache-Control": "no-store"
-                });
-                res.end(createStyleInjectorJs(pathname, compiled.code));
+                sendJs(createStyleInjectorJs(pathname, compiled.code));
               } else {
-                res.writeHead(200, {
-                  "Content-Type": "text/css; charset=utf-8",
-                  "Cache-Control": "no-store"
-                });
-                res.end(compiled.code);
+                send(200, "text/css; charset=utf-8", compiled.code);
               }
               return;
             }
           } catch (err: unknown) {
-            res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
-            res.end(err instanceof Error ? err.message : String(err));
+            const info = toDevErrorPayload(err, pathname, rootDir);
+            broadcastError(info, resolvedFile);
+            send(500, "application/json; charset=utf-8", JSON.stringify({ error: info }));
             return;
           }
         }
@@ -432,12 +398,7 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
     const isBrowserHtmlRefresh = acceptHeader.includes("text/html");
     const isDirectAssetExt = /\.(js|mjs|cjs|css|map|ico|png|jpg|jpeg|gif|webp|svg|woff|woff2|ttf|eot|wasm)$/i.test(pathname);
     if (pathname === "/" || pathname === "/index.html" || isBrowserHtmlRefresh || !isDirectAssetExt) {
-      const html = getOrSynthesizeIndexHtml(rootDir);
-      res.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-store"
-      });
-      res.end(html);
+      send(200, "text/html; charset=utf-8", getOrSynthesizeIndexHtml(rootDir));
       return;
     }
 
@@ -463,8 +424,18 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
   const serverUrl = `http://${host}:${actualPort}`;
 
   if (!options.silent) {
-    console.log(`\n⚡ dotMix Dev Server running at ${serverUrl} (HMR enabled via @dotmix/vite-plugin)`);
+    console.log(`\n⚡ dotMix Dev Server at ${serverUrl} (HMR enabled)`);
   }
+
+  const waitFor = <T,>(waiters: Set<(v: T) => void>, timeoutMs: number, label: string): Promise<T> =>
+    new Promise<T>((resolve, reject) => {
+      const onValue = (v: T): void => { clearTimeout(timer); waiters.delete(onValue); resolve(v); };
+      const timer = setTimeout(() => {
+        waiters.delete(onValue);
+        reject(new Error(`Timed out waiting for ${label} after ${timeoutMs}ms`));
+      }, timeoutMs);
+      waiters.add(onValue);
+    });
 
   return {
     port: actualPort,
@@ -472,20 +443,8 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
     url: serverUrl,
     hmrUpdates,
     notifyFileChange,
-    waitForHmrUpdate(timeoutMs = 5000): Promise<HmrUpdatePayload> {
-      return new Promise<HmrUpdatePayload>((resolve, reject) => {
-        const timer = setTimeout(() => { hmrWaiters.delete(onUpdate); reject(new Error(`Timed out waiting for HMR update after ${timeoutMs}ms`)); }, timeoutMs);
-        const onUpdate = (payload: HmrUpdatePayload): void => { clearTimeout(timer); resolve(payload); };
-        hmrWaiters.add(onUpdate);
-      });
-    },
-    waitForClientAck(timeoutMs = 5000): Promise<{ seq: number; ok: boolean; durationMs: number }> {
-      return new Promise<{ seq: number; ok: boolean; durationMs: number }>((resolve, reject) => {
-        const timer = setTimeout(() => { ackWaiters.delete(onAck); reject(new Error(`Timed out waiting for client ACK after ${timeoutMs}ms`)); }, timeoutMs);
-        const onAck = (ack: { seq: number; ok: boolean; durationMs: number }): void => { clearTimeout(timer); ackWaiters.delete(onAck); resolve(ack); };
-        ackWaiters.add(onAck);
-      });
-    },
+    waitForHmrUpdate: (timeoutMs = 5000) => waitFor(hmrWaiters, timeoutMs, "HMR update"),
+    waitForClientAck: (timeoutMs = 5000) => waitFor(ackWaiters, timeoutMs, "client ACK"),
     async close(): Promise<void> {
       clearInterval(heartbeatTimer);
       watcher.close();
