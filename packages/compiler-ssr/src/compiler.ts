@@ -46,11 +46,10 @@ export function compileToSsr(
 
   let compDescriptor: ComponentDescriptor | undefined = "signals" in descriptor ? descriptor : undefined;
   if (!compDescriptor && rootNode.script) {
-    try {
-      compDescriptor = analyze(rootNode);
-    } catch {
-      // Graceful fallback if analysis fails
-    }
+    // Analysis failures surface: compiling on with no descriptor would silently
+    // use an empty signalNames set, so bare signals would not be auto-invoked
+    // and a component the client compiler rejects would still render on the server.
+    compDescriptor = analyze(rootNode);
   }
 
   const signalNames = new Set<string>();

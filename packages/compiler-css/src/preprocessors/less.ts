@@ -2,8 +2,9 @@
  * @dotmix/compiler-css/preprocessors/less — Less variable (`@var`) and parametric mixin (`.name(@p)`) preprocessor stage.
  */
 
-import { replaceVariablesInText, type MixinDefinition } from "../import-resolver.js";
-import { flattenNestedCss } from "./postcss.js";
+import { DiagnosticCodes, MixDiagnosticError } from "@dotmix/diagnostics";
+import { replaceVariablesInText, spanAt, type MixinDefinition } from "../import-resolver.js";
+import { flattenNestedCss, parseBlockItems, splitSelectorList } from "./postcss.js";
 
 export const RESERVED_CSS_ATRULES = new Set([
   "media",
@@ -26,7 +27,7 @@ export const RESERVED_CSS_ATRULES = new Set([
   "include"
 ]);
 
-export function extractAndExpandLessVariablesAndMixins(source: string): string {
+export function extractAndExpandLessVariablesAndMixins(source: string, filename?: string): string {
   const vars = new Map<string, string>();
   const mixins = new Map<string, MixinDefinition>();
 
@@ -69,6 +70,23 @@ export function extractAndExpandLessVariablesAndMixins(source: string): string {
     i++;
   }
 
+  // 1b. A plain class rule is also callable as a Less mixin (`.rounded { ... }`
+  // then `.rounded();`); register it without removing the rule from the output,
+  // so only genuinely unknown mixin calls error below.
+  const collectPlainClassMixins = (cssText: string): void => {
+    for (const item of parseBlockItems(cssText)) {
+      if (item.kind !== "block" || item.header === undefined || item.body === undefined) continue;
+      for (const selector of splitSelectorList(item.header)) {
+        const classMatch = /^\.([A-Za-z_-][A-Za-z0-9_-]*)$/.exec(selector);
+        if (classMatch && !mixins.has(classMatch[1]!)) {
+          mixins.set(classMatch[1]!, { params: [], body: item.body.trim() });
+        }
+      }
+      collectPlainClassMixins(item.body);
+    }
+  };
+  collectPlainClassMixins(current);
+
   // 2. Extract `@var: value;` declarations (ignoring reserved CSS at-rules)
   const varDeclRegex = /@([A-Za-z_-][A-Za-z0-9_-]*)\s*:\s*([^;{}]+);/g;
   current = current.replace(varDeclRegex, (fullMatch, name: string, rawVal: string) => {
@@ -80,27 +98,38 @@ export function extractAndExpandLessVariablesAndMixins(source: string): string {
     return "";
   });
 
-  // 3. Expand `.mixinName(args);` calls
+  // 3. Expand `.mixinName(args);` calls. An unknown mixin is an error, not a
+  // call left sitting in the output CSS.
   const callRegex = /\.([A-Za-z_-][A-Za-z0-9_-]*)\s*\(([^)]*)\)\s*;/g;
-  current = current.replace(callRegex, (fullMatch, name: string, rawArgs: string) => {
-    const def = mixins.get(name);
-    if (!def) return fullMatch;
-    const localVars = new Map(vars);
-    const argList = rawArgs.trim().length > 0
-      ? rawArgs.split(",").map((a) => a.trim())
-      : [];
-    def.params.forEach((param, idx) => {
-      const val = argList[idx] !== undefined && argList[idx] !== "" ? argList[idx]! : param.defaultValue;
-      localVars.set(param.name, replaceVariablesInText(val, vars, "@"));
-    });
-    return replaceVariablesInText(def.body, localVars, "@");
-  });
+  current = current.replace(
+    callRegex,
+    (fullMatch: string, name: string, rawArgs: string, offset: number) => {
+      const def = mixins.get(name);
+      const argList = rawArgs.trim().length > 0
+        ? rawArgs.split(",").map((a) => a.trim())
+        : [];
+      if (!def || (def.params.length === 0 && argList.length > 0)) {
+        throw new MixDiagnosticError({
+          code: DiagnosticCodes.MIX_ERR_UNRESOLVED_IDENTIFIER,
+          message: `Unknown mixin '.${name}()'${filename ? ` in '${filename}'` : ""}: no '.${name}(...)' or '.${name}' rule is defined in this stylesheet or its imported partials.`,
+          severity: "error",
+          span: spanAt(current, offset, fullMatch.length, filename)
+        });
+      }
+      const localVars = new Map(vars);
+      def.params.forEach((param, idx) => {
+        const val = argList[idx] !== undefined && argList[idx] !== "" ? argList[idx]! : param.defaultValue;
+        localVars.set(param.name, replaceVariablesInText(val, vars, "@"));
+      });
+      return replaceVariablesInText(def.body, localVars, "@");
+    }
+  );
 
   // 4. Replace remaining `@var` references
   return replaceVariablesInText(current, vars, "@");
 }
 
-export function preprocessLess(source: string): string {
-  const expanded = extractAndExpandLessVariablesAndMixins(source);
+export function preprocessLess(source: string, filename?: string): string {
+  const expanded = extractAndExpandLessVariablesAndMixins(source, filename);
   return flattenNestedCss(expanded);
 }

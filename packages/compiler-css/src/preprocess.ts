@@ -7,7 +7,9 @@
  * - Evaluates SCSS (`$var`) and Less (`@var`) variables.
  * - Expands SCSS `@mixin` / `@include` and Less parametric mixins.
  * - Flattens nested rules and parent selector `&` concatenation (`&-primary`, `&:hover`, `&.active`).
- * - Fails with `MIX_ERR_PREPROCESSOR_MISSING` for formats it does not compile (Stylus).
+ * - Fails with `MIX_ERR_PREPROCESSOR_MISSING` for formats it does not compile (Stylus) and
+ *   for `@import` / `@use` partials it cannot resolve; import cycles, external URL
+ *   imports and unknown mixins are likewise errors, never empty output.
  * - Preserves strictly for plain `.css` and post-preprocessed output.
  */
 
@@ -96,9 +98,9 @@ export function preprocessCss(
 
   let flattened: string;
   if (lang === "scss" || lang === "sass") {
-    flattened = preprocessScss(working);
+    flattened = preprocessScss(working, filename);
   } else if (lang === "less") {
-    flattened = preprocessLess(working);
+    flattened = preprocessLess(working, filename);
   } else {
     flattened = preprocessPostcss(working);
   }

@@ -4,7 +4,7 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
-import type { SourceSpan } from "@dotmix/diagnostics";
+import { DiagnosticCodes, MixDiagnosticError, type SourceSpan } from "@dotmix/diagnostics";
 import type { PreprocessorLang, PreprocessCssOptions } from "./preprocess.js";
 
 export interface MixinDefinition {
@@ -16,6 +16,18 @@ export function makeDefaultSpan(filename?: string): SourceSpan {
   return {
     start: { line: 1, column: 1, offset: 0 },
     end: { line: 1, column: 2, offset: 1 },
+    ...(filename !== undefined ? { file: filename } : {})
+  };
+}
+
+/** Span of `length` characters at `offset` in `source`, for preprocessor diagnostics. */
+export function spanAt(source: string, offset: number, length: number, filename?: string): SourceSpan {
+  const before = source.slice(0, offset);
+  const line = before.split("\n").length;
+  const column = offset - before.lastIndexOf("\n");
+  return {
+    start: { line, column, offset },
+    end: { line, column: column + length, offset: offset + length },
     ...(filename !== undefined ? { file: filename } : {})
   };
 }
@@ -157,42 +169,80 @@ export function tryReadPartial(
   return null;
 }
 
+/** Identity of a partial across relative/absolute and posix/native spellings of its path. */
+function partialKey(filePath: string): string {
+  return path.resolve(filePath.replace(/\//g, path.sep));
+}
+
+/**
+ * Inlines `@import` / `@use` partials. A partial that cannot be resolved, an
+ * external URL, and an import cycle are compile errors: replacing any of them
+ * with "" would silently drop styles the author asked for. A partial reached
+ * again through a different branch (diamond) is de-duplicated, not an error.
+ */
 export function inlinePartials(
   source: string,
   fromFile: string,
   lang: PreprocessorLang,
   dependencies: string[],
   visited: Set<string>,
-  options?: PreprocessCssOptions
+  options?: PreprocessCssOptions,
+  importStack: readonly string[] = [fromFile]
 ): string {
-  const importRegex = /@(?:import|use)\s+["']([^"']+)["'](?:\s+as\s+[^;]+)?\s*;/g;
-  return source.replace(importRegex, (fullMatch, rawSpec: string) => {
-    if (/^(?:https?:|url\()/i.test(rawSpec.trim())) {
-      // Leave external URL @imports untouched so compileCss enforces
-      return fullMatch;
+  const importRegex = /@(import|use)\s+["']([^"']+)["'](?:\s+as\s+[^;]+)?\s*;/g;
+  return source.replace(
+    importRegex,
+    (fullMatch: string, directive: string, rawSpec: string, offset: number) => {
+      const specifier = rawSpec.trim();
+      const span = spanAt(source, offset, fullMatch.length, fromFile);
+      if (/^(?:https?:|url\()/i.test(specifier)) {
+        throw new MixDiagnosticError({
+          code: DiagnosticCodes.MIX_ERR_CSS_FORBIDDEN_IMPORT,
+          message: `External @${directive} "${specifier}" in '${fromFile}' is forbidden: stylesheet partials must be local files the build can resolve.`,
+          severity: "error",
+          span
+        });
+      }
+      const found = tryReadPartial(specifier, fromFile, lang, options);
+      if (!found) {
+        const builtinNote = /^[a-z][a-z0-9-]*:/i.test(specifier)
+          ? " Built-in preprocessor modules are not supported."
+          : "";
+        throw new MixDiagnosticError({
+          code: DiagnosticCodes.MIX_ERR_PREPROCESSOR_MISSING,
+          message: `Cannot resolve @${directive} "${specifier}" imported from '${fromFile}': no such stylesheet partial.${builtinNote}`,
+          severity: "error",
+          span
+        });
+      }
+      if (importStack.some((entry) => partialKey(entry) === partialKey(found.resolvedPath))) {
+        throw new MixDiagnosticError({
+          code: DiagnosticCodes.MIX_ERR_PARSE_SYNTAX,
+          message: `Circular @${directive} detected: ${[...importStack, found.resolvedPath].join(" -> ")}. Break the import cycle.`,
+          severity: "error",
+          span
+        });
+      }
+      if (!dependencies.includes(found.resolvedPath)) {
+        dependencies.push(found.resolvedPath);
+      }
+      if ([...visited].some((entry) => partialKey(entry) === partialKey(found.resolvedPath))) {
+        return "";
+      }
+      visited.add(found.resolvedPath);
+      const partialSource =
+        lang === "sass" ? convertIndentedSassToScss(found.content) : found.content;
+      return inlinePartials(
+        stripComments(partialSource),
+        found.resolvedPath,
+        lang,
+        dependencies,
+        visited,
+        options,
+        [...importStack, found.resolvedPath]
+      );
     }
-    const found = tryReadPartial(rawSpec.trim(), fromFile, lang, options);
-    if (!found) {
-      return "";
-    }
-    if (!dependencies.includes(found.resolvedPath)) {
-      dependencies.push(found.resolvedPath);
-    }
-    if (visited.has(found.resolvedPath)) {
-      return "";
-    }
-    visited.add(found.resolvedPath);
-    const partialSource =
-      lang === "sass" ? convertIndentedSassToScss(found.content) : found.content;
-    return inlinePartials(
-      stripComments(partialSource),
-      found.resolvedPath,
-      lang,
-      dependencies,
-      visited,
-      options
-    );
-  });
+  );
 }
 
 export function replaceVariablesInText(
