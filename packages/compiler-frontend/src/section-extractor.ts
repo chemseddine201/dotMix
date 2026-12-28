@@ -379,6 +379,8 @@ export function extractTopLevelSections(
       const isSelfClosing = openTagAttrText.trimEnd().endsWith("/");
       const srcMatch = /\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(openTagAttrText);
       const srcAttr = srcMatch ? (srcMatch[1] ?? srcMatch[2] ?? "") : undefined;
+      const langMatch = /\blang\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(openTagAttrText);
+      const langAttr = langMatch ? (langMatch[1] ?? langMatch[2] ?? "").trim().toLowerCase() : undefined;
 
       let blockEnd: number;
       let content = "";
@@ -403,12 +405,19 @@ export function extractTopLevelSections(
         content = source.slice(contentStart, closeTagStart);
       }
 
+      if (srcAttr && content.trim().length > 0) {
+        failSyntax(
+          DiagnosticCodes.MIX_ERR_PARSE_SYNTAX,
+          `<style src="${srcAttr}"> must not also contain inline styles; keep the styles in one place.`,
+          lineMap,
+          blockStart,
+          openTagEnd + 1
+        );
+      }
       if (srcAttr && content.trim().length === 0 && options?.readFile) {
-        try {
-          content = options.readFile(srcAttr);
-        } catch {
-          // Keep content empty if readFile fails; let analyzer/codegen diagnose if needed
-        }
+        // A missing external stylesheet is a compile error, never an empty
+        // style block: let the host's readFile failure surface as-is.
+        content = options.readFile(srcAttr);
       }
 
       style = deepFreeze({
@@ -417,8 +426,11 @@ export function extractTopLevelSections(
         content,
         contentSpan: lineMap.span(contentStart, contentEnd),
         span: lineMap.span(blockStart, blockEnd),
-        ...(srcAttr ? { src: srcAttr } : {})
-      });
+        ...(srcAttr ? { src: srcAttr } : {}),
+        // `lang` is not yet part of the AST node type; consumers read it
+        // structurally until the AST gains the field.
+        ...(langAttr ? { lang: langAttr } : {})
+      } as StyleBlockNode);
 
       blankRangePreservingNewlines(chars, blockStart, blockEnd);
       pos = blockEnd;

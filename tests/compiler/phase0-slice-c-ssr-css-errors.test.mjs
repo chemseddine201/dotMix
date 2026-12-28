@@ -93,15 +93,14 @@ describe("#19 CSS preprocessor failures are errors, not empty output", () => {
     );
   });
 
-  it("external URL @import is forbidden in the preprocessor, not passed through", () => {
-    assertDiagnostic(
-      () => preprocessCss(`@import "https://cdn.example/x.scss"; .a { color: red; }`, {
-        lang: "scss",
-        filename: "/app/a.scss",
-      }),
-      DiagnosticCodes.MIX_ERR_CSS_FORBIDDEN_IMPORT,
-      /https:\/\/cdn\.example\/x\.scss/
-    );
+  it("external URL @import passes through the preprocessor for the compile stage to judge", () => {
+    // Re-audit Slice C: plain-CSS passthrough imports are valid Sass; the
+    // compile stage accepts them in global CSS and rejects them scoped.
+    const { code } = preprocessCss(`@import "https://cdn.example/x.css"; .a { color: red; }`, {
+      lang: "scss",
+      filename: "/app/a.scss",
+    });
+    assert.ok(code.startsWith('@import "https://cdn.example/x.css";'), code);
   });
 
   it("an @import cycle throws with the chain instead of dropping the repeat", () => {
@@ -133,7 +132,7 @@ describe("#19 CSS preprocessor failures are errors, not empty output", () => {
     );
   });
 
-  it("a diamond import still de-duplicates instead of erroring", () => {
+  it("a diamond @import re-inlines for cascade order instead of erroring or dropping", () => {
     const files = {
       "/app/b.scss": `@import "./d.scss"; .b { color: blue; }`,
       "/app/c.scss": `@import "./d.scss"; .c { color: green; }`,
@@ -144,7 +143,7 @@ describe("#19 CSS preprocessor failures are errors, not empty output", () => {
       filename: "/app/a.scss",
       readFile: (p) => files[p] ?? null,
     });
-    assert.equal(code.match(/\.d \{/g).length, 1, `shared partial inlined once:\n${code}`);
+    assert.equal(code.match(/\.d \{/g).length, 2, `shared partial inlined at each @import (Sass cascade):\n${code}`);
     assert.ok(code.includes(".b {") && code.includes(".c {") && code.includes(".a {"));
     assert.ok(dependencies.includes("/app/d.scss"));
   });
@@ -157,12 +156,18 @@ describe("#19 CSS preprocessor failures are errors, not empty output", () => {
     );
   });
 
-  it("namespaced @include expands a known mixin and throws for an unknown one", () => {
-    const { code } = preprocessCss(`@mixin pill { border-radius: 6px; } .a { @include t.pill; }`, {
-      lang: "scss",
-      filename: "/app/a.scss",
-    });
-    assert.ok(code.includes("border-radius: 6px"), code);
+  it("namespaced @include without a bound @use namespace throws instead of ignoring the namespace", () => {
+    // Re-audit Slice C: the namespace used to be discarded, so a same-named
+    // local mixin expanded silently. Bound namespaces are covered by the
+    // phase0-reaudit-slice-c tests.
+    assertDiagnostic(
+      () => preprocessCss(`@mixin pill { border-radius: 6px; } .a { @include t.pill; }`, {
+        lang: "scss",
+        filename: "/app/a.scss",
+      }),
+      DiagnosticCodes.MIX_ERR_UNRESOLVED_IDENTIFIER,
+      /t\.pill/
+    );
     assertDiagnostic(
       () => preprocessCss(`.a { @include t.nope; }`, { lang: "scss", filename: "/app/a.scss" }),
       DiagnosticCodes.MIX_ERR_UNRESOLVED_IDENTIFIER,

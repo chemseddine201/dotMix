@@ -132,15 +132,41 @@ export function compileSsrWorkspace(
         ? path.dirname(fromFile)
         : path.dirname(file);
       const resolved = path.resolve(baseDir, relPath);
-      return fs.existsSync(resolved) ? fs.readFileSync(resolved, "utf-8") : "";
+      if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
+        return fs.readFileSync(resolved, "utf-8");
+      }
+      throw Object.assign(
+        new Error(
+          `Cannot read external stylesheet "${relPath}" imported from '${file}': no such file '${resolved}'.`
+        ),
+        { code: "MIX_ERR_PREPROCESSOR_MISSING" }
+      );
     };
     const ast = parse(source, { filename, readFile: (rel) => readExternalStyle(rel) });
     const desc = analyze(ast, { filename, source });
 
     let cssResult: ReturnType<typeof compileCss> | undefined;
-    if (ast.style && ast.style.content.trim().length > 0) {
-      const pre = preprocessCss(ast.style.content, { filename });
-      cssResult = compileCss(pre.code, { filename, scoped: ast.style.scoped });
+    if (ast.style && (ast.style.content.trim().length > 0 || ast.style.src)) {
+      // Pass the real stylesheet path (or the component path for inline
+      // styles) so the preprocessor sees the true extension/language and
+      // partials resolve relative to that file, not the process cwd.
+      const styleLang = (ast.style as { lang?: string }).lang;
+      const styleFile = ast.style.src
+        ? path.resolve(path.dirname(file), ast.style.src)
+        : file;
+      const styleContent = ast.style.content.trim().length > 0
+        ? ast.style.content
+        : readExternalStyle(ast.style.src!, file);
+      if (styleContent.trim().length > 0) {
+        const pre = preprocessCss(styleContent, {
+          filename: styleFile,
+          ...(styleLang ? { lang: styleLang } : {}),
+          readFile: (rel, from) => readExternalStyle(rel, from)
+        });
+        // compileCss keeps the component basename so the scope hash matches
+        // the client build; only preprocessing needs the real path.
+        cssResult = compileCss(pre.code, { filename, scoped: ast.style.scoped });
+      }
     }
 
     const moduleKey = toModuleKey(file);

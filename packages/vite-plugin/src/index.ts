@@ -126,7 +126,10 @@ export function mix(options: MixPluginOptions = {}) {
       if (id.includes("?mix-css")) {
         const file = normPath(id.split("?")[0]!);
         const css = id.includes("scoped=1") ? scopedCssMap.get(file) : cssMap.get(file);
-        return css ?? "";
+        if (css === undefined) {
+          throw new Error(`No compiled CSS for '${file}': transform the component before loading its virtual stylesheet.`);
+        }
+        return css;
       }
       return null;
     },
@@ -176,7 +179,15 @@ export function mix(options: MixPluginOptions = {}) {
               ? path.dirname(path.resolve(path.dirname(filename), fromFile))
               : path.dirname(filename);
         const resolved = path.resolve(baseDir, relPath);
-        return fs.existsSync(resolved) ? fs.readFileSync(resolved, "utf-8") : "";
+        if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
+          return fs.readFileSync(resolved, "utf-8");
+        }
+        throw Object.assign(
+          new Error(
+            `Cannot read external stylesheet "${relPath}" from '${filename}': no such file '${resolved}'.`
+          ),
+          { code: "MIX_ERR_PREPROCESSOR_MISSING" }
+        );
       };
 
       const ast = parse(code, { filename, readFile: (rel) => readExternalStyle(rel) });
@@ -207,10 +218,11 @@ export function mix(options: MixPluginOptions = {}) {
             ? ""
             : (result.css ?? "");
 
-      if (result.css) {
-        cssMap.set(filename, result.css);
-        scopedCssMap.set(filename, componentScopedCss);
-      }
+      // Always record the compiled CSS (empty for style-less components)
+      // so load() after transform returns "" instead of throwing the
+      // not-yet-transformed error.
+      cssMap.set(filename, result.css ?? "");
+      scopedCssMap.set(filename, componentScopedCss);
 
       if (hmr) {
         const orderedSpecs = ast.script

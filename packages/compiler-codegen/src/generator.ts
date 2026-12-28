@@ -51,40 +51,57 @@ export function generate(
   let isScoped = true;
   const styleDependencies: string[] = [];
 
+  // `resolveStyle` contract: it must throw for a stylesheet it cannot find.
+  // Returning "" means the file exists and is empty; a missing file that
+  // silently became "" shipped unstyled components with a green build.
+  const readStyle = (specifier: string, from = filename): string => {
+    if (!options?.resolveStyle) {
+      throw new Error(`Cannot compile stylesheet "${specifier}" imported by '${from}': no resolveStyle resolver was provided.`);
+    }
+    return options.resolveStyle(specifier, from);
+  };
+  const preStyle = (content: string, styleFilename: string, lang?: string): string => {
+    const pre = preprocessCss(content, {
+      filename: styleFilename,
+      ...(lang ? { lang } : {}),
+      readFile: (rel, from) => readStyle(rel, from)
+    });
+    styleDependencies.push(...pre.dependencies);
+    return pre.code;
+  };
+
   if (descriptor.ast.style) {
-    isScoped = descriptor.ast.style.scoped;
-    if (descriptor.ast.style.content && descriptor.ast.style.content.trim().length > 0) {
-      rawCssToCompile = descriptor.ast.style.content;
-    } else if (descriptor.ast.style.src && options?.resolveStyle) {
-      const srcPath = descriptor.ast.style.src;
-      const content = options.resolveStyle(srcPath, filename);
-      const pre = preprocessCss(content, {
-        filename: srcPath,
-        readFile: (rel, from) => options.resolveStyle!(rel, from)
-      });
-      rawCssToCompile = pre.code;
-      styleDependencies.push(...pre.dependencies);
+    const style = descriptor.ast.style;
+    isScoped = style.scoped;
+    const lang = (style as { lang?: string }).lang;
+    if (style.src) {
+      // Content may be pre-filled by the frontend extractor; either way the
+      // external file's language (src extension or explicit lang) decides
+      // preprocessing, and partials resolve relative to the src file.
+      const content = style.content && style.content.trim().length > 0
+        ? style.content
+        : readStyle(style.src);
+      rawCssToCompile = preStyle(content, style.src, lang);
+    } else if (style.content && style.content.trim().length > 0) {
+      rawCssToCompile = lang && lang !== "css"
+        ? preStyle(style.content, filename, lang)
+        : style.content;
     }
   }
 
   let rawGlobalCss = "";
-  if (descriptor.cssImports && descriptor.cssImports.length > 0 && options?.resolveStyle) {
+  if (descriptor.cssImports && descriptor.cssImports.length > 0) {
     const hasStyleBlock = rawCssToCompile.length > 0;
     const componentPieces: string[] = [];
     const globalPieces: string[] = [];
     for (const cssFile of descriptor.cssImports) {
       const isOwnStylesheet = isComponentStylesheet(cssFile);
-      // A <style> block replaces the component's own stylesheet; global stylesheets always apply.
+      // Resolve even when a <style> block replaces the component's own
+      // stylesheet: importing a missing file is an error either way.
+      const content = readStyle(cssFile);
       if (isOwnStylesheet && hasStyleBlock) continue;
-      const content = options.resolveStyle(cssFile, filename);
-      if (content) {
-        const pre = preprocessCss(content, {
-          filename: cssFile,
-          readFile: (rel, from) => options.resolveStyle!(rel, from)
-        });
-        (isOwnStylesheet ? componentPieces : globalPieces).push(pre.code);
-        styleDependencies.push(...pre.dependencies);
-      }
+      const code = preStyle(content, cssFile);
+      (isOwnStylesheet ? componentPieces : globalPieces).push(code);
     }
     if (componentPieces.length > 0) {
       rawCssToCompile = componentPieces.join("\n");
@@ -173,34 +190,19 @@ export function generate(
       runtimeImports.push(prim);
     }
   }
-  runtimeImports.push(
-    "withComponentProps as __withComponentProps",
-    "createElement as __createElement",
-    "createSvgElement as __createSvgElement",
-    "createTextNode as __createTextNode",
-    "createComment as __createComment",
-    "setText as __setText",
-    "setAttribute as __setAttribute",
-    "addEventListener as __addEventListener",
-    "bindRef as __bindRef",
-    "insertNode as __insertNode",
-    "injectStylesheet as __injectStylesheet",
-    "createConditional as __createConditional",
-    "createDynamicElement as __createDynamicElement",
-    "createKeyedEach as __createKeyedEach",
-    "mountComponent as __mountComponent",
-    "renderSlot as __renderSlot",
-    "bindValue as __bindValue",
-    "bindChecked as __bindChecked",
-    "createAwaitBlock as __createAwaitBlock"
-  );
+  for (const name of [
+    "withComponentProps", "createElement", "createSvgElement", "createTextNode",
+    "createComment", "setText", "setAttribute", "addEventListener", "bindRef",
+    "insertNode", "injectStylesheet", "createConditional", "createDynamicElement",
+    "createKeyedEach", "mountComponent", "renderSlot", "bindValue", "bindChecked",
+    "createAwaitBlock"
+  ]) {
+    runtimeImports.push(`${name} as __${name}`);
+  }
   if (hmrEnabled) {
-    runtimeImports.push(
-      "hmrSeedSignal as __hmrSeedSignal",
-      "hmrTrackSignal as __hmrTrackSignal",
-      "hmrSwapComponent as __hmrSwapComponent",
-      "getActiveInstanceKey as __getActiveInstanceKey"
-    );
+    for (const name of ["hmrSeedSignal", "hmrTrackSignal", "hmrSwapComponent", "getActiveInstanceKey"]) {
+      runtimeImports.push(`${name} as __${name}`);
+    }
   }
 
   // 4. Emit template DOM construction instructions

@@ -11,7 +11,7 @@ import {
   type CssCompileResult
 } from "./types.js";
 import {
-  validateCssCharsetHeader,
+  extractGlobalCssHead,
   validateAtruleSecurity,
   validateCssUrlNode
 } from "./security-validator.js";
@@ -260,7 +260,14 @@ export function walkAndTransformCssAst(
 }
 
 export function compileCss(cssSource: string, options?: CssCompileOptions): CssCompileResult {
-  validateCssCharsetHeader(cssSource, options);
+  const scoped = options?.scoped ?? true;
+  // Global stylesheets may open with @charset / @layer / external @import
+  // (fonts); those statements are preserved verbatim ahead of the compiled
+  // rules. In scoped component CSS they remain forbidden (AST validation).
+  const { head, rest } = scoped
+    ? { head: "", rest: cssSource }
+    : extractGlobalCssHead(cssSource, options);
+  cssSource = rest;
 
   // Check for unbalanced braces before or during parsing
   let parseErr: (Error & { line?: number; column?: number; offset?: number }) | null = null;
@@ -299,13 +306,13 @@ export function compileCss(cssSource: string, options?: CssCompileOptions): CssC
     : computeScopeHash(`${options?.filename ?? "component"}:${cssSource}`);
   const scopeId = `mx-${hash}`;
   const scopeAttribute = `data-mix-${hash}`;
-  const scoped = options?.scoped ?? true;
 
   const plainAst = toPlainCssAst(rawAst);
   walkAndTransformCssAst(plainAst, scopeAttribute, scoped, false, options);
 
   const rebuiltAst = fromPlainCssAst(plainAst);
-  const code = generateCssAst(rebuiltAst);
+  const compiled = generateCssAst(rebuiltAst);
+  const code = head ? `${head}\n${compiled}` : compiled;
 
   return Object.freeze({
     code,

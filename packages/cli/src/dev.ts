@@ -316,8 +316,14 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
       let css: string | null = null;
       let cssError: DevErrorInfo | null = null;
       try {
-        css = resolvedId ? plugin.load(resolvedId) : null;
-        if (!css && fs.existsSync(targetAbs)) {
+        try {
+          css = resolvedId ? plugin.load(resolvedId) : null;
+        } catch {
+          // Not transformed yet: compile on demand below instead of
+          // surfacing the plugin's not-yet-transformed error.
+          css = null;
+        }
+        if (css === null && fs.existsSync(targetAbs)) {
           const src = fs.readFileSync(targetAbs, "utf-8");
           plugin.transform(src, targetAbs);
           css = resolvedId ? plugin.load(resolvedId) : "";

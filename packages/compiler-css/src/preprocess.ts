@@ -19,8 +19,10 @@ import {
   makeDefaultSpan,
   stripComments,
   convertIndentedSassToScss,
+  createInlineContext,
   inlinePartials
 } from "./import-resolver.js";
+import { parseImportStatement } from "./import-statement.js";
 import { preprocessScss } from "./preprocessors/scss.js";
 import { preprocessLess } from "./preprocessors/less.js";
 import { preprocessPostcss } from "./preprocessors/postcss.js";
@@ -90,20 +92,21 @@ export function preprocessCss(
   }
 
   const dependencies: string[] = [];
-  const visited = new Set<string>([filename]);
+  const ctx = createInlineContext(dependencies);
 
   let working = lang === "sass" ? convertIndentedSassToScss(source) : source;
   working = stripComments(working);
-  working = inlinePartials(working, filename, lang, dependencies, visited, options);
+  working = inlinePartials(working, filename, lang, options, ctx);
 
   let flattened: string;
   if (lang === "scss" || lang === "sass") {
-    flattened = preprocessScss(working, filename);
+    flattened = preprocessScss(working, filename, { aliases: ctx.mathAliases, star: ctx.mathStar });
   } else if (lang === "less") {
     flattened = preprocessLess(working, filename);
   } else {
     flattened = preprocessPostcss(working);
   }
+  flattened = hoistCssHeadStatements(flattened);
 
   return Object.freeze({
     code: flattened,
@@ -115,4 +118,51 @@ export function preprocessCss(
       mappings: "AAAA"
     })
   });
+}
+
+/**
+ * Plain-CSS passthrough `@import`s (and a leading `@charset`) must precede
+ * every other rule or browsers ignore them; Sass hoists them, so do we.
+ * Only top-level statements move — an `@import` inside `@media` stays put
+ * for the compile stage to reject explicitly.
+ */
+function hoistCssHeadStatements(css: string): string {
+  const head: string[] = [];
+  let rest = "";
+  let i = 0;
+  let depth = 0;
+  let quote = "";
+  while (i < css.length) {
+    const ch = css[i]!;
+    if (quote) {
+      rest += ch;
+      if (ch === quote && css[i - 1] !== "\\") quote = "";
+      i++;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; rest += ch; i++; continue; }
+    if (ch === "{") depth++;
+    else if (ch === "}") depth = Math.max(0, depth - 1);
+    if (depth === 0 && ch === "@" && /^@(import|charset)\b/.test(css.slice(i, i + 9))) {
+      if (css.startsWith("@charset", i)) {
+        const semi = css.indexOf(";", i);
+        if (semi !== -1) {
+          head.unshift(css.slice(i, semi + 1));
+          i = semi + 1;
+          continue;
+        }
+      } else {
+        const statement = parseImportStatement(css, i);
+        if (statement) {
+          head.push(statement.raw);
+          i += statement.length;
+          continue;
+        }
+      }
+    }
+    rest += ch;
+    i++;
+  }
+  if (head.length === 0) return css;
+  return `${head.join("\n")}\n${rest.trimStart()}`;
 }

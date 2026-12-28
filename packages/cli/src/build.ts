@@ -119,11 +119,17 @@ export function build(options: BuildOptions = {}): BuildResult {
           ? path.dirname(path.resolve(path.dirname(file), fromFile))
           : path.dirname(file);
       const resolved = path.resolve(baseDir, relStylePath);
-      if (fs.existsSync(resolved)) {
+      if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
         watchedFilesSet.add(resolved);
         return fs.readFileSync(resolved, "utf-8");
       }
-      return "";
+      // Missing external CSS fails the build; "" would ship unstyled output.
+      throw Object.assign(
+        new Error(
+          `Cannot read external stylesheet "${relStylePath}" imported from '${file}': no such file '${resolved}'.`
+        ),
+        { code: "MIX_ERR_PREPROCESSOR_MISSING" }
+      );
     };
     const ast = parse(source, { filename, readFile: (rel) => readExternalStyle(rel) });
     const desc = analyze(ast, { filename, source });

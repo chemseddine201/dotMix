@@ -13,6 +13,8 @@ export const RESERVED_CSS_ATRULES = new Set([
   "-moz-keyframes",
   "supports",
   "font-face",
+  "font-palette-values",
+  "font-feature-values",
   "layer",
   "container",
   "page",
@@ -24,7 +26,14 @@ export const RESERVED_CSS_ATRULES = new Set([
   "forward",
   "charset",
   "mixin",
-  "include"
+  "include",
+  "content",
+  "scope",
+  "starting-style",
+  "view-transition",
+  "position-try",
+  "document",
+  "-moz-document"
 ]);
 
 export function extractAndExpandLessVariablesAndMixins(source: string, filename?: string): string {
@@ -111,7 +120,7 @@ export function extractAndExpandLessVariablesAndMixins(source: string, filename?
       if (!def || (def.params.length === 0 && argList.length > 0)) {
         throw new MixDiagnosticError({
           code: DiagnosticCodes.MIX_ERR_UNRESOLVED_IDENTIFIER,
-          message: `Unknown mixin '.${name}()'${filename ? ` in '${filename}'` : ""}: no '.${name}(...)' or '.${name}' rule is defined in this stylesheet or its imported partials.`,
+          message: `Unknown mixin '.${name}()'${filename ? ` in '${filename}'` : ""}: no such mixin is defined.`,
           severity: "error",
           span: spanAt(current, offset, fullMatch.length, filename)
         });
@@ -125,8 +134,32 @@ export function extractAndExpandLessVariablesAndMixins(source: string, filename?
     }
   );
 
-  // 4. Replace remaining `@var` references
-  return replaceVariablesInText(current, vars, "@");
+  // 4. Replace remaining `@var` references (including `@{var}` interpolation)
+  const interpolated = current.replace(/@\{([A-Za-z_-][A-Za-z0-9_-]*)\}/g, (full, name: string) =>
+    vars.has(name) ? vars.get(name)! : full
+  );
+  const expanded = replaceVariablesInText(interpolated, vars, "@");
+
+  // 5. An unknown `@var` in value position is an error, not output CSS.
+  // At-rules (reserved names, or a statement-start `@name ... {`) pass.
+  const scan = expanded.replace(/"[^"]*"|'[^']*'/g, (quoted) => " ".repeat(quoted.length));
+  for (const match of scan.matchAll(/@([A-Za-z_-][A-Za-z0-9_-]*)/g)) {
+    const name = match[1]!;
+    if (RESERVED_CSS_ATRULES.has(name.toLowerCase())) continue;
+    const before = scan.slice(0, match.index).trimEnd();
+    const prev = before[before.length - 1] ?? "";
+    const inValuePosition = ":,(+-*/".includes(prev);
+    const isInterpolation = scan[match.index + match[0].length] === "{";
+    if (inValuePosition || isInterpolation) {
+      throw new MixDiagnosticError({
+        code: DiagnosticCodes.MIX_ERR_UNRESOLVED_IDENTIFIER,
+        message: `Unknown variable '@${name}'${filename ? ` in '${filename}'` : ""}: not defined.`,
+        severity: "error",
+        span: spanAt(expanded, match.index, match[0].length, filename)
+      });
+    }
+  }
+  return expanded;
 }
 
 export function preprocessLess(source: string, filename?: string): string {
