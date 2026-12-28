@@ -53,41 +53,18 @@ export const URL_ATTRIBUTES = frozenSet([
 ]);
 
 /**
- * Real inline event-handler content attributes (HTML/SVG spec). Only these
- * `on*` names execute attacker-controlled script when set from a string;
- * other `on*`-prefixed names (`once`, `online`, `onboarding`, custom-element
- * attributes) are inert and allowed.
+ * Inline event-handler content attributes are blocked fail-closed: every `on` + ASCII letters name
+ * is treated as a handler, because the platform keeps adding handlers (oncommand,
+ * onscrollsnapchange, vendor-prefixed ones) and a list of known names lets each new one through.
+ * The few on-prefixed names below are not handlers and stay allowed; names such as `on-custom` or
+ * `on:click` never match the pattern. The SSR preamble in @dotmix/compiler-ssr uses the same rule.
  */
-const EVENT_HANDLER_ATTRIBUTES = frozenSet([
-  "onabort", "onactivate", "onafterprint", "onanimationcancel",
-  "onanimationend", "onanimationiteration", "onanimationstart", "onauxclick",
-  "onbeforeinput", "onbeforematch", "onbeforeprint", "onbeforetoggle",
-  "onbeforeunload", "onbeforexrselect", "onbegin", "onblur", "oncancel",
-  "oncanplay", "oncanplaythrough", "onchange", "onclick", "onclose",
-  "oncontentvisibilityautostatechange", "oncontextlost", "oncontextmenu",
-  "oncontextrestored", "oncopy", "oncuechange", "oncut", "ondblclick",
-  "ondrag", "ondragend", "ondragenter", "ondragleave", "ondragover",
-  "ondragstart", "ondrop", "ondurationchange", "onemptied", "onend",
-  "onended", "onerror", "onfocus", "onfocusin", "onfocusout", "onformchange",
-  "onformdata", "onforminput", "ongamepadconnected", "ongamepaddisconnected",
-  "ongotpointercapture", "onhashchange", "oninput", "oninvalid", "onkeydown",
-  "onkeypress", "onkeyup", "onlanguagechange", "onload", "onloadeddata",
-  "onloadedmetadata", "onloadstart", "onlostpointercapture", "onmessage",
-  "onmessageerror", "onmousedown", "onmouseenter", "onmouseleave",
-  "onmousemove", "onmouseout", "onmouseover", "onmouseup", "onmousewheel",
-  "onoffline", "ononline", "onpagehide", "onpageshow", "onpaste", "onpause",
-  "onplay", "onplaying", "onpointercancel", "onpointerdown",
-  "onpointerenter", "onpointerleave", "onpointermove", "onpointerout",
-  "onpointerover", "onpointerrawupdate", "onpointerup", "onpopstate",
-  "onprogress", "onratechange", "onreadystatechange", "onrepeat", "onreset",
-  "onresize", "onscroll", "onscrollend", "onsearch", "onsecuritypolicyviolation",
-  "onseeked", "onseeking", "onselect", "onshow", "onslotchange", "onstalled",
-  "onstorage", "onsubmit", "onsuspend", "ontimeupdate", "ontoggle",
-  "ontouchcancel", "ontouchend", "ontouchmove", "ontouchstart",
-  "ontransitioncancel", "ontransitionend", "ontransitionrun",
-  "ontransitionstart", "onunload", "onvolumechange", "onwaiting", "onwheel",
-  "onzoom"
-]);
+const EVENT_HANDLER_NAME = /^on[a-z]+$/;
+const INERT_ON_ATTRIBUTES = frozenSet(["once", "online", "onboarding"]);
+
+function isEventHandlerName(lowerName: string): boolean {
+  return EVENT_HANDLER_NAME.test(lowerName) && !INERT_ON_ATTRIBUTES.has(lowerName);
+}
 
 export const BOOLEAN_ATTRIBUTES = new Set([
   "disabled",
@@ -132,15 +109,12 @@ function classifyAttribute(name: string): AttributeClassification {
   const cached = classificationCache.get(name);
   if (cached) return cached;
   const lowerName = name.toLowerCase();
-  let normalized = "";
-  for (const ch of lowerName) {
-    const code = ch.charCodeAt(0);
-    if (code > 0x20 && code !== 0x7f) normalized += ch;
-  }
+  // A name with whitespace or control characters is invalid and never written, so the forbidden
+  // check needs no normalization of its own.
   const classification: AttributeClassification = {
     invalid: !VALID_ATTRIBUTE_NAME.test(name),
     lowerName,
-    forbidden: normalized === "srcdoc" || EVENT_HANDLER_ATTRIBUTES.has(normalized),
+    forbidden: lowerName === "srcdoc" || isEventHandlerName(lowerName),
     isUrl: URL_ATTRIBUTES.has(lowerName),
     isBoolean: BOOLEAN_ATTRIBUTES.has(lowerName),
     booleanPropName:

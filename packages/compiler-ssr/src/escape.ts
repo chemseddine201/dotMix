@@ -49,29 +49,7 @@ function __escapeHtml(val) {
   return String(resolved).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 const __SSR_URL_ATTRIBUTES = new Set(["href", "src", "action", "formaction", "xlink:href", "poster", "cite", "data", "background", "longdesc", "manifest", "code", "codebase", "classid", "pluginspage", "pluginurl", "dynsrc", "lowsrc", "usemap", "profile", "icon", "archive", "ping"]);
-const __SSR_EVENT_HANDLER_ATTRIBUTES = new Set([
-  "onabort", "onactivate", "onafterprint", "onanimationcancel", "onanimationend", "onanimationiteration",
-  "onanimationstart", "onauxclick", "onbeforeinput", "onbeforematch", "onbeforeprint", "onbeforetoggle",
-  "onbeforeunload", "onbeforexrselect", "onbegin", "onblur", "oncancel", "oncanplay",
-  "oncanplaythrough", "onchange", "onclick", "onclose", "oncontentvisibilityautostatechange", "oncontextlost",
-  "oncontextmenu", "oncontextrestored", "oncopy", "oncuechange", "oncut", "ondblclick",
-  "ondrag", "ondragend", "ondragenter", "ondragleave", "ondragover", "ondragstart",
-  "ondrop", "ondurationchange", "onemptied", "onend", "onended", "onerror",
-  "onfocus", "onfocusin", "onfocusout", "onformchange", "onformdata", "onforminput",
-  "ongamepadconnected", "ongamepaddisconnected", "ongotpointercapture", "onhashchange", "oninput", "oninvalid",
-  "onkeydown", "onkeypress", "onkeyup", "onlanguagechange", "onload", "onloadeddata",
-  "onloadedmetadata", "onloadstart", "onlostpointercapture", "onmessage", "onmessageerror", "onmousedown",
-  "onmouseenter", "onmouseleave", "onmousemove", "onmouseout", "onmouseover", "onmouseup",
-  "onmousewheel", "onoffline", "ononline", "onpagehide", "onpageshow", "onpaste",
-  "onpause", "onplay", "onplaying", "onpointercancel", "onpointerdown", "onpointerenter",
-  "onpointerleave", "onpointermove", "onpointerout", "onpointerover", "onpointerrawupdate", "onpointerup",
-  "onpopstate", "onprogress", "onratechange", "onreadystatechange", "onrepeat", "onreset",
-  "onresize", "onscroll", "onscrollend", "onsearch", "onsecuritypolicyviolation", "onseeked",
-  "onseeking", "onselect", "onshow", "onslotchange", "onstalled", "onstorage",
-  "onsubmit", "onsuspend", "ontimeupdate", "ontoggle", "ontouchcancel", "ontouchend",
-  "ontouchmove", "ontouchstart", "ontransitioncancel", "ontransitionend", "ontransitionrun", "ontransitionstart",
-  "onunload", "onvolumechange", "onwaiting", "onwheel", "onzoom"
-]);
+const __SSR_INERT_ON_ATTRIBUTES = new Set(["once", "online", "onboarding"]);
 const __SSR_SAFE_SCHEMES = new Set(["http:", "https:", "mailto:", "tel:", "blob:"]);
 const __SSR_SAFE_DATA_IMAGE = /^data:image\\/(?:png|jpeg|jpg|gif|webp|avif|bmp|x-icon)(?:;[a-zA-Z0-9=._+-]+)*,/i;
 function __isSafeUrl(raw) {
@@ -112,8 +90,8 @@ function __escapeAttr(name, val) {
   if (!__SSR_ATTR_NAME.test(name)) return "";
   const resolved = typeof val === "function" ? val() : val;
   if (resolved === null || resolved === undefined || resolved === false) return "";
-  const lowerName = String(name).toLowerCase().replace(/[\\x00-\\x20\\x7f]/g, "");
-  if (lowerName === "srcdoc" || __SSR_EVENT_HANDLER_ATTRIBUTES.has(lowerName)) return "";
+  const lowerName = name.toLowerCase();
+  if (lowerName === "srcdoc" || (/^on[a-z]+$/.test(lowerName) && !__SSR_INERT_ON_ATTRIBUTES.has(lowerName))) return "";
   if (resolved === true) return " " + name;
   const str = String(resolved);
   if ((lowerName === "srcset" || lowerName === "imagesrcset") && !__isSafeSrcset(str)) return "";
