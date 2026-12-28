@@ -89,7 +89,16 @@ export const BOOLEAN_ATTRIBUTES = new Set([
  * backtick. A name outside it can only come from data (a spread key) and is dropped; the SSR
  * preamble in @dotmix/compiler-ssr applies the same rule.
  */
-const VALID_ATTRIBUTE_NAME = /^[^\s"'<>/=`\x00-\x1f\x7f-\x9f]+$/;
+const INVALID_ATTRIBUTE_NAME_CHARACTER = /[\s"'<>/=`]/;
+
+function isValidAttributeName(name: string): boolean {
+  if (name.length === 0 || INVALID_ATTRIBUTE_NAME_CHARACTER.test(name)) return false;
+  for (let i = 0; i < name.length; i++) {
+    const code = name.charCodeAt(i);
+    if (code < 0x20 || (code >= 0x7f && code <= 0x9f)) return false;
+  }
+  return true;
+}
 
 interface AttributeClassification {
   readonly invalid: boolean;
@@ -112,7 +121,7 @@ function classifyAttribute(name: string): AttributeClassification {
   // A name with whitespace or control characters is invalid and never written, so the forbidden
   // check needs no normalization of its own.
   const classification: AttributeClassification = {
-    invalid: !VALID_ATTRIBUTE_NAME.test(name),
+    invalid: !isValidAttributeName(name),
     lowerName,
     forbidden: lowerName === "srcdoc" || isEventHandlerName(lowerName),
     isUrl: URL_ATTRIBUTES.has(lowerName),
