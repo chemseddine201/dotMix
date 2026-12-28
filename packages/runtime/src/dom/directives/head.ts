@@ -7,6 +7,7 @@ import {
   getCurrentOwner,
   onCleanup
 } from "../../core/index.js";
+import { isForbiddenAttribute } from "../attributes.js";
 import { removeNode } from "../nodes.js";
 import type {
   HeadCollector,
@@ -48,6 +49,15 @@ function getLinkKey(attrs: Readonly<Record<string, string>>): string | null {
     return null;
   }
   return `${rel}\0${href}`;
+}
+
+/** Copies the attributes a head tag may carry: names isForbiddenAttribute rejects are dropped. */
+function writableHeadAttrs(attrs: Readonly<Record<string, string>>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [name, value] of Object.entries(attrs)) {
+    if (!isForbiddenAttribute(name)) out[name] = value;
+  }
+  return out;
 }
 
 export function __mixCreateHeadCollector(): HeadCollector {
@@ -96,11 +106,11 @@ export function __mixCreateHeadCollector(): HeadCollector {
     },
     addMeta(attrs: Readonly<Record<string, string>>): void {
       const key = getMetaKey(attrs) ?? `unkeyed:${++unkeyedCounter}`;
-      metaMap.set(key, { ...attrs });
+      metaMap.set(key, writableHeadAttrs(attrs));
     },
     addLink(attrs: Readonly<Record<string, string>>): void {
       const key = getLinkKey(attrs) ?? `unkeyed:${++unkeyedCounter}`;
-      linkMap.set(key, { ...attrs });
+      linkMap.set(key, writableHeadAttrs(attrs));
     },
     getTags,
     renderHtml,
@@ -163,7 +173,7 @@ function applyElementAttrs(el: Element, attrs: Readonly<Record<string, string>>)
     }
   }
   for (const [attrName, attrValue] of Object.entries(attrs)) {
-    if (el.getAttribute(attrName) !== attrValue) {
+    if (!isForbiddenAttribute(attrName) && el.getAttribute(attrName) !== attrValue) {
       el.setAttribute(attrName, attrValue);
     }
   }

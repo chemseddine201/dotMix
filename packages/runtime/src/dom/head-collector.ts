@@ -2,6 +2,7 @@
  * @dotmix/runtime/dom/head-collector — SSR/SSG HeadCollector, types, and safe JSON-LD serializer.
  */
 
+import { isForbiddenAttribute } from "./attributes.js";
 import type { HeadCollector, HeadTagRecord } from "./directives/contract-types.js";
 
 export type MaybeGetter<T> = T | (() => T);
@@ -117,6 +118,15 @@ export function computeLinkKey(attrs: Readonly<Record<string, string>>, explicit
   return `rel:${rel}\0${href}`;
 }
 
+/** Copies the attributes a head tag may carry: names isForbiddenAttribute rejects are dropped. */
+function writableHeadAttrs<V>(attrs: Readonly<Record<string, V>>): Record<string, V> {
+  const out: Record<string, V> = {};
+  for (const [name, value] of Object.entries(attrs)) {
+    if (!isForbiddenAttribute(name)) out[name] = value;
+  }
+  return out;
+}
+
 export function createUniversalHeadCollector(): UniversalHeadCollector {
   let rawTitle: string | undefined;
   let titleTemplate: string | ((title: string) => string) | undefined;
@@ -138,12 +148,12 @@ export function createUniversalHeadCollector(): UniversalHeadCollector {
 
   const addKeyedMeta = (attrs: Readonly<Record<string, string>>, explicitKey?: string): void => {
     const key = computeMetaKey(attrs, explicitKey) ?? `anon:${++anonCounter}`;
-    metaMap.set(key, { key, attrs: { ...attrs } });
+    metaMap.set(key, { key, attrs: writableHeadAttrs(attrs) });
   };
 
   const addKeyedLink = (attrs: Readonly<Record<string, string>>, explicitKey?: string): void => {
     const key = computeLinkKey(attrs, explicitKey) ?? `anon:${++anonCounter}`;
-    linkMap.set(key, { key, attrs: { ...attrs } });
+    linkMap.set(key, { key, attrs: writableHeadAttrs(attrs) });
   };
 
   return {
@@ -154,12 +164,12 @@ export function createUniversalHeadCollector(): UniversalHeadCollector {
       titleTemplate = template;
     },
     addHtmlAttrs(attrs: Readonly<Record<string, string | undefined>>): void {
-      for (const [k, v] of Object.entries(attrs)) {
+      for (const [k, v] of Object.entries(writableHeadAttrs(attrs))) {
         if (v !== undefined) htmlAttrs[k] = v;
       }
     },
     addBodyAttrs(attrs: Readonly<Record<string, string | undefined>>): void {
-      for (const [k, v] of Object.entries(attrs)) {
+      for (const [k, v] of Object.entries(writableHeadAttrs(attrs))) {
         if (v !== undefined) bodyAttrs[k] = v;
       }
     },

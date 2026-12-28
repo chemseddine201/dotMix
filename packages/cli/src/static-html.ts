@@ -4,7 +4,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import type { UniversalHeadCollector } from "@dotmix/runtime";
+import { isForbiddenAttribute, type UniversalHeadCollector } from "@dotmix/runtime";
 
 export interface StaticHtmlOptions {
   readonly sourceIndexHtml: string;
@@ -41,7 +41,10 @@ function applyElementAttrsToOpenTag(
 
   let openTag = html.slice(openIdx, gtIdx);
   for (const [k, v] of Object.entries(attrs)) {
-    const attrPattern = new RegExp(`\\s${k}\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+)`, "i");
+    // Invalid names, event handlers and srcdoc are never written (same rule as the runtime).
+    if (isForbiddenAttribute(k)) continue;
+    const escapedName = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const attrPattern = new RegExp(`\\s${escapedName}\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+)`, "i");
     const replacement = ` ${k}="${escapeHtmlAttr(v)}"`;
     if (attrPattern.test(openTag)) {
       openTag = openTag.replace(attrPattern, replacement);

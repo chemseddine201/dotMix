@@ -136,9 +136,11 @@ function classifyAttribute(name: string): AttributeClassification {
  * execute attacker-controlled markup/script when set from a string, so they
  * can never be set through the runtime. Use addEventListener()/on* directives
  * for handlers. Removal (null/false) remains allowed for reactive cleanup.
+ * A name that is not a valid HTML attribute name is never written either.
  */
 export function isForbiddenAttribute(name: string): boolean {
-  return classifyAttribute(name).forbidden;
+  const classification = classifyAttribute(name);
+  return classification.invalid || classification.forbidden;
 }
 
 function warnDroppedAttribute(code: string, name: string, reason: string): void {
