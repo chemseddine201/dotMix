@@ -107,7 +107,9 @@ function __isSafeSrcset(raw) {
   }
   return true;
 }
+const __SSR_ATTR_NAME = /^[^\\s"'<>\\/=\`\\x00-\\x1f\\x7f-\\x9f]+$/;
 function __escapeAttr(name, val) {
+  if (!__SSR_ATTR_NAME.test(name)) return "";
   const resolved = typeof val === "function" ? val() : val;
   if (resolved === null || resolved === undefined || resolved === false) return "";
   const lowerName = String(name).toLowerCase().replace(/[\\x00-\\x20\\x7f]/g, "");

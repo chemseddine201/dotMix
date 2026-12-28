@@ -107,7 +107,15 @@ export const BOOLEAN_ATTRIBUTES = new Set([
   "reversed"
 ]);
 
+/**
+ * HTML attribute-name syntax: no whitespace, control characters, quotes, `<`, `>`, `/`, `=` or a
+ * backtick. A name outside it can only come from data (a spread key) and is dropped; the SSR
+ * preamble in @dotmix/compiler-ssr applies the same rule.
+ */
+const VALID_ATTRIBUTE_NAME = /^[^\s"'<>/=`\x00-\x1f\x7f-\x9f]+$/;
+
 interface AttributeClassification {
+  readonly invalid: boolean;
   readonly lowerName: string;
   readonly forbidden: boolean;
   readonly isUrl: boolean;
@@ -130,6 +138,7 @@ function classifyAttribute(name: string): AttributeClassification {
     if (code > 0x20 && code !== 0x7f) normalized += ch;
   }
   const classification: AttributeClassification = {
+    invalid: !VALID_ATTRIBUTE_NAME.test(name),
     lowerName,
     forbidden: normalized === "srcdoc" || EVENT_HANDLER_ATTRIBUTES.has(normalized),
     isUrl: URL_ATTRIBUTES.has(lowerName),
@@ -246,6 +255,16 @@ export function setAttribute(el: Element, name: string, value: unknown): void {
   // and leave a partial DOM with stale attributes un-removed.
   const classification = classifyAttribute(name);
   const lowerName = classification.lowerName;
+  if (classification.invalid) {
+    if (value !== null && value !== undefined && value !== false) {
+      warnDroppedAttribute(
+        DiagnosticCodes.MIX_SEC_HTML_CONTEXT,
+        name,
+        "the name is not a valid HTML attribute name"
+      );
+    }
+    return;
+  }
   if (classification.forbidden) {
     el.removeAttribute(name);
     if (lowerName !== name) el.removeAttribute(lowerName);
