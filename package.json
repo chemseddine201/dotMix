@@ -24,12 +24,12 @@
     "test:golden": "node --test tests/golden/golden-path.test.mjs",
     "test:browser": "node tools/browser-matrix/run.mjs",
     "test:e2e": "node tools/browser-matrix/e2e/run.mjs",
-    "measure:sync": "node tools/sync-measure/run.mjs",
-    "serve": "node examples/showcase/serve.mjs"
+    "measure:sync": "node tools/sync-measure/run.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
     "@types/node": "26.0.0",
+    "dompurify": "3.5.2",
     "eslint": "9.39.5",
     "happy-dom": "15.11.7",
     "typescript": "6.0.3",

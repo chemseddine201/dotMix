@@ -1,8 +1,10 @@
 /**
  * @dotmix/sanitizer-dompurify — Official Production HTML Sanitizer Adapter for Mix & Tix.
  *
- * Bridges DOMPurify (or an inert DOM-tree allowlist sanitizer when running in DOM environments)
- * into `@dotmix/runtime`'s `SanitizerProvider` authority without adding any dependencies to `@dotmix/runtime`.
+ * Bridges the imported `dompurify` peer dependency (plus an inert DOM-tree
+ * allowlist pass when a document is available) into `@dotmix/runtime`'s
+ * `SanitizerProvider` authority without adding any dependencies to
+ * `@dotmix/runtime`. Fails closed when DOMPurify is unavailable.
  */
 
 export * from "./allowlists.js";

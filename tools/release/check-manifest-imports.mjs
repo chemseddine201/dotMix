@@ -21,9 +21,6 @@ import ts from "typescript";
 export const ALLOWED_UNUSED = Object.freeze({
   "@dotmix/image": {
     sharp: "optional peer loaded with a computed dynamic import (build.ts loadSharp), so the parser cannot see it"
-  },
-  "@dotmix/sanitizer-dompurify": {
-    dompurify: "optional peer: the DOMPurify instance is passed in or read from globalThis.DOMPurify, never imported"
   }
 });
 

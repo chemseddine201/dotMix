@@ -21,11 +21,56 @@ export type IslandLoader = (
   componentName: string
 ) => Promise<((props: Record<string, unknown>) => Node | readonly Node[]) | null>;
 
+/**
+ * Resolves an island `data-island-module` value against the page base URL and
+ * returns the absolute URL only when it is a same-origin http(s) URL.
+ * Cross-origin, protocol-relative-to-another-host, credential-bearing, and
+ * non-http(s) scheme values (javascript:, data:, blob:, file:, ...) return
+ * null: island markup must never be able to import arbitrary modules.
+ */
+export function resolveIslandModuleUrl(
+  moduleUrl: string,
+  baseUrl?: string,
+  expectedOrigin?: string
+): string | null {
+  if (typeof moduleUrl !== "string" || moduleUrl.trim().length === 0) {
+    return null;
+  }
+  const base =
+    baseUrl ??
+    (typeof document !== "undefined" ? document.baseURI : undefined) ??
+    (globalThis as { location?: { href?: string } }).location?.href;
+  if (!base) return null;
+
+  let resolved: URL;
+  let origin: string;
+  try {
+    resolved = new URL(moduleUrl, base);
+    origin = expectedOrigin ?? new URL(base).origin;
+  } catch {
+    return null;
+  }
+  if (resolved.protocol !== "http:" && resolved.protocol !== "https:") {
+    return null;
+  }
+  if (origin === "null" || resolved.origin !== origin) {
+    return null;
+  }
+  if (resolved.username || resolved.password) {
+    return null;
+  }
+  return resolved.href;
+}
+
 function defaultLoadIslandComponent(
   moduleUrl: string,
   componentName: string
 ): Promise<((props: Record<string, unknown>) => Node | readonly Node[]) | null> {
-  return import(moduleUrl).then((mod: Record<string, unknown>) => {
+  const pageOrigin = (globalThis as { location?: { origin?: string } }).location
+    ?.origin;
+  const resolved = resolveIslandModuleUrl(moduleUrl, undefined, pageOrigin);
+  if (!resolved) return Promise.resolve(null);
+  return import(resolved).then((mod: Record<string, unknown>) => {
     const fn = mod[componentName] ?? mod.default;
     return typeof fn === "function"
       ? (fn as (props: Record<string, unknown>) => Node | readonly Node[])
@@ -115,8 +160,19 @@ export async function hydrateIslands(
       const media = el.getAttribute("data-media") ?? undefined;
       if (!moduleUrl) return;
 
+      // Same-origin/scheme validation before any loader (custom or default)
+      // sees the URL. A rejected island is skipped, never imported.
+      const ownerDocument = el.ownerDocument;
+      const resolvedModuleUrl = resolveIslandModuleUrl(
+        moduleUrl,
+        ownerDocument?.baseURI,
+        ownerDocument?.location?.origin ??
+          (globalThis as { location?: { origin?: string } }).location?.origin
+      );
+      if (!resolvedModuleUrl) return;
+
       await waitForTrigger(el, triggerAttr, media);
-      const ComponentFn = await loadComponent(moduleUrl, componentName);
+      const ComponentFn = await loadComponent(resolvedModuleUrl, componentName);
       if (!ComponentFn) return;
       const props = parseIslandProps(el);
       const handle = hydrateRoot(ComponentFn, el, props, options);

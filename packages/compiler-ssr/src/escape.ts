@@ -51,7 +51,7 @@ export const SSR_RUNTIME_PREAMBLE = `function __escapeHtml(val) {
     .replace(/'/g, "&#39;");
 }
 
-const __SSR_URL_ATTRIBUTES = new Set(["href", "src", "action", "formaction", "xlink:href", "poster"]);
+const __SSR_URL_ATTRIBUTES = new Set(["href", "src", "action", "formaction", "xlink:href", "poster", "cite", "data", "background", "longdesc", "manifest", "code", "codebase", "dynsrc", "lowsrc", "usemap", "profile", "icon", "archive", "ping"]);
 const __SSR_SAFE_SCHEMES = new Set(["http:", "https:", "mailto:", "tel:", "blob:"]);
 const __SSR_SAFE_DATA_IMAGE = /^data:image\\/(?:png|jpeg|jpg|gif|webp|avif|bmp|x-icon)(?:;[a-zA-Z0-9=._+-]+)*,/i;
 
@@ -91,10 +91,14 @@ function __isSafeSrcset(raw) {
 function __escapeAttr(name, val) {
   const resolved = typeof val === "function" ? val() : val;
   if (resolved === null || resolved === undefined || resolved === false) return "";
+  const lowerName = String(name).toLowerCase().replace(/[\\x00-\\x20\\x7f]/g, "");
+  if (lowerName === "srcdoc" || (lowerName.startsWith("on") && lowerName.length > 2)) return "";
   if (resolved === true) return " " + name;
   const str = String(resolved);
-  const lowerName = String(name).toLowerCase();
-  if (lowerName === "srcset" && !__isSafeSrcset(str)) return "";
+  if ((lowerName === "srcset" || lowerName === "imagesrcset") && !__isSafeSrcset(str)) return "";
+  if (lowerName === "ping" && str.split(/\\s+/).filter(Boolean).some((url) => !__isSafeUrl(url))) {
+    return ' ' + name + '="about:blank"';
+  }
   if (__SSR_URL_ATTRIBUTES.has(lowerName) && !__isSafeUrl(str)) {
     return ' ' + name + '="about:blank"';
   }

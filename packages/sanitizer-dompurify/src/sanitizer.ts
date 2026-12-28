@@ -2,6 +2,7 @@
  * @dotmix/sanitizer-dompurify/sanitizer — Production HTML SanitizerProvider implementation.
  */
 
+import DOMPurify from "dompurify";
 import {
   parseSrcsetCandidates,
   formatSrcsetCandidates,
@@ -27,7 +28,11 @@ export interface DomPurifyLike {
 
 export interface DomPurifySanitizerOptions {
   /**
-   * Optional explicit DOMPurify instance (defaults to `globalThis.DOMPurify` when available).
+   * Optional explicit DOMPurify instance. Defaults to the imported `dompurify`
+   * peer dependency, bound to the current window. A global lookalike is never
+   * trusted, and there is no regex fallback: without a supported DOMPurify
+   * instance, sanitizing throws (fail-closed). For SSR, pass an instance
+   * backed by a real DOM (for example `createDOMPurify(jsdomWindow)`).
    */
   dompurify?: DomPurifyLike | undefined;
   /**
@@ -129,9 +134,67 @@ export function sanitizeDomTree(
   }
 }
 
+type PurifierInstance = DomPurifyLike & { readonly isSupported?: boolean };
+
+interface PurifierFactory {
+  (window: unknown): PurifierInstance;
+  readonly sanitize?: DomPurifyLike["sanitize"];
+  readonly isSupported?: boolean;
+}
+
+const purifiersByWindow = new WeakMap<object, PurifierInstance>();
+
+function assertUsablePurifier(
+  purifier: PurifierInstance | null | undefined
+): PurifierInstance {
+  if (
+    !purifier ||
+    typeof purifier.sanitize !== "function" ||
+    purifier.isSupported === false
+  ) {
+    throw new Error(
+      "DOMPurify sanitizer is unavailable or unsupported in this environment; " +
+        "refusing to sanitize HTML without DOMPurify (fail-closed). " +
+        "Install the dompurify peer dependency, or for SSR pass { dompurify } " +
+        "with an instance backed by a real DOM window."
+    );
+  }
+  return purifier;
+}
+
+function resolvePurifier(options: DomPurifySanitizerOptions): PurifierInstance {
+  if (options.dompurify !== undefined) {
+    return assertUsablePurifier(options.dompurify);
+  }
+
+  // The imported peer: in a browser it is already bound to the window; in
+  // Node/SSR it is a factory that must be bound to a DOM window explicitly.
+  const imported = DOMPurify as unknown as PurifierFactory;
+  if (typeof imported.sanitize === "function" && imported.isSupported !== false) {
+    return imported as PurifierInstance;
+  }
+
+  const win: unknown =
+    (globalThis as { window?: unknown }).window ??
+    (typeof document !== "undefined" ? document.defaultView : undefined);
+  if (win && (typeof win === "object" || typeof win === "function")) {
+    const cached = purifiersByWindow.get(win as object);
+    if (cached) return cached;
+    if (typeof imported === "function") {
+      const instance = assertUsablePurifier(imported(win));
+      purifiersByWindow.set(win as object, instance);
+      return instance;
+    }
+  }
+
+  return assertUsablePurifier(null);
+}
+
 /**
- * Creates a production `SanitizerProvider` backed by DOMPurify (when present) and
- * an inert DOM-tree structural allowlist sanitizer.
+ * Creates a production `SanitizerProvider` backed by the imported DOMPurify
+ * peer dependency plus an inert DOM-tree structural allowlist pass when a
+ * document is available. Fails closed (throws) when no supported DOMPurify
+ * instance can be obtained; there is no regex fallback.
  */
 export function createDomPurifySanitizer(
   options: DomPurifySanitizerOptions = {}
@@ -152,15 +215,20 @@ export function createDomPurifySanitizer(
         return "";
       }
 
-      let current = raw;
-
-      // 1. Delegate to DOMPurify instance if provided or available on globalThis
-      const purifier =
-        options.dompurify ??
-        (globalThis as { DOMPurify?: DomPurifyLike }).DOMPurify;
-      if (purifier && typeof purifier.sanitize === "function") {
-        current = String(purifier.sanitize(current, { RETURN_TRUSTED_TYPE: false }));
+      // 1. DOMPurify (imported peer or explicit instance) — throws if unavailable.
+      const purifier = resolvePurifier(options);
+      const purified: unknown = purifier.sanitize(raw, {
+        RETURN_TRUSTED_TYPE: false,
+        // Fragment input: without FORCE_BODY, DOMPurify's body parsing can
+        // unwrap the first top-level element (e.g. a leading <p> or <table>).
+        FORCE_BODY: true,
+        ALLOWED_TAGS: [...allowedTags],
+        ALLOWED_ATTR: [...allowedAttrs]
+      });
+      if (purified === null || purified === undefined) {
+        throw new Error("DOMPurify sanitize() returned no output; refusing HTML.");
       }
+      const current = String(purified);
 
       // 2. Parse into an inert <template> container and enforce strict DOM-tree + URL/CSS allowlists
       if (
@@ -174,21 +242,9 @@ export function createDomPurifySanitizer(
         return template.innerHTML;
       }
 
-      // 3. Fallback when running in a pure non-DOM environment: strip dangerous blocks & attributes
-      return current
-        .replace(
-          /<(script|style|iframe|object|embed|applet|template|svg|math)[\s\S]*?>[\s\S]*?<\/\1>/gi,
-          ""
-        )
-        .replace(
-          /<(script|style|iframe|object|embed|applet|template|svg|math)[^>]*\/?>/gi,
-          ""
-        )
-        .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-        .replace(
-          /\s+(?:href|src|action|formaction|xlink:href)\s*=\s*(?:"\s*(?:javascript|vbscript|data):[^"]*"|'\s*(?:javascript|vbscript|data):[^']*')/gi,
-          ""
-        );
+      // No document (SSR with an explicit DOM-backed purifier): the DOMPurify
+      // output above, already restricted to the allowlists, is the result.
+      return current;
     }
   });
 }

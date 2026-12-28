@@ -14,7 +14,18 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "../..");
 
 function setupDom() {
-  const win = new Window({ url: "http://localhost/" });
+  // Child-frame navigation must stay off: DOMPurify parses the dirty vectors
+  // (iframe/img) in a document, and happy-dom would otherwise fetch the
+  // iframe asynchronously and error after the window is closed. (Do not use
+  // disableIframePageLoading here: it makes happy-dom drop the vector.)
+  const win = new Window({
+    url: "http://localhost/",
+    settings: {
+      disableJavaScriptFileLoading: true,
+      disableCSSFileLoading: true,
+      navigation: { disableChildFrameNavigation: true }
+    }
+  });
   globalThis.window = win;
   globalThis.document = win.document;
   globalThis.HTMLElement = win.HTMLElement;

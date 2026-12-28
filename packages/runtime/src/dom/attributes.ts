@@ -5,21 +5,56 @@
 import { MixError, DiagnosticCodes } from "../errors.js";
 import { createEffect, findErrorHandler, getCurrentOwner, onCleanup, reportError } from "../core/index.js";
 import {
+  formatSrcsetCandidates,
+  parseSrcsetCandidates,
   setSafeSrcset,
   setSafeUrlAttribute,
   setSafeStyleProperty,
   setSafeStyleObject,
-  setTrustedHtml
+  setTrustedHtml,
+  validateSafeUrl
 } from "../security/index.js";
 
+// Every attribute whose value the browser dereferences as a URL. Values set
+// through setAttribute() are scheme-validated (see security/url-policy);
+// keep this in sync with the SSR preamble in @dotmix/compiler-ssr.
 export const URL_ATTRIBUTES = new Set([
   "href",
   "src",
   "action",
   "formaction",
   "xlink:href",
-  "poster"
+  "poster",
+  "cite",
+  "data",
+  "background",
+  "longdesc",
+  "manifest",
+  "code",
+  "codebase",
+  "dynsrc",
+  "lowsrc",
+  "usemap",
+  "profile",
+  "icon",
+  "archive",
+  "ping"
 ]);
+
+/**
+ * Inline event-handler attributes (`onclick`, `onerror`, ...) and `srcdoc`
+ * execute attacker-controlled markup/script when set from a string, so they
+ * can never be set through the runtime. Use addEventListener()/on* directives
+ * for handlers. Removal (null/false) remains allowed for reactive cleanup.
+ */
+export function isForbiddenAttribute(name: string): boolean {
+  let normalized = "";
+  for (const ch of name.toLowerCase()) {
+    const code = ch.charCodeAt(0);
+    if (code > 0x20 && code !== 0x7f) normalized += ch;
+  }
+  return normalized === "srcdoc" || (normalized.startsWith("on") && normalized.length > 2);
+}
 
 export const BOOLEAN_ATTRIBUTES = new Set([
   "disabled",
@@ -109,31 +144,55 @@ export function toggleClass(el: Element, className: string, active: unknown): vo
 }
 
 export function setAttribute(el: Element, name: string, value: unknown): void {
-  if (name === "mix-html") {
+  // HTML attribute names are ASCII case-insensitive: dispatch on the
+  // lowercased name so SRCSET/STYLE/ONCLICK cannot bypass the checks below.
+  // The original name is still used when writing, preserving SVG casing
+  // such as viewBox.
+  const lowerName = name.toLowerCase();
+  if (isForbiddenAttribute(name)) {
+    if (value === null || value === undefined || value === false) {
+      el.removeAttribute(name);
+      return;
+    }
+    throw new MixError(
+      DiagnosticCodes.MIX_SEC_HTML_CONTEXT,
+      `Forbidden attribute "${name}": inline event handlers (on*) and srcdoc ` +
+        "must not be set from strings; use an event directive instead."
+    );
+  }
+  if (lowerName === "mix-html") {
     setTrustedHtml(el, value);
     return;
   }
-  if (name === "class" || name === "className") {
+  if (lowerName === "class" || lowerName === "classname") {
     setClassName(el, value);
     return;
   }
-  if (name === "srcset") {
+  if (lowerName === "srcset" || lowerName === "imagesrcset") {
     if (value === null || value === undefined || value === false) {
-      el.removeAttribute("srcset");
-    } else {
+      el.removeAttribute(lowerName);
+    } else if (lowerName === "srcset") {
       setSafeSrcset(el, String(value));
+    } else {
+      const candidates = parseSrcsetCandidates(String(value));
+      el.setAttribute(lowerName, formatSrcsetCandidates(candidates));
     }
     return;
   }
-  if (URL_ATTRIBUTES.has(name.toLowerCase())) {
+  if (URL_ATTRIBUTES.has(lowerName)) {
     if (value === null || value === undefined || value === false) {
       el.removeAttribute(name);
+    } else if (lowerName === "ping") {
+      // ping is a space-separated URL list: validate every entry.
+      const urls = String(value).split(/\s+/).filter(Boolean);
+      for (const url of urls) validateSafeUrl(url);
+      el.setAttribute(name, urls.join(" "));
     } else {
       setSafeUrlAttribute(el, name, String(value));
     }
     return;
   }
-  if (name === "style") {
+  if (lowerName === "style") {
     const htmlEl = el as HTMLElement;
     if (value === null || value === undefined || value === false || value === "") {
       htmlEl.removeAttribute("style");
@@ -166,7 +225,7 @@ export function setAttribute(el: Element, name: string, value: unknown): void {
       return;
     }
   }
-  if (name.startsWith("style:")) {
+  if (lowerName.startsWith("style:")) {
     const prop = name.slice("style:".length);
     setSafeStyleProperty(
       el as HTMLElement,
@@ -175,12 +234,12 @@ export function setAttribute(el: Element, name: string, value: unknown): void {
     );
     return;
   }
-  if (name.startsWith("class:")) {
+  if (lowerName.startsWith("class:")) {
     const cls = name.slice("class:".length);
     toggleClass(el, cls, value);
     return;
   }
-  if (name === "value" && "value" in el) {
+  if (lowerName === "value" && "value" in el) {
     const nextVal = value === null || value === undefined ? "" : String(value);
     if ((el as HTMLInputElement).value !== nextVal) {
       (el as HTMLInputElement).value = nextVal;
@@ -201,7 +260,7 @@ export function setAttribute(el: Element, name: string, value: unknown): void {
         ? "readOnly"
         : normalizedBoolName === "novalidate"
           ? "noValidate"
-          : name;
+          : normalizedBoolName;
     if (propName in el) {
       try {
         (el as unknown as Record<string, unknown>)[propName] = isEnabled;
