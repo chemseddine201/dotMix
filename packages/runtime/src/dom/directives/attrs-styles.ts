@@ -261,7 +261,15 @@ export function __mixSpreadAttrs(
         if (key === "children" || key === "key" || key === "ref") {
           continue;
         }
-        if (key.startsWith("on") && key.length > 2 && typeof propValue === "function") {
+        if (
+          key.startsWith("on") &&
+          key.length > 2 &&
+          // Legit on*-prefixed attribute names, not event bindings.
+          key !== "once" &&
+          key !== "online" &&
+          key !== "onboarding" &&
+          typeof propValue === "function"
+        ) {
           const eventName = key.slice(2).toLowerCase();
           const dispose = attachDomEventListener(el, eventName, propValue as EventListener);
           activeListeners.set(key, dispose);

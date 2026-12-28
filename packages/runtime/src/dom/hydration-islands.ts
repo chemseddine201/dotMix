@@ -21,17 +21,52 @@ export type IslandLoader = (
   componentName: string
 ) => Promise<((props: Record<string, unknown>) => Node | readonly Node[]) | null>;
 
+function normalizeAllowOrigins(
+  allowOrigins: readonly string[] | undefined
+): ReadonlySet<string> {
+  const origins = new Set<string>();
+  if (!allowOrigins) return origins;
+  for (const entry of allowOrigins) {
+    try {
+      const parsed = new URL(entry);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        origins.add(parsed.origin);
+      }
+    } catch {
+      // A malformed allowOrigins entry simply never matches.
+    }
+  }
+  return origins;
+}
+
+function isRelativeSpecifier(specifier: string): boolean {
+  let start = 0;
+  while (start < specifier.length && specifier.charCodeAt(start) <= 0x20) start++;
+  const trimmed = specifier.slice(start);
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) return false;
+  // Protocol-relative (including backslash spellings browsers normalize).
+  if (/^[/\\][/\\]/.test(trimmed)) return false;
+  return true;
+}
+
 /**
  * Resolves an island `data-island-module` value against the page base URL and
- * returns the absolute URL only when it is a same-origin http(s) URL.
+ * returns the absolute URL only when it is a same-origin http(s) URL, or its
+ * origin was explicitly allowlisted via `allowOrigins` (CDN islands).
  * Cross-origin, protocol-relative-to-another-host, credential-bearing, and
  * non-http(s) scheme values (javascript:, data:, blob:, file:, ...) return
  * null: island markup must never be able to import arbitrary modules.
+ *
+ * There is no tautological origin fallback: when no page origin is known
+ * (no `expectedOrigin`, no `location.origin`), only relative specifiers
+ * (resolved against the supplied base) and allowlisted origins pass — an
+ * absolute URL never validates against its own origin.
  */
 export function resolveIslandModuleUrl(
   moduleUrl: string,
   baseUrl?: string,
-  expectedOrigin?: string
+  expectedOrigin?: string,
+  allowOrigins?: readonly string[]
 ): string | null {
   if (typeof moduleUrl !== "string" || moduleUrl.trim().length === 0) {
     return null;
@@ -40,37 +75,39 @@ export function resolveIslandModuleUrl(
     baseUrl ??
     (typeof document !== "undefined" ? document.baseURI : undefined) ??
     (globalThis as { location?: { href?: string } }).location?.href;
-  if (!base) return null;
 
   let resolved: URL;
-  let origin: string;
   try {
-    resolved = new URL(moduleUrl, base);
-    origin = expectedOrigin ?? new URL(base).origin;
+    resolved = base ? new URL(moduleUrl, base) : new URL(moduleUrl);
   } catch {
     return null;
   }
   if (resolved.protocol !== "http:" && resolved.protocol !== "https:") {
     return null;
   }
-  if (origin === "null" || resolved.origin !== origin) {
-    return null;
-  }
   if (resolved.username || resolved.password) {
     return null;
   }
-  return resolved.href;
+  if (normalizeAllowOrigins(allowOrigins).has(resolved.origin)) {
+    return resolved.href;
+  }
+  const origin =
+    expectedOrigin ??
+    (globalThis as { location?: { origin?: string } }).location?.origin;
+  if (origin) {
+    return origin !== "null" && resolved.origin === origin ? resolved.href : null;
+  }
+  // No known page origin: relative specifiers inherit the supplied base;
+  // absolute/protocol-relative specifiers have nothing trustworthy to
+  // compare against and are rejected.
+  return isRelativeSpecifier(moduleUrl) ? resolved.href : null;
 }
 
 function defaultLoadIslandComponent(
-  moduleUrl: string,
+  resolvedModuleUrl: string,
   componentName: string
 ): Promise<((props: Record<string, unknown>) => Node | readonly Node[]) | null> {
-  const pageOrigin = (globalThis as { location?: { origin?: string } }).location
-    ?.origin;
-  const resolved = resolveIslandModuleUrl(moduleUrl, undefined, pageOrigin);
-  if (!resolved) return Promise.resolve(null);
-  return import(resolved).then((mod: Record<string, unknown>) => {
+  return import(resolvedModuleUrl).then((mod: Record<string, unknown>) => {
     const fn = mod[componentName] ?? mod.default;
     return typeof fn === "function"
       ? (fn as (props: Record<string, unknown>) => Node | readonly Node[])
@@ -141,15 +178,25 @@ function waitForTrigger(
   return Promise.resolve();
 }
 
+export interface HydrateIslandsOptions extends HydrateOptions {
+  readonly loader?: IslandLoader | undefined;
+  /**
+   * Additional origins island modules may be loaded from (e.g. a CDN:
+   * `["https://cdn.example.com"]`). Opt-in only; by default islands must be
+   * same-origin. Entries are matched by exact origin, http(s) only.
+   */
+  readonly allowOrigins?: readonly string[] | undefined;
+}
+
 export async function hydrateIslands(
   root: ParentNode | undefined = typeof document !== "undefined" ? document : undefined,
-  options?: HydrateOptions & { loader?: IslandLoader | undefined }
+  options?: HydrateIslandsOptions
 ): Promise<readonly MountedComponent[]> {
   if (!root) return [];
   const islandElements = Array.from(root.querySelectorAll("mix-island[data-island-module]"));
   if (islandElements.length === 0) return [];
 
-  const loadComponent = options?.loader ?? defaultLoadIslandComponent;
+  const customLoader = options?.loader;
   const mounted: MountedComponent[] = [];
 
   await Promise.all(
@@ -161,18 +208,32 @@ export async function hydrateIslands(
       if (!moduleUrl) return;
 
       // Same-origin/scheme validation before any loader (custom or default)
-      // sees the URL. A rejected island is skipped, never imported.
+      // sees the URL. A rejected island is skipped, never imported, and the
+      // rejection is warned about instead of silently not hydrating.
       const ownerDocument = el.ownerDocument;
       const resolvedModuleUrl = resolveIslandModuleUrl(
         moduleUrl,
         ownerDocument?.baseURI,
         ownerDocument?.location?.origin ??
-          (globalThis as { location?: { origin?: string } }).location?.origin
+          (globalThis as { location?: { origin?: string } }).location?.origin,
+        options?.allowOrigins
       );
-      if (!resolvedModuleUrl) return;
+      if (!resolvedModuleUrl) {
+        console.warn(
+          `[dotMix] Island module "${moduleUrl}" was rejected: island modules must be ` +
+            "same-origin http(s) URLs (pass allowOrigins to hydrateIslands() to allow a CDN origin). " +
+            "The island was not hydrated."
+        );
+        return;
+      }
 
       await waitForTrigger(el, triggerAttr, media);
-      const ComponentFn = await loadComponent(resolvedModuleUrl, componentName);
+      // Custom loaders receive the original specifier as written in markup
+      // (import maps / bare specifiers keep working); the default loader
+      // imports the validated absolute URL.
+      const ComponentFn = customLoader
+        ? await customLoader(moduleUrl, componentName)
+        : await defaultLoadIslandComponent(resolvedModuleUrl, componentName);
       if (!ComponentFn) return;
       const props = parseIslandProps(el);
       const handle = hydrateRoot(ComponentFn, el, props, options);

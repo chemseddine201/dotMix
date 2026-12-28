@@ -28,5 +28,11 @@
   "peerDependencies": {
     "dompurify": "^3.2.4"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "sideEffects": false,
+  "peerDependenciesMeta": {
+    "dompurify": {
+      "optional": true
+    }
+  }
 }

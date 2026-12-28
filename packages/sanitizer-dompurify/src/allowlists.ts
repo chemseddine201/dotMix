@@ -3,9 +3,11 @@
  * CSS property safety patterns, and HTML entity decoding helpers.
  */
 
-import { isSafeUrl } from "@dotmix/runtime";
+import { frozenSet, isSafeUrl } from "@dotmix/runtime";
 
-export const DEFAULT_ALLOWED_TAGS = new Set([
+// Exported allowlists are frozen: a dependency must not be able to
+// weaken them process-wide (e.g. DEFAULT_ALLOWED_TAGS.add("script")).
+export const DEFAULT_ALLOWED_TAGS = frozenSet([
   "a",
   "abbr",
   "address",
@@ -96,7 +98,7 @@ export const DEFAULT_ALLOWED_TAGS = new Set([
 /**
  * Tags whose entire subtree (including text children) must be dropped immediately.
  */
-export const DROP_SUBTREE_TAGS = new Set([
+export const DROP_SUBTREE_TAGS = frozenSet([
   "script",
   "style",
   "iframe",
@@ -119,7 +121,7 @@ export const DROP_SUBTREE_TAGS = new Set([
   "set"
 ]);
 
-export const DEFAULT_ALLOWED_ATTRS = new Set([
+export const DEFAULT_ALLOWED_ATTRS = frozenSet([
   "accept",
   "align",
   "alt",
@@ -151,7 +153,7 @@ export const DEFAULT_ALLOWED_ATTRS = new Set([
   "fill",
   "fill-opacity",
   "fill-rule",
-  " focusable",
+  "focusable",
   "headers",
   "height",
   "hidden",
@@ -161,7 +163,7 @@ export const DEFAULT_ALLOWED_ATTRS = new Set([
   "id",
   "inert",
   "ismap",
-  " itemid",
+  "itemid",
   "itemprop",
   "itemref",
   "itemscope",
@@ -227,7 +229,7 @@ export const DEFAULT_ALLOWED_ATTRS = new Set([
   "y2"
 ]);
 
-export const URL_ATTRS = new Set([
+export const URL_ATTRS = frozenSet([
   "href",
   "src",
   "action",
@@ -256,30 +258,21 @@ export function decodeHtmlEntitiesForUrlCheck(val: string): string {
 }
 
 export function isSafeSanitizedUrl(rawUrl: string): boolean {
-  const decoded = decodeHtmlEntitiesForUrlCheck(rawUrl);
-  return isSafeUrl(decoded);
+  return isSafeUrl(decodeHtmlEntitiesForUrlCheck(rawUrl));
+}
+
+function isUnsafeStyle(css: string): boolean {
+  return UNSAFE_CSS_VALUE_RE.test(
+    decodeHtmlEntitiesForUrlCheck(css).replace(/\/\*[\s\S]*?\*\//g, "")
+  );
 }
 
 export function sanitizeStyleAttribute(rawStyle: string): string | null {
-  const decoded = decodeHtmlEntitiesForUrlCheck(rawStyle).replace(
-    /\/\*[\s\S]*?\*\//g,
-    ""
-  );
-  if (UNSAFE_CSS_VALUE_RE.test(decoded)) {
-    // Keep only declarations that do not match unsafe CSS patterns
-    const safeDecls: string[] = [];
-    for (const part of rawStyle.split(";")) {
-      const trimmed = part.trim();
-      if (!trimmed) continue;
-      const decPart = decodeHtmlEntitiesForUrlCheck(trimmed).replace(
-        /\/\*[\s\S]*?\*\//g,
-        ""
-      );
-      if (!UNSAFE_CSS_VALUE_RE.test(decPart)) {
-        safeDecls.push(trimmed);
-      }
-    }
-    return safeDecls.length > 0 ? safeDecls.join("; ") : null;
-  }
-  return rawStyle;
+  if (!isUnsafeStyle(rawStyle)) return rawStyle;
+  // Keep only declarations that do not match unsafe CSS patterns.
+  const safeDecls = rawStyle
+    .split(";")
+    .map((part) => part.trim())
+    .filter((part) => part && !isUnsafeStyle(part));
+  return safeDecls.length > 0 ? safeDecls.join("; ") : null;
 }

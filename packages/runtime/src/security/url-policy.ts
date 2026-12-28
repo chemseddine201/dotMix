@@ -7,6 +7,31 @@ import { MixError, DiagnosticCodes } from "../errors.js";
 
 export type UrlContext = "attribute" | "srcset" | "css" | (string & {});
 
+/**
+ * A Set whose mutators throw, so exported security allowlists cannot be
+ * weakened process-wide by a dependency (`URL_ATTRIBUTES.delete("href")`
+ * must not disable URL validation). Reads (`has`, iteration, spread) behave
+ * exactly like a normal Set.
+ */
+class FrozenSet extends Set<string> {
+  override add(): never {
+    throw new TypeError("This security allowlist is frozen and cannot be modified.");
+  }
+  override delete(): never {
+    throw new TypeError("This security allowlist is frozen and cannot be modified.");
+  }
+  override clear(): never {
+    throw new TypeError("This security allowlist is frozen and cannot be modified.");
+  }
+}
+
+export function frozenSet(values: Iterable<string>): ReadonlySet<string> {
+  const set = new FrozenSet();
+  // Populate through the base class: the overridden add() above throws.
+  for (const value of values) Set.prototype.add.call(set, value);
+  return Object.freeze(set);
+}
+
 const SAFE_SCHEMES = new Set(["http:", "https:", "mailto:", "tel:", "blob:"]);
 const SAFE_DATA_IMAGE_RE =
   /^data:image\/(?:png|jpeg|jpg|gif|webp|avif|bmp|x-icon)(?:;[a-zA-Z0-9=._+-]+)*,/i;
@@ -35,6 +60,20 @@ export function isSafeUrl(rawUrl: string): boolean {
     return true;
   }
 
+  // Protocol-relative URLs inherit the page scheme but point at an arbitrary
+  // host, so they are rejected like any other cross-origin absolute URL;
+  // use an explicit https: URL for CDN assets. Browsers also treat
+  // backslashes as slashes here, so `\\evil.com`, `/\evil.com`, and
+  // `\/evil.com` resolve exactly like `//evil.com` and are rejected too.
+  const first = normalized[0];
+  const second = normalized[1];
+  if (
+    (first === "/" || first === "\\") &&
+    (second === "/" || second === "\\")
+  ) {
+    return false;
+  }
+
   // Relative URLs starting with /, ./, ../, ?, # are safe
   if (
     normalized.startsWith("/") ||
@@ -46,16 +85,18 @@ export function isSafeUrl(rawUrl: string): boolean {
     return true;
   }
 
-  // Check if there is a scheme before the first '/', '?', '#'
+  // Check if there is a scheme before the first '/', '\\', '?', '#'
   const colonIdx = normalized.indexOf(":");
   if (colonIdx === -1) {
     return true;
   }
   const slashIdx = normalized.indexOf("/");
+  const backslashIdx = normalized.indexOf("\\");
   const queryIdx = normalized.indexOf("?");
   const hashIdx = normalized.indexOf("#");
   if (
     (slashIdx !== -1 && slashIdx < colonIdx) ||
+    (backslashIdx !== -1 && backslashIdx < colonIdx) ||
     (queryIdx !== -1 && queryIdx < colonIdx) ||
     (hashIdx !== -1 && hashIdx < colonIdx)
   ) {

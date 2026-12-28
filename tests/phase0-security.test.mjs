@@ -81,12 +81,16 @@ describe("Phase0 #1 sanitizer fails closed without DOMPurify/DOM", () => {
     );
   });
 
-  it("imports the dompurify peer and contains no regex fallback", () => {
+  it("lazily resolves the optional dompurify peer and contains no regex fallback", () => {
     const src = fs.readFileSync(
       path.join(rootDir, "packages/sanitizer-dompurify/src/sanitizer.ts"),
       "utf-8"
     );
-    assert.match(src, /from\s+"dompurify"/, "must import the dompurify peer");
+    assert.equal(
+      /^\s*import\s[^;]*from\s+"dompurify"/m.test(src),
+      false,
+      "no static dompurify import: allowlist-only/explicit-instance import must not break"
+    );
     assert.equal(src.includes("globalThis.DOMPurify"), false);
     assert.equal(/replace\(\s*\/<\(script/.test(src), false, "regex fallback must be gone");
     const manifest = JSON.parse(
@@ -95,8 +99,8 @@ describe("Phase0 #1 sanitizer fails closed without DOMPurify/DOM", () => {
     assert.ok(manifest.peerDependencies?.dompurify, "dompurify stays a peer dependency");
     assert.equal(
       manifest.peerDependenciesMeta?.dompurify?.optional,
-      undefined,
-      "dompurify peer must not be optional"
+      true,
+      "dompurify peer must be optional"
     );
   });
 
@@ -134,19 +138,19 @@ describe("Phase0 #1 sanitizer fails closed without DOMPurify/DOM", () => {
 });
 
 describe("Phase0 #5 runtime setAttribute blocklist", () => {
-  it("refuses inline event handlers and srcdoc in any case, allows removal", async () => {
+  it("drops inline event handlers and srcdoc in any case with a warning, allows removal", async () => {
     const win = setupDom();
+    const warnings = [];
+    const originalWarn = globalThis.console.warn;
+    globalThis.console.warn = (...args) => warnings.push(args.join(" "));
     try {
       const { setAttribute } = await import("@dotmix/runtime");
       const el = globalThis.document.createElement("div");
       for (const name of ["onclick", "onerror", "ONCLICK", "OnMouseOver", "srcdoc", "SRCDOC"]) {
-        assert.throws(
-          () => setAttribute(el, name, "alert(1)"),
-          /forbidden|not allowed|blocked/i,
-          name
-        );
+        setAttribute(el, name, "alert(1)");
         assert.equal(el.getAttribute(name.toLowerCase()), null, name);
       }
+      assert.equal(warnings.length, 6, "each drop warns, none throws");
       // Removal (null/false) stays possible so reactive spreads can clean up.
       el.setAttribute("onclick", "legacy()");
       setAttribute(el, "onclick", null);
@@ -154,48 +158,40 @@ describe("Phase0 #5 runtime setAttribute blocklist", () => {
       setAttribute(el, "srcdoc", false);
       assert.equal(el.getAttribute("srcdoc"), null);
     } finally {
+      globalThis.console.warn = originalWarn;
       teardownDom(win);
     }
   });
 
   it("validates every URL attribute, including case variants and srcset/style", async () => {
     const win = setupDom();
+    const warnings = [];
+    const originalWarn = globalThis.console.warn;
+    globalThis.console.warn = (...args) => warnings.push(args.join(" "));
     try {
       const { setAttribute } = await import("@dotmix/runtime");
       const el = globalThis.document.createElement("div");
       const urlAttrs = [
         "href", "HREF", "src", "action", "formaction", "xlink:href", "poster",
         "cite", "data", "background", "longdesc", "manifest", "code", "codebase",
+        "classid", "pluginspage", "pluginurl",
         "dynsrc", "lowsrc", "usemap", "profile", "icon", "archive", "ping"
       ];
       for (const name of urlAttrs) {
-        assert.throws(
-          () => setAttribute(el, name, "javascript:alert(1)"),
-          /unsafe url/i,
-          name
-        );
-        assert.throws(
-          () => setAttribute(el, name, "data:text/html,<script>alert(1)</script>"),
-          /unsafe url/i,
-          name
-        );
+        setAttribute(el, name, "javascript:alert(1)");
+        assert.equal(el.getAttribute(name.toLowerCase()), null, name);
+        setAttribute(el, name, "data:text/html,<script>alert(1)</script>");
+        assert.equal(el.getAttribute(name.toLowerCase()), null, name);
       }
-      assert.throws(
-        () => setAttribute(el, "ping", "https://example.com/ok javascript:alert(1)"),
-        /unsafe url/i
-      );
-      assert.throws(
-        () => setAttribute(el, "SRCSET", "javascript:alert(1) 1x"),
-        /unsafe url/i
-      );
-      assert.throws(
-        () => setAttribute(el, "imagesrcset", "javascript:alert(1) 1x"),
-        /unsafe url/i
-      );
-      assert.throws(
-        () => setAttribute(el, "STYLE", "background-image: url(javascript:alert(1))"),
-        /css|unsafe/i
-      );
+      setAttribute(el, "ping", "https://example.com/ok javascript:alert(1)");
+      assert.equal(el.getAttribute("ping"), null);
+      setAttribute(el, "SRCSET", "javascript:alert(1) 1x");
+      assert.equal(el.getAttribute("srcset"), null);
+      setAttribute(el, "imagesrcset", "javascript:alert(1) 1x");
+      assert.equal(el.getAttribute("imagesrcset"), null);
+      setAttribute(el, "STYLE", "background-image: url(javascript:alert(1))");
+      assert.equal((el.getAttribute("style") ?? "").includes("javascript:"), false);
+      assert.ok(warnings.length >= urlAttrs.length * 2, "each unsafe drop warns");
       // Safe values still set.
       setAttribute(el, "cite", "https://example.com/source");
       assert.equal(el.getAttribute("cite"), "https://example.com/source");
@@ -204,6 +200,7 @@ describe("Phase0 #5 runtime setAttribute blocklist", () => {
       setAttribute(el, "href", "/local/path");
       assert.equal(el.getAttribute("href"), "/local/path");
     } finally {
+      globalThis.console.warn = originalWarn;
       teardownDom(win);
     }
   });
@@ -238,24 +235,26 @@ describe("Phase0 #6 island module URL validation", () => {
         "//example.com/assets/island.js"
       ];
       const loaded = [];
+      const warnings = [];
+      const originalWarn = globalThis.console.warn;
+      globalThis.console.warn = (...args) => warnings.push(args.join(" "));
       const loader = async (moduleUrl) => {
         loaded.push(moduleUrl);
         return null;
       };
-      for (const moduleUrl of [...blocked, ...allowed]) {
-        globalThis.document.body.innerHTML =
-          `<mix-island data-island-module="${moduleUrl.replace(/"/g, "&quot;")}" ` +
-          `data-component="default" data-hydrate="load"></mix-island>`;
-        await hydrateIslands(globalThis.document, { loader });
+      try {
+        for (const moduleUrl of [...blocked, ...allowed]) {
+          globalThis.document.body.innerHTML =
+            `<mix-island data-island-module="${moduleUrl.replace(/"/g, "&quot;")}" ` +
+            `data-component="default" data-hydrate="load"></mix-island>`;
+          await hydrateIslands(globalThis.document, { loader });
+        }
+      } finally {
+        globalThis.console.warn = originalWarn;
       }
-      assert.deepEqual(loaded, [
-        "https://example.com/assets/island.js",
-        "https://example.com/app/island.js",
-        "https://example.com/island.js",
-        "https://example.com/app/assets/island.js",
-        "https://example.com/assets/island.js",
-        "https://example.com/assets/island.js"
-      ]);
+      // Custom loaders receive the original specifier as written in markup.
+      assert.deepEqual(loaded, allowed);
+      assert.equal(warnings.length, blocked.length, "each rejection warns");
     } finally {
       teardownDom(win);
     }
