@@ -134,6 +134,112 @@ export function lintSource(
   return issues;
 }
 
+/**
+ * Rewrites one legacy `{#each list as item[, idx] [(key)]}` header to the
+ * canonical form, preserving the explicit key expression (dropping it would
+ * silently switch the block from explicit-key to implicit-key semantics).
+ * Returns null when the header is not a recognisable legacy each header.
+ */
+function rewriteLegacyEachHeader(header: string): string | null {
+  // Find the last top-level ` as ` (the collection may contain casts such
+  // as `(items() as Item[])`, whose `as` is nested inside parentheses).
+  let asIndex = -1;
+  let asLength = 0;
+  let depth = 0;
+  let quote = "";
+  for (let i = 0; i < header.length; i++) {
+    const ch = header[i]!;
+    if (quote) {
+      if (ch === "\\") i++;
+      else if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") quote = ch;
+    else if (ch === "(" || ch === "[" || ch === "{") depth++;
+    else if (ch === ")" || ch === "]" || ch === "}") depth--;
+    else if (depth === 0 && /\s/.test(ch)) {
+      const match = /^\s+as\s+/.exec(header.slice(i));
+      if (match) {
+        asIndex = i;
+        asLength = match[0].length;
+        i += match[0].length - 1;
+      }
+    }
+  }
+  if (asIndex < 0) return null;
+
+  const list = header.slice(0, asIndex).trim();
+  const binding = header.slice(asIndex + asLength).trim();
+  const bindingMatch =
+    /^([A-Za-z_$][A-Za-z0-9_$]*)(?:\s*,\s*([A-Za-z_$][A-Za-z0-9_$]*))?\s*(?:\(([\s\S]*)\))?$/.exec(binding);
+  if (!list || !bindingMatch) return null;
+
+  const item = bindingMatch[1]!;
+  const idx = bindingMatch[2];
+  const key = bindingMatch[3]?.trim();
+  if (bindingMatch[3] !== undefined && !key) return null; // empty `()` key: leave untouched
+
+  if (key) {
+    // Canonical explicit-key form; without an index binding the
+    // `{each list as item (key)}` form keeps indexIdentifier null.
+    return idx
+      ? `{each (${item}, ${idx}, ${key}) in ${list}}`
+      : `{each ${list} as ${item} (${key})}`;
+  }
+  return idx ? `{each (${item}, ${idx}) in ${list}}` : `{each ${item} in ${list}}`;
+}
+
+/** Rewrites every legacy `{#each ...}` header in `source`, balancing nested delimiters. */
+function fixLegacyEach(source: string): { fixedText: string; fixedCount: number } {
+  let fixedText = "";
+  let fixedCount = 0;
+  let cursor = 0;
+  for (;;) {
+    const start = source.indexOf("{#each", cursor);
+    if (start < 0) break;
+    const headerStart = start + "{#each".length;
+    if (!/\s/.test(source[headerStart] ?? "")) {
+      fixedText += source.slice(cursor, headerStart);
+      cursor = headerStart;
+      continue;
+    }
+    // Scan to the header's closing `}`, ignoring delimiters inside
+    // nested (), [], {} and string literals (keys like `(row.key())`).
+    let depth = 0;
+    let quote = "";
+    let end = -1;
+    for (let i = headerStart; i < source.length; i++) {
+      const ch = source[i]!;
+      if (quote) {
+        if (ch === "\\") i++;
+        else if (ch === quote) quote = "";
+        continue;
+      }
+      if (ch === '"' || ch === "'" || ch === "`") quote = ch;
+      else if (ch === "(" || ch === "[" || ch === "{") depth++;
+      else if (ch === ")" || ch === "]") depth--;
+      else if (ch === "}") {
+        if (depth === 0) {
+          end = i;
+          break;
+        }
+        depth--;
+      }
+    }
+    if (end < 0) break;
+    const rewritten = rewriteLegacyEachHeader(source.slice(headerStart, end).trim());
+    if (!rewritten) {
+      fixedText += source.slice(cursor, end + 1);
+    } else {
+      fixedText += source.slice(cursor, start) + rewritten;
+      fixedCount++;
+    }
+    cursor = end + 1;
+  }
+  fixedText += source.slice(cursor);
+  return { fixedText, fixedCount };
+}
+
 export function fixSource(source: string): { fixedText: string; fixedCount: number } {
   let fixedText = source;
   let fixedCount = 0;
@@ -162,17 +268,12 @@ export function fixSource(source: string): { fixedText: string; fixedCount: numb
     return `{endif}`;
   });
 
-  // {#each items as item, idx} -> {each (item, idx) in items}
-  fixedText = fixedText.replace(/\{#each\s+([^ ]+)\s+as\s+([a-zA-Z0-9_]+)\s*,\s*([a-zA-Z0-9_]+)(?:\s*\([^)]*\))?\}/g, (_, list, item, idx) => {
-    fixedCount++;
-    return `{each (${item}, ${idx}) in ${list}}`;
-  });
-
-  // {#each items as item} -> {each item in items}
-  fixedText = fixedText.replace(/\{#each\s+([^ ]+)\s+as\s+([a-zA-Z0-9_]+)(?:\s*\([^)]*\))?\}/g, (_, list, item) => {
-    fixedCount++;
-    return `{each ${item} in ${list}}`;
-  });
+  // {#each items as item, idx (item.id)} -> {each (item, idx, item.id) in items}
+  // {#each items as item (item.id)} -> {each items as item (item.id)}
+  // (explicit key preserved; see rewriteLegacyEachHeader)
+  const eachFix = fixLegacyEach(fixedText);
+  fixedText = eachFix.fixedText;
+  fixedCount += eachFix.fixedCount;
 
   // {/each} -> {endeach}
   fixedText = fixedText.replace(/\{\/each\}/g, () => {
