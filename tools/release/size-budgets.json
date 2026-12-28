@@ -1,7 +1,7 @@
 {
   "@dotmix/ast": {
     "directoryName": "ast",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 87041,
     "measuredGzipBytes": 18322,
     "measuredJavaScriptGzipBytes": 4829,
@@ -10,7 +10,7 @@
   },
   "@dotmix/cli": {
     "directoryName": "cli",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 766285,
     "measuredGzipBytes": 209656,
     "measuredJavaScriptGzipBytes": 100961,
@@ -19,7 +19,7 @@
   },
   "@dotmix/compiler-codegen": {
     "directoryName": "compiler-codegen",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 240683,
     "measuredGzipBytes": 58435,
     "measuredJavaScriptGzipBytes": 24531,
@@ -28,7 +28,7 @@
   },
   "@dotmix/compiler-css": {
     "directoryName": "compiler-css",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 184062,
     "measuredGzipBytes": 51507,
     "measuredJavaScriptGzipBytes": 21688,
@@ -37,7 +37,7 @@
   },
   "@dotmix/compiler-frontend": {
     "directoryName": "compiler-frontend",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 693471,
     "measuredGzipBytes": 151492,
     "measuredJavaScriptGzipBytes": 64095,
@@ -46,7 +46,7 @@
   },
   "@dotmix/compiler-semantic": {
     "directoryName": "compiler-semantic",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 599719,
     "measuredGzipBytes": 159465,
     "measuredJavaScriptGzipBytes": 65767,
@@ -55,7 +55,7 @@
   },
   "@dotmix/compiler-ssr": {
     "directoryName": "compiler-ssr",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 215147,
     "measuredGzipBytes": 48997,
     "measuredJavaScriptGzipBytes": 22908,
@@ -64,7 +64,7 @@
   },
   "@dotmix/diagnostics": {
     "directoryName": "diagnostics",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 11551,
     "measuredGzipBytes": 4394,
     "measuredJavaScriptGzipBytes": 1305,
@@ -73,7 +73,7 @@
   },
   "@dotmix/helpers": {
     "directoryName": "helpers",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 224612,
     "measuredGzipBytes": 56861,
     "measuredJavaScriptGzipBytes": 20076,
@@ -82,7 +82,7 @@
   },
   "@dotmix/image": {
     "directoryName": "image",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 24213,
     "measuredGzipBytes": 6965,
     "measuredJavaScriptGzipBytes": 2959,
@@ -91,7 +91,7 @@
   },
   "@dotmix/interop": {
     "directoryName": "interop",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 33847,
     "measuredGzipBytes": 12318,
     "measuredJavaScriptGzipBytes": 3508,
@@ -100,7 +100,7 @@
   },
   "@dotmix/language-server": {
     "directoryName": "language-server",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 95176,
     "measuredGzipBytes": 25171,
     "measuredJavaScriptGzipBytes": 10426,
@@ -109,7 +109,7 @@
   },
   "@dotmix/router": {
     "directoryName": "router",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 180514,
     "measuredGzipBytes": 44695,
     "measuredJavaScriptGzipBytes": 16630,
@@ -118,7 +118,7 @@
   },
   "@dotmix/runtime": {
     "directoryName": "runtime",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 722906,
     "measuredGzipBytes": 193952,
     "measuredJavaScriptGzipBytes": 68665,
@@ -127,7 +127,7 @@
   },
   "@dotmix/sanitizer-dompurify": {
     "directoryName": "sanitizer-dompurify",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 30562,
     "measuredGzipBytes": 9624,
     "measuredJavaScriptGzipBytes": 3782,
@@ -136,7 +136,7 @@
   },
   "@dotmix/server-node": {
     "directoryName": "server-node",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 61980,
     "measuredGzipBytes": 17601,
     "measuredJavaScriptGzipBytes": 6619,
@@ -145,7 +145,7 @@
   },
   "@dotmix/stream": {
     "directoryName": "stream",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 27623,
     "measuredGzipBytes": 10201,
     "measuredJavaScriptGzipBytes": 3469,
@@ -154,7 +154,7 @@
   },
   "@dotmix/sync": {
     "directoryName": "sync",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 1184161,
     "measuredGzipBytes": 314418,
     "measuredJavaScriptGzipBytes": 110887,
@@ -163,7 +163,7 @@
   },
   "@dotmix/vite-plugin": {
     "directoryName": "vite-plugin",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "measuredRawBytes": 21027,
     "measuredGzipBytes": 5632,
     "measuredJavaScriptGzipBytes": 2700,

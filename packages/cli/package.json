@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/cli",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Command-line interface for Mix/Tix framework",
   "files": [
     "dist",
@@ -22,16 +22,16 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "dependencies": {
-    "@dotmix/compiler-frontend": "0.6.0",
-    "@dotmix/compiler-semantic": "0.6.0",
-    "@dotmix/compiler-codegen": "0.6.0",
-    "@dotmix/compiler-css": "0.6.0",
-    "@dotmix/compiler-ssr": "0.6.0",
-    "@dotmix/diagnostics": "0.6.0",
-    "@dotmix/router": "0.6.0",
-    "@dotmix/runtime": "0.6.0",
-    "@dotmix/vite-plugin": "0.6.0",
-    "@dotmix/ast": "0.6.0"
+    "@dotmix/compiler-frontend": "0.6.1",
+    "@dotmix/compiler-semantic": "0.6.1",
+    "@dotmix/compiler-codegen": "0.6.1",
+    "@dotmix/compiler-css": "0.6.1",
+    "@dotmix/compiler-ssr": "0.6.1",
+    "@dotmix/diagnostics": "0.6.1",
+    "@dotmix/router": "0.6.1",
+    "@dotmix/runtime": "0.6.1",
+    "@dotmix/vite-plugin": "0.6.1",
+    "@dotmix/ast": "0.6.1"
   },
   "license": "MIT"
 }
