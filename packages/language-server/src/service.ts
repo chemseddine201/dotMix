@@ -95,8 +95,18 @@ export class MixLanguageService {
         }
       }
     } catch (err: unknown) {
-      if (err && typeof err === "object" && "span" in err && "message" in err) {
-        const d = err as Diagnostic;
+      // MixDiagnosticError carries the diagnostic (and its span) nested:
+      // err.diagnostic.span, not err.span.
+      const nested =
+        err && typeof err === "object" && "diagnostic" in err
+          ? (err as { diagnostic: Diagnostic }).diagnostic
+          : null;
+      const d =
+        nested ??
+        (err && typeof err === "object" && "span" in err && "message" in err
+          ? (err as Diagnostic)
+          : null);
+      if (d?.span) {
         results.push(this.toLspDiagnostic(d));
       } else {
         results.push({

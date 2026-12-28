@@ -26,8 +26,8 @@ export async function checkCommand(parsed: ParsedCliArgs): Promise<number> {
     console.log(JSON.stringify({
       success: res.success,
       warningsCount: res.warningsCount,
-      errorsCount: res.success ? 0 : 1,
-      diagnostics: []
+      errorsCount: res.errorsCount,
+      diagnostics: res.diagnostics
     }));
     return res.success ? 0 : 1;
   }

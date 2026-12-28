@@ -55,6 +55,8 @@ interface DiagnosticLike {
   message?: string;
   span?: { start?: { line?: number; column?: number } };
   frame?: string;
+  // MixDiagnosticError nests the diagnostic: err.diagnostic.span.
+  diagnostic?: DiagnosticLike;
 }
 
 export interface DevServerHandle {
@@ -189,7 +191,8 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
           }
         } catch (err: unknown) {
           activeErrors.add(boundaryAbs);
-          const diag = err as DiagnosticLike;
+          const outer = err as DiagnosticLike;
+          const diag = outer.diagnostic ?? outer;
           const errorPayload = {
             type: "error",
             error: {
@@ -198,7 +201,7 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
               file: boundaryId,
               line: diag.span?.start?.line ?? 1,
               column: diag.span?.start?.column ?? 1,
-              frame: diag.frame || diag.message || String(err)
+              frame: outer.frame || diag.message || String(err)
             },
             seq: serverSeq
           };

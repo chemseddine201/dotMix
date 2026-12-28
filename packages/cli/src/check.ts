@@ -74,33 +74,25 @@ export function check(options: CheckOptions = {}): CheckResult {
           console.error(err.stack);
         }
       } else {
-        errorsCount++;
-        if (!options.silent) {
-          const msg = err instanceof Error ? err.message : String(err);
-          console.error(`[ERROR] ${filename}:1:1: ${msg}`);
-          if (options.debug && err instanceof Error && err.stack) {
-            console.error(err.stack);
-          }
-        }
-      }
-    }
-  }
-
-  if (typeScriptModules.length > 0) {
-    const scriptCheck = typecheckScriptModules(targetDir, typeScriptModules);
-    if (scriptCheck.configPath === null) {
-      if (!options.silent) {
-        console.log("[INFO] No tsconfig.json found: .ts modules were not type-checked.");
-      }
-    } else {
-      for (const scriptDiagnostic of scriptCheck.diagnostics) {
-        if (scriptDiagnostic.severity === "error") errorsCount++;
-        else warningsCount++;
-        if (!options.silent) {
-          const label = scriptDiagnostic.severity === "error" ? "ERROR" : "WARNING";
-          console.log(
-            `[${label}] TS${scriptDiagnostic.code} at ${scriptDiagnostic.file}:${scriptDiagnostic.line}:${scriptDiagnostic.column}: ${scriptDiagnostic.message}`
-          );
+        // Counted errors must also appear in `diagnostics` (JSON output
+        // derives its counts from the same list), so record a diagnostic
+        // instead of only bumping the counter.
+        const code =
+          err && typeof err === "object" && "code" in err && typeof err.code === "string"
+            ? err.code
+            : "MIX_COMPILE_ERROR";
+        allDiagnostics.push({
+          code,
+          message: err instanceof Error ? err.message : String(err),
+          severity: "error",
+          span: {
+            start: { line: 1, column: 1, offset: 0 },
+            end: { line: 1, column: 1, offset: 0 },
+            file: filename,
+          },
+        });
+        if (!options.silent && options.debug && err instanceof Error && err.stack) {
+          console.error(err.stack);
         }
       }
     }
@@ -115,6 +107,38 @@ export function check(options: CheckOptions = {}): CheckResult {
         fileSources.get(diag.span.file ?? "") ??
         fileSources.get(path.basename(diag.span.file ?? ""));
       console.log(formatCliDiagnostic(diag, source));
+    }
+  }
+
+  if (typeScriptModules.length > 0) {
+    const scriptCheck = typecheckScriptModules(targetDir, typeScriptModules);
+    if (scriptCheck.configPath === null) {
+      if (!options.silent) {
+        console.log("[INFO] No tsconfig.json found: .ts modules were not type-checked.");
+      }
+    } else {
+      for (const scriptDiagnostic of scriptCheck.diagnostics) {
+        if (scriptDiagnostic.severity === "error") errorsCount++;
+        else warningsCount++;
+        // Include .ts module diagnostics in the returned list so JSON
+        // counts always match the diagnostics array.
+        allDiagnostics.push({
+          code: `TS${scriptDiagnostic.code}`,
+          message: scriptDiagnostic.message,
+          severity: scriptDiagnostic.severity,
+          span: {
+            start: { line: scriptDiagnostic.line, column: scriptDiagnostic.column, offset: 0 },
+            end: { line: scriptDiagnostic.line, column: scriptDiagnostic.column, offset: 0 },
+            file: scriptDiagnostic.file,
+          },
+        });
+        if (!options.silent) {
+          const label = scriptDiagnostic.severity === "error" ? "ERROR" : "WARNING";
+          console.log(
+            `[${label}] TS${scriptDiagnostic.code} at ${scriptDiagnostic.file}:${scriptDiagnostic.line}:${scriptDiagnostic.column}: ${scriptDiagnostic.message}`
+          );
+        }
+      }
     }
   }
 
