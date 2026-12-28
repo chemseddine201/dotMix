@@ -1,4 +1,3 @@
-/* global document */
 // H3 (found while fixing H1/H2): head attributes (useHead meta/link/htmlAttrs/bodyAttrs, the <head>
 // directive, the SSR and static-site collectors) were written without the attribute policy that
 // every other element gets. A data-driven key such as `"><script>…` or an `onload` handler reached
