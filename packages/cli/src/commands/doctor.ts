@@ -89,12 +89,20 @@ export function runDoctorChecks(projectRoot = process.cwd()): DoctorCheckResult[
   // 3. tsconfig.json Alignment
   const tsconfigPath = path.join(projectRoot, "tsconfig.json");
   if (!fs.existsSync(tsconfigPath)) {
-    results.push({
+    const srcDirForTs = path.join(projectRoot, "src");
+    const hasTypeScriptSources = fs.existsSync(srcDirForTs) &&
+      scanInputDirectory(srcDirForTs).mixFiles.some((file) => file.endsWith(".tix") || file.endsWith(".ts"));
+    results.push(hasTypeScriptSources ? {
       id: 3,
       name: "TypeScript Configuration",
       status: "warn",
       message: "No tsconfig.json found in project root.",
-      remedy: "Run 'mix create' to scaffold a standard tsconfig.json.",
+      remedy: "Run 'mix create --ts' to scaffold a TypeScript project, or add tsconfig.json.",
+    } : {
+      id: 3,
+      name: "TypeScript Configuration",
+      status: "pass",
+      message: "JavaScript project: tsconfig.json is not required.",
     });
   } else {
     try {

@@ -81,7 +81,12 @@ function resolveWorkspaceExport(specifier) {
   if (!fs.existsSync(pkgJsonPath)) return false;
   const pkgJson = JSON.parse(fs.readFileSync(pkgJsonPath, "utf-8"));
   if (!pkgJson.exports) return subpath === ".";
-  return Object.prototype.hasOwnProperty.call(pkgJson.exports, subpath);
+  if (Object.prototype.hasOwnProperty.call(pkgJson.exports, subpath)) return true;
+  return Object.keys(pkgJson.exports).some((key) => {
+    if (!key.includes("*")) return false;
+    const [prefix, suffix] = key.split("*");
+    return subpath.startsWith(prefix) && subpath.endsWith(suffix) && subpath.length > prefix.length + suffix.length;
+  });
 }
 
 function extractModuleSpecifiers(jsCode, filePath) {

@@ -47,7 +47,7 @@ describe("WinterCG / Edge Web Standards Streaming SSR (@dotmix/stream)", () => {
 
     // Evaluate CSR component
     const csrExec = csrOut.code
-      .replace(/import\s+\{([^}]+)\}\s+from\s+["']@dotmix\/runtime["'];?/g, (_, list) => {
+      .replace(/import\s+\{([^}]+)\}\s+from\s+["']@dotmix\/runtime(?:\/[a-z-]+)*["'];?/g, (_, list) => {
         const bindings = list
           .split(",")
           .map((s) => s.trim().replace(/\s+as\s+/g, ": "))
