@@ -117,4 +117,26 @@ describe(": Production Bundler, Lazy Route Code-Splitting, Minification, Hashed 
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+  it("3. vendor copying follows imported subpaths only and bundle report counts vendor modules", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "mix-build-vendor-closure-"));
+    const appDir = path.join(tmpDir, "core-app");
+    try {
+      fs.mkdirSync(path.join(appDir, "src"), { recursive: true });
+      fs.writeFileSync(path.join(appDir, "index.html"), '<!DOCTYPE html><html><head><title>Core</title></head><body><div id="app"></div><script type="module" src="/src/main.ts"></script></body></html>');
+      fs.writeFileSync(path.join(appDir, "src", "main.ts"), 'import { signal } from "@dotmix/runtime/core";\nconst count = signal(0);\nconsole.log(count());\n');
+      const outDir = path.join(appDir, "dist");
+      const res = build({ inDir: path.join(appDir, "src"), outDir });
+      assert.strictEqual(res.success, true);
+      const vendorFiles = fs.readdirSync(path.join(outDir, "vendor"), { recursive: true }).map(String);
+      assert.ok(vendorFiles.some((f) => f.endsWith(path.join("runtime", "dist", "core", "index.js"))));
+      assert.strictEqual(vendorFiles.some((f) => f.includes(`${path.sep}permissions${path.sep}`)), false);
+      assert.strictEqual(vendorFiles.some((f) => f.includes(`${path.sep}sync${path.sep}`)), false);
+      assert.strictEqual(vendorFiles.some((f) => f.includes(`${path.sep}helpers${path.sep}`)), false);
+      assert.ok(res.bundleReport.assets.some((asset) => asset.file.startsWith("vendor/")));
+      assert.ok(res.bundleReport.totalBytes > res.bundleReport.chunks.reduce((sum, chunk) => sum + chunk.sizeBytes, 0));
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
 });

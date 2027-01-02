@@ -381,6 +381,11 @@ export function build(options: BuildOptions = {}): BuildResult {
       moduleFilePaths: emitted.writtenFiles,
     });
     compiledFiles.push(...shell.writtenFiles);
+    // Vendor modules are shipped JavaScript too: count them in the bundle report instead
+    // of reporting only application assets.
+    for (const vendorFile of shell.vendorFiles) {
+      assets.push(describeAsset(path.relative(outDir, vendorFile), fs.readFileSync(vendorFile, "utf-8")));
+    }
   }
 
   const bundleReport = createBundleReport(chunks, assets);
