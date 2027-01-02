@@ -78,7 +78,7 @@ jobs:
 
   coverage:
     # Records coverage of packages/** with Node's built-in test coverage, checks the per-package gates in
-    # coverage/thresholds.json (sync gated, compiler packages report only for now) and uploads the report.
+    # coverage/thresholds.json (sync, runtime and compiler-ssr gated; other packages report only for now) and uploads the report.
     name: Coverage report (ubuntu-latest, pinned Node)
     runs-on: ubuntu-latest
 
