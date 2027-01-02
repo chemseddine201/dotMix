@@ -18,6 +18,15 @@ import {
   parseIslandManifest,
   resilientHydrate
 } from "../../node_modules/@dotmix/stream/dist/index.js";
+import { setSanitizerProvider } from "../../node_modules/@dotmix/runtime/dist/security/index.js";
+
+// Recovered chunks go through the application's SanitizerProvider (0.7.3).
+// This stand-in removes event-handler attributes and <script>; real
+// applications use @dotmix/sanitizer-dompurify.
+const testSanitizer = {
+  sanitizeHtml: (raw) =>
+    raw.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+};
 
 describe(": Resilient Streaming & Progressive Hydration (@dotmix/stream)", () => {
   let win;
@@ -144,7 +153,13 @@ describe(": Resilient Streaming & Progressive Hydration (@dotmix/stream)", () =>
       }
     };
 
-    const res = await resilientHydrate(container, registry);
+    setSanitizerProvider(testSanitizer);
+    let res;
+    try {
+      res = await resilientHydrate(container, registry);
+    } finally {
+      setSanitizerProvider(null);
+    }
     assert.strictEqual(res.islandCount, 2);
     assert.strictEqual(res.recoveredCount, 1);
 
@@ -159,5 +174,46 @@ describe(": Resilient Streaming & Progressive Hydration (@dotmix/stream)", () =>
     assert.strictEqual(counterClicks, 1);
 
     res.unmountAll();
+  });
+  test("4. a recovered chunk goes through the sanitizer and is refused without one", async () => {
+    const payload = '<img src="x" onerror="globalThis.__pwned = true"><span class="ok">fine</span>';
+    globalThis.fetch = async () => ({ ok: true, text: async () => payload });
+    const registry = {
+      Status: () => {
+        const span = document.createElement("span");
+        span.textContent = "live";
+        return span;
+      }
+    };
+
+    const withSanitizer = document.createElement("div");
+    withSanitizer.innerHTML = formatIslandMarkup("isl-s", "Status", "<i>x</i>", {}, "failed", "tok");
+    const sanitized = [];
+    setSanitizerProvider({
+      sanitizeHtml: (raw, context) => {
+        sanitized.push({ raw, context });
+        return testSanitizer.sanitizeHtml(raw);
+      }
+    });
+    try {
+      const res = await resilientHydrate(withSanitizer, registry);
+      assert.strictEqual(res.recoveredCount, 1);
+      res.unmountAll();
+    } finally {
+      setSanitizerProvider(null);
+    }
+    assert.deepStrictEqual(sanitized, [{ raw: payload, context: { element: "mix-island" } }]);
+
+    const withoutSanitizer = document.createElement("div");
+    withoutSanitizer.innerHTML = formatIslandMarkup("isl-n", "Status", "<i>x</i>", {}, "failed", "tok");
+    const dropped = [];
+    const res2 = await resilientHydrate(withoutSanitizer, registry, {
+      onChunkDropped: (id) => dropped.push(id)
+    });
+    assert.strictEqual(res2.recoveredCount, 0);
+    assert.deepStrictEqual(dropped, ["isl-n"]);
+    assert.strictEqual(withoutSanitizer.querySelector("img"), null, "raw chunk HTML never reaches the DOM");
+    assert.ok(withoutSanitizer.querySelector("mix-island span"), "the island still mounts");
+    res2.unmountAll();
   });
 });

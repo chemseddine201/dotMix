@@ -3,6 +3,7 @@
  */
 
 import { mount, hydrate, type MountedComponent } from "@dotmix/runtime/dom";
+import { createTrustedHtml, setTrustedHtml } from "@dotmix/runtime/security";
 import type { HydrateResult, IslandManifest, StreamResilienceOptions } from "../types.js";
 
 export type ComponentRegistry = Record<
@@ -65,7 +66,11 @@ export async function resilientHydrate(
         }
 
         if (recoveredHtml) {
-          el.innerHTML = recoveredHtml;
+          // The recovered chunk is network data: it goes through the
+          // application's SanitizerProvider like any mix-html value. Without
+          // a provider createTrustedHtml refuses it, the chunk is reported as
+          // dropped, and the island mounts fresh instead of showing raw HTML.
+          setTrustedHtml(el, createTrustedHtml(recoveredHtml, { element: "mix-island" }));
           el.setAttribute("data-status", "ready");
           recoveredCount++;
         }

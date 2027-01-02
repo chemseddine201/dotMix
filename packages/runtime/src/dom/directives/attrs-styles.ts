@@ -5,8 +5,10 @@
 import {
   createEffect,
   getCurrentOwner,
-  onCleanup
+  onCleanup,
+  reportWarning
 } from "../../core/index.js";
+import { DiagnosticCodes } from "../../errors.js";
 import { setSafeStyleProperty } from "../../security/index.js";
 import {
   addEventListener as attachDomEventListener,
@@ -259,6 +261,20 @@ export function __mixSpreadAttrs(
     if (attrs && typeof attrs === "object") {
       for (const [key, propValue] of Object.entries(attrs)) {
         if (key === "children" || key === "key" || key === "ref") {
+          continue;
+        }
+        if (key.toLowerCase() === "mix-html") {
+          // Raw HTML must never arrive through a spread object (a CMS payload
+          // or API response). Drop it with a warning like the other dangerous
+          // attributes instead of throwing, which aborted the rest of the
+          // spread and left the element half-updated.
+          if (propValue !== null && propValue !== undefined && propValue !== false) {
+            reportWarning(
+              DiagnosticCodes.MIX_SEC_HTML_CONTEXT,
+              `Dropped attribute "${key}": mix-html cannot be set through a spread; ` +
+                "write mix-html on the element itself. The attribute was not set; rendering continues."
+            );
+          }
           continue;
         }
         if (

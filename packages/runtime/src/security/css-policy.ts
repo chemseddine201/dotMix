@@ -5,6 +5,7 @@
 
 import { MixError, DiagnosticCodes } from "../errors.js";
 import { isAsciiWhitespace, isSafeUrl } from "./url-policy.js";
+import { findCssValueProblem } from "./css-syntax.js";
 
 const CUSTOM_PROP_RE = /^--[A-Za-z0-9_-]+$/;
 const STANDARD_PROP_RE = /^-?[a-z][a-z0-9-]*$/;
@@ -130,21 +131,9 @@ export function validateStylePropertyValue(prop: string, rawValue: string): stri
 
   const decoded = decodeCssEscapes(rawValue);
 
-  // Check both raw and escape-decoded strings for statement-breaking or injection tokens
+  // Dangerous constructs and url() targets are checked on both the raw and
+  // the escape-decoded text, so an escape cannot hide them.
   for (const candidate of [rawValue, decoded]) {
-    if (
-      candidate.includes(";") ||
-      candidate.includes("{") ||
-      candidate.includes("}") ||
-      candidate.includes("/*") ||
-      candidate.includes("*/")
-    ) {
-      throw new MixError(
-        DiagnosticCodes.MIX_SEC_CSS_PROPERTY,
-        `CSS value injection detected in "${prop}": property delimiters (;, {, }, /*) are forbidden.`
-      );
-    }
-
     if (
       /expression\s*\(/i.test(candidate) ||
       /-moz-binding/i.test(candidate) ||
@@ -157,7 +146,7 @@ export function validateStylePropertyValue(prop: string, rawValue: string): stri
       );
     }
 
-    // Inspect any url(...) occurrences in the decoded CSS value
+    // Inspect any url(...) occurrences in the CSS value
     const urlRegex = /url\(\s*(['"]?)(.*?)\1\s*\)/gi;
     let match: RegExpExecArray | null;
     while ((match = urlRegex.exec(candidate)) !== null) {
@@ -171,7 +160,20 @@ export function validateStylePropertyValue(prop: string, rawValue: string): stri
     }
   }
 
-  return decoded;
+  // Structure is checked on the raw text with a tokenizer that knows about
+  // quoted strings and url(): a `;` inside `url(data:image/png;base64,...)`
+  // or inside a quoted string is part of the value, not a delimiter.
+  const problem = findCssValueProblem(rawValue);
+  if (problem !== null) {
+    throw new MixError(
+      DiagnosticCodes.MIX_SEC_CSS_PROPERTY,
+      `CSS value injection detected in "${prop}": property delimiters (;, {, }, /*) outside a string or url() are forbidden (${problem}).`
+    );
+  }
+
+  // Return the value exactly as written. Returning the decoded text turned
+  // `content: "\22"` into `"""`, a broken value.
+  return rawValue;
 }
 
 export const validateDynamicCssValue = validateStylePropertyValue;

@@ -8,28 +8,74 @@ import { MixError, DiagnosticCodes } from "../errors.js";
 export type UrlContext = "attribute" | "srcset" | "css" | (string & {});
 
 /**
- * A Set whose mutators throw, so exported security allowlists cannot be
- * weakened process-wide by a dependency (`URL_ATTRIBUTES.delete("href")`
- * must not disable URL validation). Reads (`has`, iteration, spread) behave
- * exactly like a normal Set.
+ * A read-only allowlist. It is deliberately NOT a `Set` subclass: a subclass
+ * keeps the native `[[SetData]]` slot, so `Set.prototype.delete.call(list,
+ * "href")` would still remove entries and silently disable validation. Here
+ * the backing Set lives in a private field that no outside code can reach,
+ * the mutators throw, and the native Set methods refuse to operate on this
+ * object because it has no `[[SetData]]` slot. Reads (`has`, `size`,
+ * iteration, spread, `forEach`) behave like a normal Set.
  */
-class FrozenSet extends Set<string> {
-  override add(): never {
+class FrozenAllowlist implements ReadonlySet<string> {
+  readonly #values: Set<string>;
+
+  constructor(values: Iterable<string>) {
+    this.#values = new Set(values);
+    Object.freeze(this);
+  }
+
+  get size(): number {
+    return this.#values.size;
+  }
+
+  has(value: string): boolean {
+    return this.#values.has(value);
+  }
+
+  forEach(
+    callback: (value: string, key: string, set: ReadonlySet<string>) => void,
+    thisArg?: unknown
+  ): void {
+    for (const value of this.#values) {
+      callback.call(thisArg, value, value, this);
+    }
+  }
+
+  entries(): SetIterator<[string, string]> {
+    return this.#values.entries();
+  }
+
+  keys(): SetIterator<string> {
+    return this.#values.keys();
+  }
+
+  values(): SetIterator<string> {
+    return this.#values.values();
+  }
+
+  [Symbol.iterator](): SetIterator<string> {
+    return this.#values.values();
+  }
+
+  add(): never {
     throw new TypeError("This security allowlist is frozen and cannot be modified.");
   }
-  override delete(): never {
+
+  delete(): never {
     throw new TypeError("This security allowlist is frozen and cannot be modified.");
   }
-  override clear(): never {
+
+  clear(): never {
     throw new TypeError("This security allowlist is frozen and cannot be modified.");
+  }
+
+  get [Symbol.toStringTag](): string {
+    return "FrozenAllowlist";
   }
 }
 
 export function frozenSet(values: Iterable<string>): ReadonlySet<string> {
-  const set = new FrozenSet();
-  // Populate through the base class: the overridden add() above throws.
-  for (const value of values) Set.prototype.add.call(set, value);
-  return Object.freeze(set);
+  return new FrozenAllowlist(values);
 }
 
 const SAFE_SCHEMES = new Set(["http:", "https:", "mailto:", "tel:", "blob:"]);

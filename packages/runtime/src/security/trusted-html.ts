@@ -164,7 +164,11 @@ export function setTrustedHtml(el: Element, val: unknown): void {
       "mix-html sink rejected unverified or forged HTML value. Values must be created via createTrustedHtml()."
     );
   }
-  el.innerHTML = val.html;
+  // Under `require-trusted-types-for 'script'` the browser refuses a plain
+  // string here, so the native TrustedHTML created by the mix-html policy is
+  // the value that must reach the sink. Without Trusted Types support it is
+  // undefined and the sanitized string is used.
+  el.innerHTML = (val.nativeTrusted ?? val.html) as string;
 }
 
 export const setTrustedInnerHtml = setTrustedHtml;
