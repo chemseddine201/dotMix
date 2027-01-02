@@ -17,4 +17,16 @@ export * from "./commands/dev.js";
 export * from "./commands/build.js";
 export * from "./commands/check.js";
 export * from "./commands/add.js";
+export type {
+  CspConfig,
+  ErrorsConfig,
+  LoadedConfigResult,
+  MixConfig,
+  ResolvedCommandOptions,
+  RobotsConfig,
+  SeoConfig,
+  SiteConfig,
+  SitemapConfig,
+  StaticBuildConfig
+} from "./config.js";
 
