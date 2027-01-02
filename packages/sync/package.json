@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/sync",
-  "version": "0.6.1",
+  "version": "1.0.0",
   "description": "Optional local-first reactive CRDT state sync engine for dotMix",
   "files": [
     "dist",
@@ -20,10 +20,10 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "dependencies": {
-    "@dotmix/runtime": "0.6.1"
+    "@dotmix/runtime": "1.0.0"
   },
   "devDependencies": {
-    "@dotmix/diagnostics": "0.6.1"
+    "@dotmix/diagnostics": "1.0.0"
   },
   "license": "MIT",
   "exports": {

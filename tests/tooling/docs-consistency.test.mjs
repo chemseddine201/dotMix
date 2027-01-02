@@ -16,7 +16,7 @@ function fixture(readmeVersion = "1.2.3") {
   const readme = [
     `release ${readmeVersion}`,
     `npx -p @dotmix/cli@${readmeVersion} mix create my-app --template minimal --ts --css`,
-    'import { signal } from "@dotmix/runtime";',
+    'import { signal } from "@dotmix/runtime/core";',
     "const count = signal<number>(0);",
     "Count: {count()}"
   ].join("\n");

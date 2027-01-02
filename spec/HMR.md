@@ -1,4 +1,4 @@
-# Mix/Tix Instant Hot Updates (HMR) Specification (Proposal)
+# dotMix Instant Hot Updates (HMR) Specification (Proposal)
 
 **Authority:** Human Architecture Authority  
 **Phase:** Gate 36  

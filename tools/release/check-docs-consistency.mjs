@@ -45,7 +45,7 @@ export function checkDocsConsistency(workspaceRoot = defaultWorkspaceRoot) {
     }
     for (const requiredSnippet of [
       'mix create my-app --template minimal --ts --css',
-      'import { signal } from "@dotmix/runtime";',
+      'import { signal } from "@dotmix/runtime/core";',
       'const count = signal<number>(0);',
       'Count: {count()}'
     ]) {

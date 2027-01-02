@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/helpers",
-  "version": "0.6.1",
+  "version": "1.0.0",
   "description": "Optional standard-library helpers for dotMix with no external dependencies (data, datetime, http, async, web)",
   "files": [
     "dist",
@@ -46,7 +46,7 @@
     }
   },
   "dependencies": {
-    "@dotmix/runtime": "0.6.1"
+    "@dotmix/runtime": "1.0.0"
   },
   "license": "MIT"
 }

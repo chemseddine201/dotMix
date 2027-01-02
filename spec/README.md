@@ -1,4 +1,4 @@
-# Mix / Tix — Canonical Specification Directory
+# dotMix — Canonical Specification Directory
 
 **Authority:** Human Architecture Authority  
 **Status:** Canonical Specifications Reconciled & Imported for Phase Gate 1  
@@ -8,7 +8,7 @@
 
 ## 1. Directory Inventory
 
-This directory contains the 10 authoritative canonical English specifications defining the Mix/Tix compiler-native UI language and runtime contracts:
+This directory contains the 10 authoritative canonical English specifications defining the dotMix compiler-native UI language and runtime contracts:
 
 1. `LANGUAGE.md` — Syntax modes (`.mix` vs `.tix`), component structure, dynamic elements (`<{~expr}>`), delimiters, bindings.
 2. `AST.md` — Abstract Syntax Tree definitions, source spans, structural expression nodes, immutability invariants.

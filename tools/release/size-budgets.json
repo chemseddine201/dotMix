@@ -1,34 +1,34 @@
 {
   "@dotmix/ast": {
     "directoryName": "ast",
-    "version": "0.6.1",
-    "measuredRawBytes": 87041,
-    "measuredGzipBytes": 18322,
+    "version": "1.0.0",
+    "measuredRawBytes": 87025,
+    "measuredGzipBytes": 18325,
     "measuredJavaScriptGzipBytes": 4829,
-    "budgetGzipBytes": 20155,
+    "budgetGzipBytes": 20158,
     "budgetJavaScriptGzipBytes": 5312
   },
   "@dotmix/cli": {
     "directoryName": "cli",
-    "version": "0.6.1",
-    "measuredRawBytes": 766285,
-    "measuredGzipBytes": 209656,
-    "measuredJavaScriptGzipBytes": 100961,
-    "budgetGzipBytes": 230622,
-    "budgetJavaScriptGzipBytes": 111058
+    "version": "1.0.0",
+    "measuredRawBytes": 778948,
+    "measuredGzipBytes": 211949,
+    "measuredJavaScriptGzipBytes": 102159,
+    "budgetGzipBytes": 233144,
+    "budgetJavaScriptGzipBytes": 112375
   },
   "@dotmix/compiler-codegen": {
     "directoryName": "compiler-codegen",
-    "version": "0.6.1",
-    "measuredRawBytes": 240683,
-    "measuredGzipBytes": 58435,
-    "measuredJavaScriptGzipBytes": 24531,
-    "budgetGzipBytes": 64279,
-    "budgetJavaScriptGzipBytes": 26985
+    "version": "1.0.0",
+    "measuredRawBytes": 259883,
+    "measuredGzipBytes": 64019,
+    "measuredJavaScriptGzipBytes": 27611,
+    "budgetGzipBytes": 70421,
+    "budgetJavaScriptGzipBytes": 30373
   },
   "@dotmix/compiler-css": {
     "directoryName": "compiler-css",
-    "version": "0.6.1",
+    "version": "1.0.0",
     "measuredRawBytes": 184062,
     "measuredGzipBytes": 51507,
     "measuredJavaScriptGzipBytes": 21688,
@@ -37,7 +37,7 @@
   },
   "@dotmix/compiler-frontend": {
     "directoryName": "compiler-frontend",
-    "version": "0.6.1",
+    "version": "1.0.0",
     "measuredRawBytes": 693471,
     "measuredGzipBytes": 151492,
     "measuredJavaScriptGzipBytes": 64095,
@@ -46,124 +46,142 @@
   },
   "@dotmix/compiler-semantic": {
     "directoryName": "compiler-semantic",
-    "version": "0.6.1",
-    "measuredRawBytes": 599719,
-    "measuredGzipBytes": 159465,
+    "version": "1.0.0",
+    "measuredRawBytes": 599711,
+    "measuredGzipBytes": 159463,
     "measuredJavaScriptGzipBytes": 65767,
-    "budgetGzipBytes": 175412,
+    "budgetGzipBytes": 175410,
     "budgetJavaScriptGzipBytes": 72344
   },
   "@dotmix/compiler-ssr": {
     "directoryName": "compiler-ssr",
-    "version": "0.6.1",
-    "measuredRawBytes": 215147,
-    "measuredGzipBytes": 48997,
-    "measuredJavaScriptGzipBytes": 22908,
-    "budgetGzipBytes": 53897,
-    "budgetJavaScriptGzipBytes": 25199
+    "version": "1.0.0",
+    "measuredRawBytes": 211225,
+    "measuredGzipBytes": 47811,
+    "measuredJavaScriptGzipBytes": 22320,
+    "budgetGzipBytes": 52593,
+    "budgetJavaScriptGzipBytes": 24553
   },
   "@dotmix/diagnostics": {
     "directoryName": "diagnostics",
-    "version": "0.6.1",
+    "version": "1.0.0",
     "measuredRawBytes": 11551,
     "measuredGzipBytes": 4394,
     "measuredJavaScriptGzipBytes": 1305,
     "budgetGzipBytes": 4834,
     "budgetJavaScriptGzipBytes": 1436
   },
+  "@dotmix/forms": {
+    "directoryName": "forms",
+    "version": "1.0.0",
+    "measuredRawBytes": 28793,
+    "measuredGzipBytes": 7536,
+    "measuredJavaScriptGzipBytes": 2413,
+    "budgetGzipBytes": 8290,
+    "budgetJavaScriptGzipBytes": 2655
+  },
   "@dotmix/helpers": {
     "directoryName": "helpers",
-    "version": "0.6.1",
-    "measuredRawBytes": 224612,
-    "measuredGzipBytes": 56861,
-    "measuredJavaScriptGzipBytes": 20076,
-    "budgetGzipBytes": 62548,
-    "budgetJavaScriptGzipBytes": 22084
+    "version": "1.0.0",
+    "measuredRawBytes": 224625,
+    "measuredGzipBytes": 56867,
+    "measuredJavaScriptGzipBytes": 20078,
+    "budgetGzipBytes": 62554,
+    "budgetJavaScriptGzipBytes": 22086
   },
   "@dotmix/image": {
     "directoryName": "image",
-    "version": "0.6.1",
-    "measuredRawBytes": 24213,
-    "measuredGzipBytes": 6965,
-    "measuredJavaScriptGzipBytes": 2959,
-    "budgetGzipBytes": 7662,
-    "budgetJavaScriptGzipBytes": 3255
+    "version": "1.0.0",
+    "measuredRawBytes": 24292,
+    "measuredGzipBytes": 6979,
+    "measuredJavaScriptGzipBytes": 2974,
+    "budgetGzipBytes": 7677,
+    "budgetJavaScriptGzipBytes": 3272
   },
   "@dotmix/interop": {
     "directoryName": "interop",
-    "version": "0.6.1",
-    "measuredRawBytes": 33847,
-    "measuredGzipBytes": 12318,
-    "measuredJavaScriptGzipBytes": 3508,
-    "budgetGzipBytes": 13550,
-    "budgetJavaScriptGzipBytes": 3859
+    "version": "1.0.0",
+    "measuredRawBytes": 34009,
+    "measuredGzipBytes": 12366,
+    "measuredJavaScriptGzipBytes": 3534,
+    "budgetGzipBytes": 13603,
+    "budgetJavaScriptGzipBytes": 3888
   },
   "@dotmix/language-server": {
     "directoryName": "language-server",
-    "version": "0.6.1",
+    "version": "1.0.0",
     "measuredRawBytes": 95176,
     "measuredGzipBytes": 25171,
     "measuredJavaScriptGzipBytes": 10426,
     "budgetGzipBytes": 27689,
     "budgetJavaScriptGzipBytes": 11469
   },
+  "@dotmix/permissions": {
+    "directoryName": "permissions",
+    "version": "1.0.0",
+    "measuredRawBytes": 58406,
+    "measuredGzipBytes": 17270,
+    "measuredJavaScriptGzipBytes": 5366,
+    "budgetGzipBytes": 18997,
+    "budgetJavaScriptGzipBytes": 5903
+  },
   "@dotmix/router": {
     "directoryName": "router",
-    "version": "0.6.1",
-    "measuredRawBytes": 180514,
-    "measuredGzipBytes": 44695,
-    "measuredJavaScriptGzipBytes": 16630,
-    "budgetGzipBytes": 49165,
-    "budgetJavaScriptGzipBytes": 18293
+    "version": "1.0.0",
+    "measuredRawBytes": 180993,
+    "measuredGzipBytes": 44771,
+    "measuredJavaScriptGzipBytes": 16681,
+    "budgetGzipBytes": 49249,
+    "budgetJavaScriptGzipBytes": 18350
   },
   "@dotmix/runtime": {
     "directoryName": "runtime",
-    "version": "0.6.1",
-    "measuredRawBytes": 722906,
-    "measuredGzipBytes": 193952,
-    "measuredJavaScriptGzipBytes": 68665,
-    "budgetGzipBytes": 213348,
-    "budgetJavaScriptGzipBytes": 75532
+    "version": "1.0.0",
+    "measuredRawBytes": 721227,
+    "measuredGzipBytes": 193531,
+    "measuredJavaScriptGzipBytes": 68248,
+    "budgetGzipBytes": 212885,
+    "budgetJavaScriptGzipBytes": 75073
   },
   "@dotmix/sanitizer-dompurify": {
     "directoryName": "sanitizer-dompurify",
-    "version": "0.6.1",
-    "measuredRawBytes": 30562,
-    "measuredGzipBytes": 9624,
-    "measuredJavaScriptGzipBytes": 3782,
-    "budgetGzipBytes": 10587,
-    "budgetJavaScriptGzipBytes": 4161
+    "version": "1.0.0",
+    "measuredRawBytes": 30722,
+    "measuredGzipBytes": 9663,
+    "measuredJavaScriptGzipBytes": 3798,
+    "budgetGzipBytes": 10630,
+    "budgetJavaScriptGzipBytes": 4178
   },
   "@dotmix/server-node": {
     "directoryName": "server-node",
-    "version": "0.6.1",
-    "measuredRawBytes": 61980,
-    "measuredGzipBytes": 17601,
-    "measuredJavaScriptGzipBytes": 6619,
-    "budgetGzipBytes": 19362,
-    "budgetJavaScriptGzipBytes": 7281
+    "version": "1.0.0",
+    "measuredRawBytes": 62201,
+    "measuredGzipBytes": 17704,
+    "measuredJavaScriptGzipBytes": 6669,
+    "budgetGzipBytes": 19475,
+    "budgetJavaScriptGzipBytes": 7336
   },
   "@dotmix/stream": {
     "directoryName": "stream",
-    "version": "0.6.1",
-    "measuredRawBytes": 27623,
-    "measuredGzipBytes": 10201,
-    "measuredJavaScriptGzipBytes": 3469,
-    "budgetGzipBytes": 11222,
-    "budgetJavaScriptGzipBytes": 3816
+    "version": "1.0.0",
+    "measuredRawBytes": 27631,
+    "measuredGzipBytes": 10212,
+    "measuredJavaScriptGzipBytes": 3475,
+    "budgetGzipBytes": 11234,
+    "budgetJavaScriptGzipBytes": 3823
   },
   "@dotmix/sync": {
     "directoryName": "sync",
-    "version": "0.6.1",
-    "measuredRawBytes": 1184161,
-    "measuredGzipBytes": 314418,
-    "measuredJavaScriptGzipBytes": 110887,
-    "budgetGzipBytes": 345860,
-    "budgetJavaScriptGzipBytes": 121976
+    "version": "1.0.0",
+    "measuredRawBytes": 1187317,
+    "measuredGzipBytes": 315139,
+    "measuredJavaScriptGzipBytes": 111295,
+    "budgetGzipBytes": 346653,
+    "budgetJavaScriptGzipBytes": 122425
   },
   "@dotmix/vite-plugin": {
     "directoryName": "vite-plugin",
-    "version": "0.6.1",
+    "version": "1.0.0",
     "measuredRawBytes": 21027,
     "measuredGzipBytes": 5632,
     "measuredJavaScriptGzipBytes": 2700,

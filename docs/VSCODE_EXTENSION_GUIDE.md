@@ -1,6 +1,6 @@
 # dotMix VS Code Extension Installation & Setup Guide
 
-This guide walks you through installing and configuring the official Visual Studio Code extension for **dotMix** (`.mix`) and **dotTix** (`.tix`) components.
+This guide walks you through installing and configuring the Visual Studio Code extension for **dotMix** `.mix` and `.tix` components. It is not published in the Marketplace yet.
 
 ---
 

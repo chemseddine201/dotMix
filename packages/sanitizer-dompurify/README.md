@@ -1,18 +1,31 @@
 # @dotmix/sanitizer-dompurify
 
+**Classification:** Optional runtime addition.\
+**Version:** 1.0.0.\
+**Dependencies:** `@dotmix/runtime@1.0.0`.\
+**Optional peers:** `dompurify@^3.2.4`.
+
 HTML sanitizer adapter for dotMix built on DOMPurify.
 
-Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native web framework with no virtual DOM.
+Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native web framework with no virtual DOM. The core is the compiler, runtime, router, and SSR/SSG; optional packages are added only when an application needs them.
 
 ## Install
 
 ```bash
-npm install @dotmix/sanitizer-dompurify dompurify
+npm install @dotmix/sanitizer-dompurify@1.0.0
 ```
 
-`createDomPurifySanitizer()` returns a `SanitizerProvider` for `setSanitizerProvider()`. The `dompurify` peer dependency is optional and is never statically imported, so importing this package (allowlist-only use, or with an explicit instance) works without it installed. In Node, an installed peer is resolved lazily and bound to the current window. In a browser bundle, pass your instance explicitly: `createDomPurifySanitizer({ dompurify: DOMPurify })` with `import DOMPurify from "dompurify"`. For SSR, pass an instance backed by a real DOM window, e.g. `createDomPurifySanitizer({ dompurify: createDOMPurify(jsdomWindow) })`; output is filtered identically with and without a global `document`. There is no regex fallback: without a supported DOMPurify instance, sanitizing throws instead of returning partially stripped HTML.
+## Usage
 
-See the [main README](https://github.com/chemseddine201/dotMix#readme) for documentation.
+Install only when the application needs DOMPurify-backed sanitization. `dompurify` is an optional peer and must be provided by the application environment.
+
+## Limits and stability
+
+No regex fallback: without a supported DOMPurify instance, sanitizing fails instead of returning partially stripped HTML.
+
+Documented public entry points follow Semantic Versioning in the 1.x line. Undocumented internals and compiler-generated deep entries are not a stable hand-written application API.
+
+See the [main README](https://github.com/chemseddine201/dotMix#readme) and [CHANGELOG](https://github.com/chemseddine201/dotMix/blob/master/CHANGELOG.md).
 
 ## License
 

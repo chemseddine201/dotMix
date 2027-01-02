@@ -1,8 +1,8 @@
 # dotMix (Mix & Tix) for Visual Studio Code
 
-Official Visual Studio Code extension providing first-class language support for **dotMix** (`.mix`) and **dotTix** (`.tix`) components.
+Visual Studio Code extension providing language support for **dotMix** `.mix` and `.tix` components. It is not published in the Marketplace yet; build and install it from this repository.
 
-dotMix is an independent ahead-of-time (AOT) UI framework that compiles declarative templates directly to surgical, fine-grained DOM operations with zero Virtual DOM overhead.
+dotMix is an independent ahead-of-time (AOT) UI framework that compiles declarative templates ahead of time to direct, fine-grained DOM operations without a virtual DOM.
 
 ---
 
@@ -35,14 +35,14 @@ Details: [INSTALL.md](./INSTALL.md) and the [full guide](https://github.com/chem
   - Full support for both modern **Functional Components** (`export default function MyComp(props: Props) { ... return ( ... ); }`) and traditional Single-File Components (`<script>`, `<template>`, `<style>`).
   - First-class syntax coloring for clean control-flow blocks (`{if}`, `{elseif}`, `{else}`, `{endif}`, `{each ... in ...}`, `{endeach}`, `{await ...}`, `{then ...}`, `{catch ...}`, `{endawait}`).
   - Dynamic elements (`<$tagName>`, `</$tagName>`, `<$tagName />`, `<${expr}>`).
-  - Built-in framework components (`<Can>`, `<RouterView>`, `<Link>`, `<Outlet>`, `<Teleport>`, `<KeepAlive>`, `<Transition>`).
+  - Framework components (`<RouterView>`, `<Link>`, `<Outlet>`, `<Teleport>`, `<KeepAlive>`, `<Transition>`) and optional `@dotmix/permissions` `<Can>`.
   - Two-way form and directive bindings (`bind:value`, `bind:checked`, `class:*`, `style:*`, `on:*`, `@event`).
   - Embedded CSS / SCSS / Less scoping within `<style>` blocks.
 
 - **Live Diagnostics (Semantic & Typecheck)**:
   - Real-time background compilation errors and warnings as you type.
   - Full TypeScript 6 Compiler API type verification for `.tix` component props, generics, and imports against actual `.d.ts` declaration files.
-  - Zero false positives; diagnostics map directly to original source spans (`file:line:col`).
+  - Diagnostics map to original source spans (`file:line:col`).
 
 - **IntelliSense & Autocompletions**:
   - In-scope reactive bindings (`signal`, `computed`, `effect`, props, functions).
@@ -111,7 +111,8 @@ npm run build
 cd editors/vscode-mix
 npm run build
 
-# Run unmocked test suite
+# Run the repository test suite from the repository root
+cd ../..
 npm test
 ```
 
@@ -124,4 +125,4 @@ To test the extension live in VS Code:
 
 ## 📄 License
 
-MIT © 2026 dotMix Framework Authors.
+MIT © 2026–2027 dotMix Framework Authors.

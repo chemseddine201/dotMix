@@ -1,16 +1,30 @@
 # @dotmix/sync
 
-Local-First Offline-First Reactive CRDT State Sync Engine for Mix/Tix.
+**Classification:** Optional runtime addition.\
+**Version:** 1.0.0.\
+**Dependencies:** `@dotmix/runtime@1.0.0`.
 
-Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native web framework with no virtual DOM.
+Local-first reactive CRDT state sync engine for dotMix.
+
+Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native web framework with no virtual DOM. The core is the compiler, runtime, router, and SSR/SSG; optional packages are added only when an application needs them.
 
 ## Install
 
 ```bash
-npm install @dotmix/sync
+npm install @dotmix/sync@1.0.0
 ```
 
-See the [main README](https://github.com/chemseddine201/dotMix#readme) for documentation.
+## Usage
+
+Install only when the application needs offline-first replicated state. The `sync-crdt` template and `mix add sync` generate code against this package.
+
+## Limits and stability
+
+Not included in minimal unless imported. Replication, storage, transport, and conflict behavior must be tested against the application data model and backend.
+
+Documented public entry points follow Semantic Versioning in the 1.x line. Undocumented internals and compiler-generated deep entries are not a stable hand-written application API.
+
+See the [main README](https://github.com/chemseddine201/dotMix#readme) and [CHANGELOG](https://github.com/chemseddine201/dotMix/blob/master/CHANGELOG.md).
 
 ## License
 

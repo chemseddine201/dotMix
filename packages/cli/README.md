@@ -1,23 +1,30 @@
 # @dotmix/cli
 
-The `mix` command for dotMix: create, develop, type-check, build, preview and test `.mix` / `.tix` projects.
+**Classification:** Development tool.\
+**Version:** 1.0.0.\
+**Dependencies:** `@dotmix/compiler-frontend@1.0.0`, `@dotmix/compiler-semantic@1.0.0`, `@dotmix/compiler-codegen@1.0.0`, `@dotmix/compiler-css@1.0.0`, `@dotmix/compiler-ssr@1.0.0`, `@dotmix/diagnostics@1.0.0`, `@dotmix/router@1.0.0`, `@dotmix/runtime@1.0.0`, `@dotmix/vite-plugin@1.0.0`, `@dotmix/ast@1.0.0`.
 
-Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native web framework with no virtual DOM.
+The `mix` and `dotmix` commands for creating, developing, checking, building, previewing, and testing dotMix projects.
+
+Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native web framework with no virtual DOM. The core is the compiler, runtime, router, and SSR/SSG; optional packages are added only when an application needs them.
+
+## Install
+
+```bash
+npm install -D @dotmix/cli@1.0.0
+```
 
 ## Usage
 
-```bash
-# Create a project (TypeScript + SCSS)
-npx -p @dotmix/cli mix create my-app --ts --scss
+`npx -p @dotmix/cli@1.0.0 mix create my-app --ts --css` creates the default core-only minimal counter. Use `--template standard` for the full optional-inclusive starter.
 
-# Or add the CLI to an existing project
-npm install -D @dotmix/cli
-npx mix dev
-```
+## Limits and stability
 
-All commands and flags: [docs/CLI.md](https://github.com/chemseddine201/dotMix/blob/master/docs/CLI.md).
+The CLI is a development dependency. Generated projects pin the same dotMix version for runtime and CLI packages.
 
-See the [main README](https://github.com/chemseddine201/dotMix#readme) for documentation.
+Documented public entry points follow Semantic Versioning in the 1.x line. Undocumented internals and compiler-generated deep entries are not a stable hand-written application API.
+
+See the [main README](https://github.com/chemseddine201/dotMix#readme) and [CHANGELOG](https://github.com/chemseddine201/dotMix/blob/master/CHANGELOG.md).
 
 ## License
 

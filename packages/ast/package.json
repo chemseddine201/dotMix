@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/ast",
-  "version": "0.6.1",
+  "version": "1.0.0",
   "description": "AST node types, spans and template node definitions for the dotMix compiler",
   "files": [
     "dist",
@@ -25,7 +25,7 @@
     }
   },
   "dependencies": {
-    "@dotmix/diagnostics": "0.6.1"
+    "@dotmix/diagnostics": "1.0.0"
   },
   "license": "MIT"
 }

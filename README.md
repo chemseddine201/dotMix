@@ -18,20 +18,30 @@ Instead of diffing a virtual DOM or interpreting templates at runtime, **dotMix*
 
 The core is the compiler, `@dotmix/runtime`, router, and SSR/SSG. Permissions, CRDT sync, helpers, and other advanced pieces are optional packages you add only when your app needs them.
 
+### Core and optional packages
+
+| Layer | Packages |
+| :--- | :--- |
+| **Core** | Compiler packages, `@dotmix/runtime`, `@dotmix/router`, and SSR/SSG tooling |
+| **Optional runtime additions** | `@dotmix/permissions`, `@dotmix/forms`, `@dotmix/helpers`, `@dotmix/sync`, `@dotmix/stream`, `@dotmix/interop`, `@dotmix/image`, `@dotmix/sanitizer-dompurify` |
+| **Development tools** | `@dotmix/cli`, `@dotmix/vite-plugin`, `@dotmix/language-server`, and the compiler packages |
+
+Optional packages are not part of the minimal starter and should not enter a minimal production vendor output unless the application imports them.
+
 ---
 
-## Try it in 60 seconds
+## Start with the core
 
 dotMix compiles templates ahead of time into direct DOM updates, so a signal change touches only the dependent text or attribute instead of diffing a virtual DOM.
 
 ```bash
-npx -p @dotmix/cli@0.6.1 mix create my-app --template minimal --ts --css
+npx -p @dotmix/cli@1.0.0 mix create my-app --template minimal --ts --css
 ```
 
-Then replace `src/App.tix` with this counter:
+The default template is already this core-only counter. Its `src/App.tix` is:
 
-```tsx
-import { signal } from "@dotmix/runtime";
+```text
+import { signal } from "@dotmix/runtime/core";
 
 export default function App() {
   const count = signal<number>(0);
@@ -45,7 +55,7 @@ export default function App() {
 
 Run `cd my-app && npm install && npm run dev`.
 
-**Size, stated plainly:** npm reports `@dotmix/runtime@0.6.1` as 728,501 unpacked bytes across 252 files; that is the published package (JavaScript, declarations, and maps), not what a browser downloads. In a measured minimal counter build from this release, the reachable JavaScript was 264,814 raw bytes, 68,436 bytes as a per-file gzip sum, and 59,740 bytes as a per-file brotli sum. Treat any smaller runtime figure as a different measurement boundary, not as this app's entry cost.
+**Size, stated plainly:** the packed `@dotmix/runtime@1.0.0` tarball contains 726,355 unpacked bytes across 252 files; that is the published package (JavaScript, declarations, and maps), not what a browser downloads. In the measured default minimal counter build for 1.0.0, reachable JavaScript was 27 files, 127,538 raw bytes, 33,890 bytes as a per-file gzip sum, and 29,660 bytes as a per-file brotli sum. Permissions, forms, helpers, and CRDT sync were not in that vendor output. Treat any smaller runtime figure as a different measurement boundary, not as this app's entry cost.
 
 ---
 
@@ -54,16 +64,16 @@ Run `cd my-app && npm install && npm run dev`.
 | Feature | How dotMix delivers it |
 | :--- | :--- |
 | **No virtual DOM** | Compiled instructions update only the text node or attribute that changed; there is no tree diffing or reconciliation pass. |
-| **No third-party runtime dependencies** | `@dotmix/runtime` has no dependencies; `@dotmix/router`, `@dotmix/sync` and `@dotmix/helpers` depend only on `@dotmix/runtime`. |
-| **Native RBAC/ABAC Permissions** | Built-in `<Can>` component, fine-grained reactive signal subjects, async permission cancellation, and pre-loader router guards. (UI visibility guard; pair with server-side authorization). |
-| **Timezones without tzdata** | IANA timezone conversion in `@dotmix/helpers/datetime` uses the platform `Intl` API, so no timezone database is bundled. |
-| **HTTP client** | `@dotmix/helpers/http`: interceptors, retries with backoff, request deduplication, caching, and a reactive `useHttp` hook. |
-| **Offline-first CRDT state** | `@dotmix/sync`: local-first collections with Lamport clocks, fractional indexing, signed operations and durable IndexedDB storage. |
+| **No third-party runtime dependencies in core/optional runtime packages** | `@dotmix/runtime` has no dependencies. Router, permissions, forms, helpers, sync, stream, interop, and server-node depend only on `@dotmix/runtime`; image and sanitizer adapters use optional peers. Compiler packages are development tools and use TypeScript/css-tree where listed in the package table. |
+| **Optional RBAC/ABAC permissions** | `@dotmix/permissions` provides the `<Can>` component, fine-grained reactive signal subjects, async permission cancellation, and pre-loader router guards. (UI visibility guard; pair with server-side authorization). |
+| **Optional timezones without tzdata** | IANA timezone conversion in `@dotmix/helpers/datetime` uses the platform `Intl` API, so no timezone database is bundled. |
+| **Optional HTTP client** | `@dotmix/helpers/http`: interceptors, retries with backoff, request deduplication, caching, and a reactive `useHttp` hook. |
+| **Optional offline-first CRDT state** | `@dotmix/sync`: local-first collections with Lamport clocks, fractional indexing, signed operations and durable IndexedDB storage. |
 | **Safe two-mode list keys** | Implicit `{each}` works on plain objects without `id` (object identity + occurrence disambiguation); explicit keys (`{each (x, i, key) in list}` / `<Each key={...}>`) enforce primitive uniqueness atomically and are checked at compile time in `.tix`. |
-| **Dev overlay & error boundaries** | Browser error overlay in `mix dev` with source-mapped `.tix`/`.mix` code frames, component stack, and open-in-editor; dual-mode `{try}`/`<ErrorBoundary>` and production root safety net with zero dev overhead in `dist/`. |
+| **Dev overlay & error boundaries** | Browser error overlay in `mix dev` with source-mapped `.tix`/`.mix` code frames, component stack, and open-in-editor; dual-mode `{try}`/`<ErrorBoundary>` and production root safety net; the dev overlay is not emitted in production `dist/`. |
 | **Multi-Preprocessor Scoped CSS** | Build-time compilation for `.scss`, `.sass`, `.less`, `.pcss`, and `.css` with strict AST-level scoping and security checks. |
 | **TypeScript checking** | `.tix` components are type-checked (props, generics, imports) with the TypeScript compiler against real `.d.ts` files. |
-| **Static Site Generation & SEO** | Browserless `mix build --static` with zero-JS static pages, automatic `idle` islands, dual-mode `{hydrate}` / `<Hydrate>`, `i18n` `hreflang`, universal `useHead`, `sitemap.xml`, and hash-based CSP (`_headers`). |
+| **Static Site Generation & SEO** | Browserless `mix build --static`; static-only routes can emit no JavaScript, interactive routes use automatic `idle` islands, dual-mode `{hydrate}` / `<Hydrate>`, `i18n` `hreflang`, universal `useHead`, `sitemap.xml`, and hash-based CSP (`_headers`). |
 
 See [FEATURES.md](FEATURES.md) for details.
 
@@ -71,19 +81,21 @@ See [FEATURES.md](FEATURES.md) for details.
 
 ## Quick Start
 
-> **Status: release 0.6.1.** APIs may still evolve before 1.0. To work on the framework itself, build and test it from this repository (`npm install`, then `npm run build`, then `npm test`).
+> **Status: release 1.0.0.** Documented public entry points follow Semantic Versioning. Compiler-generated deep runtime entries and undocumented internals are not a stable application API. To work on the framework itself, build and test it from this repository (`npm install`, then `npm run build`, then `npm test`).
 
 ### 1. Scaffold a New Project
 
 ```bash
-# TypeScript with SCSS
-npx -p @dotmix/cli@0.6.1 mix create my-app --ts --scss
+# Core-only minimal counter (the default), TypeScript with CSS
+npx -p @dotmix/cli@1.0.0 mix create my-app --ts --css
 
-# Or plain JavaScript with CSS
-npx -p @dotmix/cli@0.6.1 mix create my-app --js --css
+# Full standard starter with optional packages, TypeScript with SCSS
+npx -p @dotmix/cli@1.0.0 mix create my-app --template standard --ts --scss
 ```
 
-### 2. Project Directory Structure
+### 2. Standard-template directory structure
+
+The structure below is the optional-inclusive `standard` template, not the default minimal counter.
 
 ```text
 my-app/
@@ -91,11 +103,11 @@ my-app/
 │   ├── layouts/          # Persistent layouts (<Outlet /> retains child state)
 │   ├── pages/            # Page components bound to declarative routes
 │   ├── components/       # Design system primitives & domain widgets
-│   ├── permissions/      # Isomorphic RBAC/ABAC capability rules
-│   ├── stores/           # Reactive signals & offline CRDT collections
+│   ├── permissions/      # Optional @dotmix/permissions capability rules
+│   ├── stores/           # Reactive signals & optional offline CRDT collections
 │   ├── styles/           # Global tokens, resets, and preprocessor styles
 │   ├── routes.ts         # Declarative routes with pre-loader security guards
-│   └── main.mix          # Bootstrap and permission provider
+│   └── main.mix          # Bootstrap and optional permission provider
 ├── index.html            # HTML shell with the #root mount point
 ├── mix.config.ts         # Project configuration (folders, base path, dev/build options)
 ├── package.json
@@ -119,7 +131,7 @@ npm run build
 # Preview production build locally with SPA routing fallback & compression
 npx mix preview
 
-# Execute zero-dependency tests (logic, SSR, real-browser CDP)
+# Execute project tests (logic, SSR, real-browser CDP where configured)
 npx mix test
 
 # Audit and automatically fix syntax
@@ -182,11 +194,15 @@ Full guide: [docs/VSCODE_EXTENSION_GUIDE.md](docs/VSCODE_EXTENSION_GUIDE.md).
 
 dotMix supports both **JavaScript** (`.mix`) and **strict TypeScript** (`.tix`) with a modern, functional component syntax:
 
-```tsx
+DotMix directives such as `{if}`, `{elseif}`, `{else}`, `{endif}`, and `{each}` are `.mix`/`.tix` syntax. They are not valid JSX/TSX syntax inside `.jsx`/`.tsx` files, and this release does not claim directive support inside JSX/TSX.
+
+`src/UserProfile.tix`:
+
+```text
 import "./UserProfile.scss";
-import { createSignal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 import { Can } from "@dotmix/permissions";
-import { http, useHttp } from "@dotmix/helpers/http";
+import { useHttp } from "@dotmix/helpers/http";
 import { dateTime } from "@dotmix/helpers/datetime";
 import { dot } from "@dotmix/helpers/data";
 
@@ -196,7 +212,7 @@ export interface UserProps {
 }
 
 export default function UserProfile(props: UserProps) {
-  const user = createSignal({ name: "Alex", role: props.initialRole ?? "viewer" });
+  const user = signal({ name: "Alex", role: props.initialRole ?? "viewer" });
 
   // Reactive HTTP hook with automatic cancellation
   const { data: stats, loading } = useHttp(`/api/users/${props.userId}/stats`);
@@ -235,33 +251,45 @@ export default function UserProfile(props: UserProps) {
 
 | Package | Purpose | Dependencies |
 | :--- | :--- | :---: |
-| [`@dotmix/runtime`](packages/runtime) | Push-Pull reactivity kernel, surgical DOM adapter, keyed reconciler, permissions | **0 dependencies** |
+| [`@dotmix/runtime`](packages/runtime) | Core reactivity kernel, direct DOM adapter, keyed reconciler | **0 dependencies** |
+| [`@dotmix/permissions`](packages/permissions) | Optional RBAC/ABAC abilities, `<Can>`, and permission context | `@dotmix/runtime` only |
+| [`@dotmix/forms`](packages/forms) | Optional signal-backed forms and validation | `@dotmix/runtime` only |
 | [`@dotmix/router`](packages/router) | Radix-Trie data router, loaders, actions, pre-loader security guards | `@dotmix/runtime` only |
-| [`@dotmix/helpers`](packages/helpers) | Zero-dependency standard library (`data`, `datetime`, `http`, `async`, `web`) | `@dotmix/runtime` only |
-| [`@dotmix/sync`](packages/sync) | Offline-First CRDT distributed state synchronization engine | `@dotmix/runtime` only |
-| [`@dotmix/compiler-frontend`](packages/compiler-frontend) | `.mix` / `.tix` parser and expression boundary extraction | Dev toolchain |
-| [`@dotmix/compiler-semantic`](packages/compiler-semantic) | Scope analyzer, TS 6 Compiler API checker, virtual projection | Dev toolchain |
-| [`@dotmix/compiler-css`](packages/compiler-css) | Multi-preprocessor scoper (`.scss`, `.sass`, `.less`, `.pcss`) & AST security | Dev toolchain |
-| [`@dotmix/compiler-codegen`](packages/compiler-codegen) | Ahead-Of-Time direct DOM code & SourceMap generator | Dev toolchain |
-| [`@dotmix/compiler-ssr`](packages/compiler-ssr) | Server-side rendering generator with signal auto-invocation | Dev toolchain |
-| [`@dotmix/stream`](packages/stream) | WinterCG Edge Web Streams (`ReadableStream`, `Response`) for Cloudflare, Deno, Bun & partial hydration | Edge & Node runtime |
-| [`@dotmix/server-node`](packages/server-node) | Streaming SSR HTTP server with per-request cryptographic CSP nonces | Node runtime |
-| [`@dotmix/vite-plugin`](packages/vite-plugin) | Vite & Rollup compiler plugin with instant HMR | Dev toolchain |
-| [`@dotmix/cli`](packages/cli) | CLI tool (`mix` / `dotmix`: `dev`, `build`, `check`, `create`) | Dev toolchain |
-| [`@dotmix/language-server`](packages/language-server) | Language Server Protocol (LSP) for VS Code and editors | Dev toolchain |
-| [`@dotmix/diagnostics`](packages/diagnostics) | Shared diagnostic classes, codes and source spans | Dev toolchain |
-| [`@dotmix/ast`](packages/ast) | AST node types and source spans for the compiler | Dev toolchain |
-| [`@dotmix/interop`](packages/interop) | Use dotMix components and signals inside other frameworks | `@dotmix/runtime` only |
+| [`@dotmix/helpers`](packages/helpers) | Optional standard-library helpers (`data`, `datetime`, `http`, `async`, `web`); no external dependencies | `@dotmix/runtime` only |
+| [`@dotmix/sync`](packages/sync) | Optional offline-first CRDT distributed state synchronization engine | `@dotmix/runtime` only |
+| [`@dotmix/compiler-frontend`](packages/compiler-frontend) | `.mix` / `.tix` parser and expression boundary extraction | `@dotmix/ast`, `@dotmix/diagnostics`, `typescript` |
+| [`@dotmix/compiler-semantic`](packages/compiler-semantic) | Scope analyzer, TypeScript Compiler API checker, virtual projection | `@dotmix/ast`, `@dotmix/diagnostics`, `typescript` |
+| [`@dotmix/compiler-css`](packages/compiler-css) | Multi-preprocessor scoper (`.scss`, `.sass`, `.less`, `.pcss`) & AST security | `@dotmix/ast`, `@dotmix/diagnostics`, `css-tree` |
+| [`@dotmix/compiler-codegen`](packages/compiler-codegen) | Ahead-of-time direct DOM code & SourceMap generator | `@dotmix/ast`, `@dotmix/compiler-css`, `@dotmix/compiler-semantic`, `@dotmix/diagnostics`, `typescript` |
+| [`@dotmix/compiler-ssr`](packages/compiler-ssr) | Server-side rendering generator | `@dotmix/ast`, `@dotmix/compiler-css`, `@dotmix/compiler-semantic`, `@dotmix/diagnostics`, `typescript` |
+| [`@dotmix/stream`](packages/stream) | Optional Web Streams SSR and partial hydration; WinterCG runtimes are targeted, not yet tested | `@dotmix/runtime` only |
+| [`@dotmix/server-node`](packages/server-node) | Node streaming SSR HTTP server with per-request CSP nonces | `@dotmix/runtime` only |
+| [`@dotmix/vite-plugin`](packages/vite-plugin) | Vite & Rollup compiler plugin with HMR | `@dotmix/compiler-codegen`, `@dotmix/compiler-frontend`, `@dotmix/compiler-semantic` |
+| [`@dotmix/cli`](packages/cli) | CLI tool (`mix` / `dotmix`: `dev`, `build`, `check`, `create`) | Compiler packages, `@dotmix/router`, `@dotmix/runtime`, `@dotmix/vite-plugin` |
+| [`@dotmix/language-server`](packages/language-server) | Language Server Protocol (LSP) for editors | `@dotmix/ast`, `@dotmix/compiler-frontend`, `@dotmix/compiler-semantic`, `@dotmix/diagnostics` |
+| [`@dotmix/diagnostics`](packages/diagnostics) | Shared diagnostic classes, codes and source spans | **0 dependencies** |
+| [`@dotmix/ast`](packages/ast) | AST node types and source spans for the compiler | `@dotmix/diagnostics` |
+| [`@dotmix/interop`](packages/interop) | Optional bridges for dotMix components and signals in other frameworks | `@dotmix/runtime` only |
 | [`@dotmix/sanitizer-dompurify`](packages/sanitizer-dompurify) | Optional HTML sanitizer adapter built on DOMPurify | `@dotmix/runtime`; optional peer `dompurify` |
 | [`@dotmix/image`](packages/image) | Optional responsive `<Picture>` component, placeholder mode & AVIF/WebP optimizer | `@dotmix/runtime`; optional peer `sharp` |
 | [`vscode-mix`](editors/vscode-mix) | VS Code extension for `.mix` and `.tix` (not on the Marketplace yet; [install guide](#4-editor-support-vs-code)) | VS Code / IDE |
+
+## Migrating from 0.6.1
+
+- Update every `@dotmix/*` dependency to `1.0.0` together.
+- Replace `@dotmix/runtime/permissions` with `@dotmix/permissions` and `@dotmix/runtime/forms` with `@dotmix/forms`; install those optional packages only when used.
+- Import `Can` and other permission/form symbols from their owning optional package, not from the runtime root or `@dotmix/runtime/directives`.
+- `mix create` now defaults to `minimal`; add `--template standard` for the previous full starter.
+- Rebuild and inspect the bundle report. Vendor output follows reachable imports only.
+
+See [CHANGELOG.md](CHANGELOG.md) for the complete 1.0.0 migration notes.
 
 ---
 
 ## Browser & Runtime Support
 
 dotMix targets modern web platforms and evergreen runtimes:
-- **Browsers:** Chrome 100+, Edge 100+ and Firefox 100+ (tested); Safari 15.4+ (expected to work, not yet tested). ES2022 baseline.
+- **Browsers:** Chrome 100+, Edge 100+ and Firefox 100+ (tested); Safari 15.4+ (expected to work, not yet tested). ES2023 baseline.
 - **Web Standards:** Native `BroadcastChannel`, Web Crypto (`crypto.getRandomValues`), IndexedDB, OPFS, and `AbortSignal`.
 - **Server & edge:** Node.js 22+ (tested in CI on 22, 24 and 26). `@dotmix/stream` uses standard Web Streams, so WinterCG runtimes (Cloudflare Workers, Deno, Bun) are targeted but not yet tested.
 - **Security Note:** Client-side RBAC/ABAC rules (`@dotmix/permissions`) govern UI presentation and interactive workflows; backend APIs must independently enforce authoritative authorization.
@@ -313,6 +341,6 @@ npm run test:e2e
 
 ## License
 
-**dotMix** is released under the [MIT License](LICENSE). © 2026 [Chemseddine](https://github.com/chemseddine201) and dotMix contributors.
+**dotMix** is released under the [MIT License](LICENSE). © 2026–2027 [Chemseddine](https://github.com/chemseddine201) and dotMix contributors.
 An Arabic translation is provided for reference in [LICENSE.ar.md](LICENSE.ar.md); the English text is the legal version.
 

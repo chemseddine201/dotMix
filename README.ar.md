@@ -18,20 +18,30 @@
 
 النواة هي المترجم و`@dotmix/runtime` والموجّه وSSR/SSG. أما الصلاحيات ومزامنة CRDT والأدوات المساعدة وبقية القطع المتقدمة فهي حزم اختيارية تضيفها فقط عندما يحتاجها تطبيقك.
 
+### النواة والحزم الاختيارية
+
+| الطبقة | الحزم |
+| :--- | :--- |
+| **النواة** | حزم المترجم و`@dotmix/runtime` و`@dotmix/router` وأدوات SSR/SSG |
+| **إضافات اختيارية وقت التشغيل** | `@dotmix/permissions` و`@dotmix/forms` و`@dotmix/helpers` و`@dotmix/sync` و`@dotmix/stream` و`@dotmix/interop` و`@dotmix/image` و`@dotmix/sanitizer-dompurify` |
+| **أدوات التطوير** | `@dotmix/cli` و`@dotmix/vite-plugin` و`@dotmix/language-server` وحزم المترجم |
+
+لا تدخل الحزم الاختيارية في القالب الأدنى، ولا ينبغي أن تدخل مخرجات vendor للإنتاج الأدنى إلا إذا استوردها التطبيق.
+
 ---
 
-## جرّبه في 60 ثانية
+## ابدأ بالنواة
 
 يترجم dotMix القوالب مسبقًا إلى تعديلات مباشرة على DOM، فلا يلمس تغيّر الإشارة إلا النص أو الخاصية المرتبطة بها بدل مقارنة Virtual DOM.
 
 ```bash
-npx -p @dotmix/cli@0.6.1 mix create my-app --template minimal --ts --css
+npx -p @dotmix/cli@1.0.0 mix create my-app --template minimal --ts --css
 ```
 
-ثم استبدل `src/App.tix` بهذا العداد:
+القالب الافتراضي هو أصلًا هذا العداد المعتمد على النواة فقط. محتوى `src/App.tix`:
 
-```tsx
-import { signal } from "@dotmix/runtime";
+```text
+import { signal } from "@dotmix/runtime/core";
 
 export default function App() {
   const count = signal<number>(0);
@@ -45,7 +55,7 @@ export default function App() {
 
 شغّل `cd my-app && npm install && npm run dev`.
 
-**الحجم بلا خلط:** يعرض npm حزمة `@dotmix/runtime@0.6.1` بحجم 728,501 بايت بعد فك الضغط عبر 252 ملفًا؛ هذا حجم الحزمة المنشورة (JavaScript وتصريحات وخرائط)، وليس ما ينزّله المتصفح. وفي بناء عدّاد أدنى مقاس من هذا الإصدار، كان JavaScript القابل للوصول 264,814 بايت خامًا، و68,436 بايت كمجموع gzip لكل ملف، و59,740 بايت كمجموع brotli لكل ملف. أي رقم أصغر للـruntime هو قياس بحدود مختلفة، وليس كلفة دخول هذا التطبيق.
+**الحجم بلا خلط:** تحتوي حزمة `@dotmix/runtime@1.0.0` المضغوطة على 726,355 بايت بعد فك الضغط عبر 252 ملفًا؛ هذا حجم الحزمة المنشورة (JavaScript وتصريحات وخرائط)، وليس ما ينزّله المتصفح. وفي بناء العداد الأدنى الافتراضي المقاس لإصدار 1.0.0، كان JavaScript القابل للوصول 27 ملفًا و127,538 بايت خامًا، و33,890 بايت كمجموع gzip لكل ملف، و29,660 بايت كمجموع brotli لكل ملف. لم تدخل الصلاحيات ولا النماذج ولا الأدوات المساعدة ولا مزامنة CRDT في مخرجات vendor. أي رقم أصغر للـruntime هو قياس بحدود مختلفة، وليس كلفة دخول هذا التطبيق.
 
 ---
 
@@ -54,16 +64,16 @@ export default function App() {
 | الميزة | كيف يحققها dotMix |
 | :--- | :--- |
 | **بدون DOM افتراضي** | تعليمات مترجمة تعدّل فقط النص أو الخاصية التي تغيّرت، دون مقارنة أشجار أو تمريرة توفيق. |
-| **بلا اعتماديات خارجية وقت التشغيل** | `@dotmix/runtime` بلا أي اعتمادية؛ و`@dotmix/router` و`@dotmix/sync` و`@dotmix/helpers` تعتمد فقط على `@dotmix/runtime`. |
-| **صلاحيات RBAC/ABAC مدمجة** | المكوّن `<Can>`، وموضوعات صلاحيات تفاعلية، وإلغاء فحوص الصلاحيات غير المتزامنة، وحراسة المسارات قبل التحميل. (حماية للواجهة فقط؛ يجب فرض الصلاحيات على الخادم أيضاً). |
-| **مناطق زمنية بلا قاعدة tzdata** | تحويل المناطق الزمنية IANA في `@dotmix/helpers/datetime` عبر واجهة `Intl` في المنصة، دون تضمين قاعدة بيانات للمناطق. |
-| **عميل HTTP** | `@dotmix/helpers/http`: معترضات (interceptors)، وإعادة المحاولة مع التباطؤ، ومنع تكرار الطلبات، والتخزين المؤقت، والخطاف التفاعلي `useHttp`. |
-| **حالة CRDT تعمل دون اتصال** | `@dotmix/sync`: مجموعات محلية أولاً مع ساعات Lamport، وفهرسة كسرية، وعمليات موقّعة، وتخزين دائم في IndexedDB. |
+| **بلا اعتماديات خارجية في حزم النواة والإضافات وقت التشغيل** | `@dotmix/runtime` بلا أي اعتمادية. وتعتمد حزم الموجّه والصلاحيات والنماذج والأدوات المساعدة والمزامنة والتدفق والتوافق وخادم Node فقط على `@dotmix/runtime`؛ وتستعمل محولات الصور والتنقية اعتماديات نظيرة اختيارية. أما حزم المترجم فهي أدوات تطوير وتستعمل TypeScript/css-tree حيث يبين جدول الحزم. |
+| **صلاحيات RBAC/ABAC اختيارية** | توفر `@dotmix/permissions` المكوّن `<Can>`، وموضوعات صلاحيات تفاعلية، وإلغاء فحوص الصلاحيات غير المتزامنة، وحراسة المسارات قبل التحميل. (حماية للواجهة فقط؛ يجب فرض الصلاحيات على الخادم أيضاً). |
+| **مناطق زمنية اختيارية بلا قاعدة tzdata** | تحويل المناطق الزمنية IANA في `@dotmix/helpers/datetime` عبر واجهة `Intl` في المنصة، دون تضمين قاعدة بيانات للمناطق. |
+| **عميل HTTP اختياري** | `@dotmix/helpers/http`: معترضات (interceptors)، وإعادة المحاولة مع التباطؤ، ومنع تكرار الطلبات، والتخزين المؤقت، والخطاف التفاعلي `useHttp`. |
+| **حالة CRDT اختيارية تعمل دون اتصال** | `@dotmix/sync`: مجموعات محلية أولاً مع ساعات Lamport، وفهرسة كسرية، وعمليات موقّعة، وتخزين دائم في IndexedDB. |
 | **مفاتيح قوائم آمنة بوضعين** | يعمل `{each}` الضمني مع الكائنات العادية بلا حقل `id` (بهوية المرجع مع فض التكرار تلقائياً)؛ بينما تفرض المفاتيح الصريحة (`{each (x, i, key) in list}` أو `<Each key={...}>`) فرادة المفاتيح الأولية ذرياً وتُفحص وقت الترجمة في `.tix`. |
-| **طبقة أخطاء التطوير وحدود الاحتواء** | طبقة أخطاء في المتصفح أثناء `mix dev` بإطار كود مرتبط بالخريطة المصدرية ومكدس المكونات وفتح في المحرر؛ مع حدود أخطاء `{try}`/`<ErrorBoundary>` وشبكة أمان جذرية في الإنتاج بصفر كلفة في `dist/`. |
+| **طبقة أخطاء التطوير وحدود الاحتواء** | طبقة أخطاء في المتصفح أثناء `mix dev` بإطار كود مرتبط بالخريطة المصدرية ومكدس المكونات وفتح في المحرر؛ مع حدود أخطاء `{try}`/`<ErrorBoundary>` وشبكة أمان جذرية في الإنتاج؛ ولا تُصدَّر طبقة أخطاء التطوير في `dist/` الإنتاجي. |
 | **CSS معزول مع المعالجات المسبقة** | ترجمة وقت البناء لملفات `.scss` و`.sass` و`.less` و`.pcss` و`.css` مع عزل على مستوى شجرة AST وفحوص أمان. |
 | **فحص TypeScript** | تُفحص مكونات `.tix` (الخصائص، الأنواع العامة، الاستيرادات) بمترجم TypeScript مقابل ملفات `.d.ts` الحقيقية. |
-| **توليد المواقع الثابتة وSEO** | بناء ثابت بلا متصفح (`mix build --static`) بصفحات صفرية JavaScript، وجزر تفاعلية تلقائية (`idle`) أو صريحة `{hydrate}` / `<Hydrate>`، وتعدد اللغات `hreflang`، و`useHead` الشامل، و`sitemap.xml`، وسياسة CSP بالبصمات. |
+| **توليد المواقع الثابتة وSEO** | بناء ثابت بلا متصفح (`mix build --static`)؛ ويمكن للمسارات الثابتة فقط أن تُصدَّر بلا JavaScript، بينما تستعمل المسارات التفاعلية جزرًا تلقائية (`idle`) أو صريحة `{hydrate}` / `<Hydrate>`، وتعدد اللغات `hreflang`، و`useHead` الشامل، و`sitemap.xml`، وسياسة CSP بالبصمات. |
 
 التفاصيل في [FEATURES.ar.md](FEATURES.ar.md).
 
@@ -71,19 +81,21 @@ export default function App() {
 
 ## البدء السريع
 
-> **الحالة: الإصدار 0.6.1.** قد تتطور بعض الواجهات قبل 1.0. للعمل على الإطار نفسه، ابنِه واختبره من هذا المستودع (`npm install` ثم `npm run build` ثم `npm test`).
+> **الحالة: الإصدار 1.0.0.** تخضع نقاط الدخول العامة الموثقة للإصدار الدلالي Semantic Versioning. أما مداخل runtime العميقة المولدة من المترجم والداخليات غير الموثقة فليست واجهة تطبيق مستقرة. للعمل على الإطار نفسه، ابنِه واختبره من هذا المستودع (`npm install` ثم `npm run build` ثم `npm test`).
 
 ### 1. إنشاء مشروع جديد
 
 ```bash
-# مشروع بـ TypeScript و SCSS
-npx -p @dotmix/cli@0.6.1 mix create my-app --ts --scss
+# عداد أدنى يعتمد على النواة فقط (الافتراضي)، TypeScript مع CSS
+npx -p @dotmix/cli@1.0.0 mix create my-app --ts --css
 
-# أو JavaScript مع CSS عادي
-npx -p @dotmix/cli@0.6.1 mix create my-app --js --css
+# قالب standard الكامل مع الحزم الاختيارية، TypeScript مع SCSS
+npx -p @dotmix/cli@1.0.0 mix create my-app --template standard --ts --scss
 ```
 
-### 2. الهيكلية المعمارية للمشروع
+### 2. هيكلية قالب standard
+
+الهيكلية التالية لقالب `standard` الشامل للحزم الاختيارية، وليست للعداد الأدنى الافتراضي.
 
 ```text
 my-app/
@@ -91,11 +103,11 @@ my-app/
 │   ├── layouts/          # التخطيطات العامة الثابتة (<Outlet /> يحافظ على حالة الصفحات)
 │   ├── pages/            # المكونات الممثلة للصفحات والمرتبطة بالمسارات
 │   ├── components/       # عناصر الواجهة القابلة لإعادة الاستخدام ومكونات النظام
-│   ├── permissions/      # قواعد ومصفوفة الصلاحيات المدمجة
-│   ├── stores/           # مخازن الإشارات ومجموعات المزامنة الموزعة
+│   ├── permissions/      # قواعد صلاحيات @dotmix/permissions الاختيارية
+│   ├── stores/           # مخازن الإشارات ومجموعات المزامنة الاختيارية
 │   ├── styles/           # المتغيرات العامة والأنماط المعالجة مسبقاً
 │   ├── routes.ts         # إعداد المسارات مع حراسة الصلاحيات التلقائية
-│   └── main.mix          # نقطة الانطلاق ومزود الصلاحيات
+│   └── main.mix          # نقطة الانطلاق ومزود الصلاحيات الاختياري
 ├── index.html            # صفحة HTML الأساسية مع نقطة التركيب #root
 ├── mix.config.ts         # إعدادات المشروع (المجلدات والمسار الأساسي وخيارات dev وbuild)
 ├── package.json
@@ -119,7 +131,7 @@ npm run build
 # معاينة حزمة الإنتاج محلياً مع توجيه SPA والضغط
 npx mix preview
 
-# تشغيل الاختبارات بدون مكتبات خارجية (SSR ومتصفح حقيقي CDP)
+# تشغيل اختبارات المشروع (SSR ومتصفح حقيقي CDP عند الإعداد)
 npx mix test
 
 # فحص الكود وتصحيح الصياغة القديمة تلقائياً
@@ -180,11 +192,15 @@ code --install-extension vscode-mix-*.vsix --force
 
 يدعم dotMix كلاً من **JavaScript** (`.mix`) و **TypeScript** الصارمة (`.tix`) بتصميم دوال تفاعلية حديثة وأنيقة:
 
-```tsx
+توجيهات dotMix مثل `{if}` و`{elseif}` و`{else}` و`{endif}` و`{each}` هي صياغة `.mix`/`.tix`. ليست صياغة JSX/TSX صالحة داخل ملفات `.jsx`/`.tsx`، ولا يدّعي هذا الإصدار دعم التوجيهات داخل JSX/TSX.
+
+`src/UserProfile.tix`:
+
+```text
 import "./UserProfile.scss";
-import { createSignal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 import { Can } from "@dotmix/permissions";
-import { http, useHttp } from "@dotmix/helpers/http";
+import { useHttp } from "@dotmix/helpers/http";
 import { dateTime } from "@dotmix/helpers/datetime";
 import { dot } from "@dotmix/helpers/data";
 
@@ -194,7 +210,7 @@ export interface UserProps {
 }
 
 export default function UserProfile(props: UserProps) {
-  const user = createSignal({ name: "أحمد", role: props.initialRole ?? "viewer" });
+  const user = signal({ name: "أحمد", role: props.initialRole ?? "viewer" });
 
   // خطاف طلبات الشبكة التفاعلي مع الإلغاء التلقائي
   const { data: stats, loading } = useHttp(`/api/users/${props.userId}/stats`);
@@ -233,33 +249,45 @@ export default function UserProfile(props: UserProps) {
 
 | الحزمة | المسؤولية | الاعتماديات |
 | :--- | :--- | :---: |
-| [`@dotmix/runtime`](packages/runtime) | نواة التفاعلية، محول الـ DOM الجراحي، فحص القوائم، الصلاحيات | **صفر اعتماديات** |
+| [`@dotmix/runtime`](packages/runtime) | نواة التفاعلية ومحول DOM المباشر وفحص القوائم | **صفر اعتماديات** |
+| [`@dotmix/permissions`](packages/permissions) | صلاحيات RBAC/ABAC اختيارية و`<Can>` وسياق الصلاحيات | `@dotmix/runtime` فقط |
+| [`@dotmix/forms`](packages/forms) | نماذج وتحقق اختياريان معتمدان على الإشارات | `@dotmix/runtime` فقط |
 | [`@dotmix/router`](packages/router) | راوتر المسارات عبر Radix-Trie، محملات البيانات، حراسة الصلاحيات | `@dotmix/runtime` فقط |
-| [`@dotmix/helpers`](packages/helpers) | المكتبة القياسية المدمجة (`data`, `datetime`, `http`, `async`, `web`) | `@dotmix/runtime` فقط |
-| [`@dotmix/sync`](packages/sync) | محرك المزامنة الموزعة وقواعد البيانات دون اتصال (CRDT) | `@dotmix/runtime` فقط |
-| [`@dotmix/compiler-frontend`](packages/compiler-frontend) | محلل ومترجم الواجهات واستخراج حدود التعبيرات البرمجية | أدوات التطوير |
-| [`@dotmix/compiler-semantic`](packages/compiler-semantic) | تحليل النطاقات وفحص الأنواع عبر TypeScript 6 Compiler API | أدوات التطوير |
-| [`@dotmix/compiler-css`](packages/compiler-css) | عزل الأنماط ومعالجة `.scss`, `.sass`, `.less`, `.pcss` | أدوات التطوير |
-| [`@dotmix/compiler-codegen`](packages/compiler-codegen) | توليد كود الـ DOM المباشر وخرائط المصدر SourceMaps | أدوات التطوير |
-| [`@dotmix/compiler-ssr`](packages/compiler-ssr) | تصيير جهة الخادم مع التفعيل الذكي للإشارات التفاعلية | أدوات التطوير |
-| [`@dotmix/stream`](packages/stream) | تدفق معايير الويب WinterCG Edge (`ReadableStream`, `Response`) لبيئات Cloudflare و Deno و Bun | بيئات Edge و Node |
-| [`@dotmix/server-node`](packages/server-node) | خادم SSR التدفقي مع تشفير الرموز الأمنية CSP Nonces | بيئة Node |
-| [`@dotmix/vite-plugin`](packages/vite-plugin) | إضافة Vite و Rollup الرسمية مع دعم HMR | أدوات التطوير |
-| [`@dotmix/cli`](packages/cli) | أداة سطر الأوامر (`mix` و `dotmix`) | أدوات التطوير |
-| [`@dotmix/language-server`](packages/language-server) | بروتوكول خادم اللغة (LSP) لدعم محررات VS Code | أدوات التطوير |
-| [`@dotmix/diagnostics`](packages/diagnostics) | أصناف التشخيص المشتركة ورموزها ومواضعها في المصدر | أدوات التطوير |
-| [`@dotmix/ast`](packages/ast) | أنواع عقد شجرة AST ومواضعها للمترجم | أدوات التطوير |
-| [`@dotmix/interop`](packages/interop) | استعمال مكونات dotMix وإشاراتها داخل أطر عمل أخرى | `@dotmix/runtime` فقط |
+| [`@dotmix/helpers`](packages/helpers) | أدوات مكتبة قياسية اختيارية (`data`, `datetime`, `http`, `async`, `web`) بلا اعتماديات خارجية | `@dotmix/runtime` فقط |
+| [`@dotmix/sync`](packages/sync) | محرك مزامنة CRDT اختياري دون اتصال | `@dotmix/runtime` فقط |
+| [`@dotmix/compiler-frontend`](packages/compiler-frontend) | محلل `.mix`/`.tix` واستخراج حدود التعبيرات | `@dotmix/ast` و`@dotmix/diagnostics` و`typescript` |
+| [`@dotmix/compiler-semantic`](packages/compiler-semantic) | تحليل النطاقات وفحص الأنواع عبر TypeScript Compiler API | `@dotmix/ast` و`@dotmix/diagnostics` و`typescript` |
+| [`@dotmix/compiler-css`](packages/compiler-css) | عزل الأنماط ومعالجة `.scss` و`.sass` و`.less` و`.pcss` | `@dotmix/ast` و`@dotmix/diagnostics` و`css-tree` |
+| [`@dotmix/compiler-codegen`](packages/compiler-codegen) | توليد كود DOM المباشر وخرائط المصدر | `@dotmix/ast` و`@dotmix/compiler-css` و`@dotmix/compiler-semantic` و`@dotmix/diagnostics` و`typescript` |
+| [`@dotmix/compiler-ssr`](packages/compiler-ssr) | مولد التصيير من جهة الخادم | `@dotmix/ast` و`@dotmix/compiler-css` و`@dotmix/compiler-semantic` و`@dotmix/diagnostics` و`typescript` |
+| [`@dotmix/stream`](packages/stream) | تدفق SSR اختياري عبر Web Streams وترطيب جزئي؛ بيئات WinterCG مستهدفة وغير مختبرة بعد | `@dotmix/runtime` فقط |
+| [`@dotmix/server-node`](packages/server-node) | خادم SSR تدفقي في Node مع رموز CSP لكل طلب | `@dotmix/runtime` فقط |
+| [`@dotmix/vite-plugin`](packages/vite-plugin) | إضافة Vite وRollup مع HMR | `@dotmix/compiler-codegen` و`@dotmix/compiler-frontend` و`@dotmix/compiler-semantic` |
+| [`@dotmix/cli`](packages/cli) | أداة سطر الأوامر (`mix` و`dotmix`) | حزم المترجم و`@dotmix/router` و`@dotmix/runtime` و`@dotmix/vite-plugin` |
+| [`@dotmix/language-server`](packages/language-server) | بروتوكول خادم اللغة LSP للمحررات | `@dotmix/ast` و`@dotmix/compiler-frontend` و`@dotmix/compiler-semantic` و`@dotmix/diagnostics` |
+| [`@dotmix/diagnostics`](packages/diagnostics) | أصناف التشخيص المشتركة ورموزها ومواضعها في المصدر | **صفر اعتماديات** |
+| [`@dotmix/ast`](packages/ast) | أنواع عقد شجرة AST ومواضعها للمترجم | `@dotmix/diagnostics` |
+| [`@dotmix/interop`](packages/interop) | جسور اختيارية لمكونات dotMix وإشاراتها في أطر أخرى | `@dotmix/runtime` فقط |
 | [`@dotmix/sanitizer-dompurify`](packages/sanitizer-dompurify) | محول اختياري لتنقية HTML مبني على DOMPurify | `@dotmix/runtime`؛ واعتمادية نظيرة اختيارية `dompurify` |
 | [`@dotmix/image`](packages/image) | مكون `<Picture>` الاختياري للصور المتجاوبة وأوضاع العناصر النائبة وتحسين AVIF/WebP | `@dotmix/runtime`؛ واعتمادية نظيرة اختيارية `sharp` |
 | [`vscode-mix`](editors/vscode-mix) | إضافة VS Code لملفات `.mix` و `.tix` (غير منشورة في المتجر بعد؛ [دليل التثبيت](#4-دعم-المحرر-vs-code)) | محررات وأدوات التطوير |
+
+## الانتقال من 0.6.1
+
+- حدّث كل اعتماديات `@dotmix/*` إلى `1.0.0` معًا.
+- استبدل `@dotmix/runtime/permissions` بـ`@dotmix/permissions` و`@dotmix/runtime/forms` بـ`@dotmix/forms`؛ وثبّت هاتين الحزمتين الاختياريتين فقط عند استعمالهما.
+- استورد `Can` ورموز الصلاحيات والنماذج من الحزمة الاختيارية المالكة، لا من جذر runtime ولا من `@dotmix/runtime/directives`.
+- صار `mix create` يولّد `minimal` افتراضيًا؛ أضف `--template standard` للقالب الكامل السابق.
+- أعد البناء وافحص تقرير الحجم. تتبع مخرجات vendor الاستيرادات القابلة للوصول فقط.
+
+التفاصيل الكاملة في [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
 ## المتصفحات وبيئات التشغيل
 
 يستهدف dotMix متصفحات الويب الحديثة وبيئات التشغيل المتطورة:
-- **المتصفحات:** Chrome 100+ و Edge 100+ و Firefox 100+ (مختبرة)؛ Safari 15.4+ (متوقع أن يعمل، لم يُختبر بعد). المعيار ES2022.
+- **المتصفحات:** Chrome 100+ و Edge 100+ و Firefox 100+ (مختبرة)؛ Safari 15.4+ (متوقع أن يعمل، لم يُختبر بعد). المعيار ES2023.
 - **معايير الويب:** قنوات البث `BroadcastChannel`، التشفير الآمن Web Crypto (`crypto.getRandomValues`)، قواعد بيانات IndexedDB و OPFS، وإشارات الإلغاء `AbortSignal`.
 - **الخادم والحافة:** Node.js 22+ (مختبر في CI على 22 و24 و26). تستخدم `@dotmix/stream` واجهة Web Streams القياسية، لذا بيئات WinterCG (Cloudflare Workers و Deno و Bun) مستهدفة لكنها لم تُختبر بعد.
 - **تنبيه أمني:** قواعد الصلاحيات `@dotmix/permissions` تحمي تفاعلات واجهة المستخدم وتجربة الاستخدام؛ ويجب دائماً حماية وتوثيق واجهات الـ API في الخوادم بشكل مستقل.
@@ -268,7 +296,7 @@ export default function UserProfile(props: UserProps) {
 
 ## الاختبارات
 
-يخضع مستودع **dotMix** لاختبارات صارمة غير وهمية تغطي 100% من المسارات الأساسية:
+الفحوص التي يشغّلها المستودع:
 
 ```bash
 # بناء جميع الحزم
@@ -292,6 +320,6 @@ npm run test:e2e
 
 ## الترخيص
 
-يُنشر **dotMix** بموجب [رخصة MIT](LICENSE). © 2026 [Chemseddine](https://github.com/chemseddine201) والمساهمون في dotMix.
+يُنشر **dotMix** بموجب [رخصة MIT](LICENSE). © 2026–2027 [Chemseddine](https://github.com/chemseddine201) والمساهمون في dotMix.
 الترجمة العربية في [LICENSE.ar.md](LICENSE.ar.md) للاطلاع فقط؛ النص الإنجليزي هو المرجع القانوني.
 

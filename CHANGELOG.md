@@ -7,6 +7,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.0] - 2027-01-02
+
+All `@dotmix/*` packages move to 1.0.0 together. This is the first stable
+release line: documented public entry points follow Semantic Versioning.
+Compiler-generated deep runtime entries and undocumented internals are not a
+stable application API.
+
+### Added
+- `@dotmix/permissions`: optional RBAC/ABAC package extracted from the runtime.
+- `@dotmix/forms`: optional signal-backed forms and validation package extracted
+  from the runtime.
+- Narrow and deep runtime entry points for generated code, so a minimal counter
+  does not vendor permissions, forms, helpers, or CRDT sync.
+- Explicit `exports` maps and package `files` lists, including README, LICENSE,
+  CLI templates, runtime client declarations, and the language-server binary.
+
+### Changed
+- **Breaking:** `mix create` now scaffolds the core-only `minimal` template by
+  default. Use `--template standard` for the previous full optional-inclusive
+  starter.
+- **Breaking:** `@dotmix/runtime/permissions` moved to `@dotmix/permissions`.
+  Replace the import specifier and add the optional package to dependencies.
+- **Breaking:** `@dotmix/runtime/forms` moved to `@dotmix/forms`. Replace the
+  import specifier and add the optional package to dependencies.
+- **Breaking:** the runtime root and `@dotmix/runtime/directives` no longer
+  re-export permissions or forms symbols, including `Can`. Import those symbols
+  from `@dotmix/permissions` or `@dotmix/forms` explicitly.
+- Generated code imports the owning runtime entry instead of the runtime root
+  when the symbol origin is known. Custom runtime import paths ending in
+  `/index.js` derive the corresponding narrow or deep module URL.
+- Production vendor copying follows imported specifiers and their reachable
+  closure only; the bundle report includes vendored JavaScript.
+- The standard template is documented as a full starter that intentionally
+  includes optional packages; minimal is the core-first path.
+
+### Migration from 0.6.1
+1. Update every `@dotmix/*` dependency to `1.0.0` together.
+2. Replace `@dotmix/runtime/permissions` with `@dotmix/permissions` and
+   `@dotmix/runtime/forms` with `@dotmix/forms`; install those packages only if
+   the application uses them.
+3. Move any `Can`, ability, permission, or form imports from the runtime root
+   or directives entry to the owning optional package.
+4. If scripts relied on the old scaffold default, add `--template standard`.
+5. Rebuild and inspect the bundle report: vendor output should contain only
+   packages and subpaths reachable from the application.
+
+---
+
 ## [0.6.1] - 2026-12-28
 
 ### Security

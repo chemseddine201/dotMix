@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/interop",
-  "version": "0.6.1",
+  "version": "1.0.0",
   "description": "Optional bridges for dotMix components and reactive signals in other frameworks",
   "files": [
     "dist",
@@ -29,10 +29,10 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@dotmix/runtime": "0.6.1"
+    "@dotmix/runtime": "1.0.0"
   },
   "devDependencies": {
-    "@dotmix/diagnostics": "0.6.1"
+    "@dotmix/diagnostics": "1.0.0"
   },
   "license": "MIT"
 }

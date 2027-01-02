@@ -2,7 +2,7 @@
 
 > **dotMix** (`.mix` and `.tix`) is a compiler-native, ahead-of-time (AOT) UI framework.
 >
-> It compiles templates into JavaScript that updates the real DOM directly, and ships its own permissions engine, offline sync and standard library, so common needs are covered without third-party packages.
+> It compiles templates into JavaScript that updates the real DOM directly. The core is the compiler, runtime, router, and SSR/SSG; permissions, forms, helpers, offline sync, and other additions are optional packages.
 
 ---
 
@@ -12,34 +12,34 @@
 | :--- | :--- |
 | **Rendering** | Direct DOM updates compiled ahead of time; no virtual DOM |
 | **Runtime dependencies** | None in `@dotmix/runtime` |
-| **Standard library** | `@dotmix/helpers`: data, datetime, http, async, web |
-| **RBAC/ABAC permissions** | `@dotmix/permissions` and the `<Can>` component |
+| **Optional standard-library helpers** | `@dotmix/helpers`: data, datetime, http, async, web |
+| **Optional RBAC/ABAC permissions** | `@dotmix/permissions` and the `<Can>` component |
 | **Reactive permission subjects** | Re-evaluated automatically when the signals they read change |
 | **Route permission guards** | Checked before route loaders run (`@dotmix/router`) |
 | **Two-mode list keys** | Implicit `{each}` works on plain objects without `id`; explicit keys enforce primitive uniqueness atomically + `.tix` compile-time checks |
-| **Error overlay & containment** | Dev browser overlay with source-mapped code frames & component stack; `{try}`/`<ErrorBoundary>` + production root safety net (0 dev overhead in `dist/`) |
+| **Error overlay & containment** | Dev browser overlay with source-mapped code frames & component stack; `{try}`/`<ErrorBoundary>` + production root safety net (dev overlay not emitted in production `dist/`) |
 | **Type checking** | TypeScript compiler API for `.tix` components |
-| **Offline-first CRDT state** | `@dotmix/sync` |
-| **Typed forms with async cancellation** | `@dotmix/forms` |
+| **Optional offline-first CRDT state** | `@dotmix/sync` |
+| **Optional typed forms with async cancellation** | `@dotmix/forms` |
 | **Scoped styles** | `.scss`, `.sass`, `.less`, `.pcss` and `.css` |
-| **Signals interop** | `@dotmix/interop` (TC39 signals bridge) |
+| **Optional signals interop** | `@dotmix/interop` (TC39 signals bridge) |
 | **Streaming SSR with CSP nonces** | `@dotmix/server-node` |
-| **Static Site Generation & SEO** | `mix build --static` (0-JS pages, automatic `idle` islands, `{hydrate}` / `<Hydrate>`, `useHead`, `i18n`, `sitemap.xml`, hash CSP) |
+| **Static Site Generation & SEO** | `mix build --static` (static-only routes can emit no JavaScript; interactive routes use automatic `idle` islands, `{hydrate}` / `<Hydrate>`, `useHead`, `i18n`, `sitemap.xml`, hash CSP) |
 | **Responsive images** | Optional `@dotmix/image` (`<Picture>`, placeholder mode, optional `sharp` AVIF/WebP) |
 
 ---
 
 ## 2. Details
 
-### 2.1 Native Isomorphic RBAC/ABAC Permissions (`@dotmix/permissions`)
+### 2.1 Optional Isomorphic RBAC/ABAC Permissions (`@dotmix/permissions`)
 
 In traditional frameworks, developers must install third-party libraries (e.g. CASL) to handle permissions. When a user's role or object attributes change, traditional frameworks force an entire Virtual DOM component tree to re-evaluate and re-render. Furthermore, if a remote permission check is slow, rapid navigation results in race conditions.
 
 **How dotMix solves this:**
-- **Zero External Dependencies:** Built directly into the runtime kernel with full isomorphic support across CSR and SSR.
+- **No external dependencies:** the optional package depends only on `@dotmix/runtime` and supports CSR/SSR presentation guards. Server authorization is still required.
 - **Reactive Signal Subjects:** If a permission depends on an entity attribute (e.g., `can("update", "Task", (task) => task.ownerId() === currentUserId())`), dotMix tracks the signal dependencies automatically. When `currentUserId()` or `task.ownerId()` changes, only the exact DOM gate updates surgically.
 - **Surgical `<Can>` Component:**
-  ```tsx
+  ```text
   <Can I="update" this={task} fallback={<span class="read-only">Locked</span>}>
     <Button onClick={editTask}>Edit</Button>
   </Can>
@@ -67,11 +67,11 @@ Lists without `id` fields should work out of the box, while explicit keys should
 
 ---
 
-### 2.3 Native Zero-Dependency Standard Library (`@dotmix/helpers`)
+### 2.3 Optional Standard-Library Helpers (`@dotmix/helpers`)
 
 Enterprise frontend applications routinely suffer from "dependency sprawl", importing dozens of uncoordinated npm packages: `lodash`, `moment`, `dayjs`, `axios`, `async`, `p-limit`, `qs`, `mitt`, and `uuid`. This inflates bundle size, introduces supply-chain security risks, and produces inconsistent typing.
 
-dotMix provides **`@dotmix/helpers`** with **100% zero external dependencies**, designed specifically for modern JavaScript/TypeScript and tree-shakeable via semantic subpaths:
+dotMix provides optional **`@dotmix/helpers`** with no external dependencies. It depends only on `@dotmix/runtime` and is split into semantic subpaths:
 
 #### A. Data & Object Paths (`@dotmix/helpers/data` via `dot`)
 - **Prototype-Pollution Protection:** Deep path operations (`dot.get`, `dot.set`, `dot.merge`, `dot.unset`) automatically reject `__proto__`, `constructor`, and `prototype` keys, neutralizing client-side injection vectors.
@@ -108,7 +108,7 @@ dotMix provides **`@dotmix/helpers`** with **100% zero external dependencies**, 
 
 Building offline-capable collaborative web applications typically requires external frameworks like Yjs or Automerge. 
 
-dotMix incorporates **`@dotmix/sync`** natively:
+dotMix provides optional **`@dotmix/sync`**:
 - **Instantaneous Optimistic Mutations:** Signals update synchronously with no virtual DOM work; changes are queued optimistically.
 - **Durable Local Storage:** Pluggable persistence drivers (`MemoryDriver`, `IndexedDbDriver`, `OpfsDriver`) ensure mutation logs survive page reloads and browser crashes.
 - **Deterministic Convergence:** Vector clocks, Lamport timestamps, and fractional indexing guarantee that divergent offline edits converge to identical states without server coordination.
@@ -145,5 +145,5 @@ Unlike frameworks that require complex PostCSS/Vite plugins or CSS-in-JS runtime
 
 ## 3. Summary
 
-dotMix combines compiled direct DOM updates, fine-grained reactivity, built-in permissions, offline CRDT sync and a dependency-free standard library in one toolchain.
+dotMix combines compiled direct DOM updates and fine-grained reactivity in the core, with optional permissions, forms, helpers, offline CRDT sync, and other additions as separate packages.
 

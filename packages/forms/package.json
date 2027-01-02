@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/forms",
-  "version": "0.6.1",
+  "version": "1.0.0",
   "description": "Optional signal-backed forms and validation for dotMix",
   "files": [
     "dist",
@@ -26,7 +26,7 @@
     }
   },
   "dependencies": {
-    "@dotmix/runtime": "0.6.1"
+    "@dotmix/runtime": "1.0.0"
   },
   "license": "MIT"
 }

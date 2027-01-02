@@ -1,30 +1,36 @@
-# `@dotmix/router`
+# @dotmix/router
 
-Fine-grained, trie-matched router for Mix and Tix applications with first-class data loaders, actions, cancellation tokens, and reactive permission guards.
+**Classification:** Core.\
+**Version:** 1.0.0.\
+**Dependencies:** `@dotmix/runtime@1.0.0`.
 
-## Route Permission Guards
+Client router for dotMix with Radix-Trie matching, loaders, actions, cancellation, locale routing, and reactive permission guards.
 
-Routes may declare a `permissions` guard (`{ action, subject, field?, redirectTo? }`). `@dotmix/router` enforces route permissions across the full navigation lifecycle:
-
-1. **Initial Load:** Evaluated synchronously when `createRouter()` initializes so unauthorized initial entries (such as a direct reload on `/admin`) redirect immediately before any route loader or component mounts.
-2. **Programmatic Navigation (`push` / `replace`):** Evaluated before `beforeEach` guards and route `loader` functions.
-3. **Browser History (`popstate`):** Evaluated on Back/Forward navigation; if denied without a `redirectTo` target, the browser history URL is restored to the previous authorized location.
-4. **Reactive Ability Changes:** When `ability` is a reactive signal or updated via `router.setAbility(...)`, the router automatically re-evaluates the active route and redirects if the current location is no longer permitted.
-
-## Client Guards Are Not Authorization
-
-> **Security Warning:** Client-side route guards (`route.permissions`, `beforeEnter`, `beforeEach`) and `<Can>` boundaries exist for **user experience and UI consistency only**. They are **not** an authorization boundary.
->
-> Because all client code executes in an untrusted browser environment, a user can inspect client bundles or issue direct HTTP requests. Always enforce authentication, RBAC/ABAC permissions, and field-level filtering on the server (API endpoints, RPC handlers, and server loaders/actions).
-
+Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native web framework with no virtual DOM. The core is the compiler, runtime, router, and SSR/SSG; optional packages are added only when an application needs them.
 
 ## Install
 
 ```bash
-npm install @dotmix/router
+npm install @dotmix/router@1.0.0
 ```
 
-Part of [dotMix](https://github.com/chemseddine201/dotMix). See the [main README](https://github.com/chemseddine201/dotMix#readme) for documentation.
+## Usage
+
+Install when the application has routes. It depends only on `@dotmix/runtime` and has no external dependencies.
+
+## Route permission guards
+
+Routes may declare a `permissions` guard (`{ action, subject, field?, redirectTo? }`). Guards are evaluated on initial load, programmatic navigation, browser history navigation, and reactive ability changes before loaders run.
+
+> **Security warning:** client-side route guards and `<Can>` boundaries are for user experience and UI consistency only. They are not an authorization boundary. Always enforce authentication, RBAC/ABAC permissions, and field-level filtering on the server.
+
+## Limits and stability
+
+Client route guards are not an authorization boundary; enforce permissions on the server.
+
+Documented public entry points follow Semantic Versioning in the 1.x line. Undocumented internals and compiler-generated deep entries are not a stable hand-written application API.
+
+See the [main README](https://github.com/chemseddine201/dotMix#readme) and [CHANGELOG](https://github.com/chemseddine201/dotMix/blob/master/CHANGELOG.md).
 
 ## License
 

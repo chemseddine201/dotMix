@@ -1,4 +1,4 @@
-# Compatibility Matrix — Mix & Tix
+# Compatibility Matrix — dotMix
 
 **Authority:** Human Architecture Authority  
 **Status:** Canonical Compatibility Specification (Reconciled Phase Gate 1)  
