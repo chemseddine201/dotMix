@@ -44,14 +44,34 @@ describe("request-guard helpers", () => {
     assert.equal(isPathInside(root, path.join(root, "..", "other")), false);
   });
 
-  it("isTrustedDevHost accepts loopback names, IP literals and the configured host only", () => {
+  it("isTrustedDevHost accepts loopback names, the configured host, and private IPs only when listening on the LAN", () => {
     assert.equal(isTrustedDevHost("127.0.0.1:5173", "127.0.0.1"), true);
+    assert.equal(isTrustedDevHost("127.8.9.1:5173", "127.0.0.1"), true);
     assert.equal(isTrustedDevHost("localhost:5173", "127.0.0.1"), true);
+    assert.equal(isTrustedDevHost("app.localhost:5173", "127.0.0.1"), true);
     assert.equal(isTrustedDevHost("[::1]:5173", "127.0.0.1"), true);
-    assert.equal(isTrustedDevHost("192.168.1.20:5173", "0.0.0.0"), true);
     assert.equal(isTrustedDevHost("dev.box:5173", "dev.box"), true);
     assert.equal(isTrustedDevHost("attacker.example:5173", "127.0.0.1"), false);
     assert.equal(isTrustedDevHost(undefined, "127.0.0.1"), false);
+    assert.equal(isTrustedDevHost("", "127.0.0.1"), false);
+  });
+
+  it("isTrustedDevHost never accepts a public IP, and accepts a private IP only for a LAN bind", () => {
+    // Bound to loopback: no other address is expected to reach the server.
+    assert.equal(isTrustedDevHost("192.168.1.20:5173", "127.0.0.1"), false);
+    assert.equal(isTrustedDevHost("10.0.0.5:5173", "localhost"), false);
+    // Bound to every interface or to a LAN address: private ranges only.
+    for (const bind of ["0.0.0.0", "::", "192.168.1.20"]) {
+      assert.equal(isTrustedDevHost("192.168.1.20:5173", bind), true, bind);
+      assert.equal(isTrustedDevHost("10.1.2.3:5173", bind), true, bind);
+      assert.equal(isTrustedDevHost("172.20.0.9:5173", bind), true, bind);
+      assert.equal(isTrustedDevHost("[fd12:3456::1]:5173", bind), true, bind);
+      assert.equal(isTrustedDevHost("8.8.8.8:5173", bind), false, `public IP with ${bind}`);
+      assert.equal(isTrustedDevHost("172.32.0.1:5173", bind), false, `172.32 is public, ${bind}`);
+      assert.equal(isTrustedDevHost("[2001:db8::1]:5173", bind), false, `public IPv6 with ${bind}`);
+      assert.equal(isTrustedDevHost("attacker.example:5173", bind), false, bind);
+    }
+    assert.equal(isTrustedDevHost("999.1.1.1:5173", "0.0.0.0"), false, "not an IP");
   });
 
   it("isCrossSiteRequest reads Sec-Fetch-Site", () => {

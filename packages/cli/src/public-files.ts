@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type http from "node:http";
+import { isPathInside } from "./request-guard.js";
 
 export const PUBLIC_DIRECTORY_NAME = "public";
 
@@ -53,7 +54,7 @@ export function copyPublicDirectory(projectDirectory: string, outputDirectory: s
 export function servePublicFile(response: http.ServerResponse, projectDirectory: string, urlPath: string): boolean {
   const publicDirectory = path.resolve(projectDirectory, PUBLIC_DIRECTORY_NAME);
   const requestedFile = path.resolve(publicDirectory, `.${urlPath}`);
-  const isInsidePublicDirectory = requestedFile.startsWith(publicDirectory + path.sep);
+  const isInsidePublicDirectory = requestedFile !== publicDirectory && isPathInside(publicDirectory, requestedFile);
   if (!isInsidePublicDirectory || !fs.existsSync(requestedFile) || !fs.statSync(requestedFile).isFile()) {
     return false;
   }

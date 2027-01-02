@@ -45,6 +45,43 @@ describe("dev server request guard", () => {
     assert.ok(!res.body.includes("TOP-SECRET"), `status ${res.status}`);
   });
 
+  it("never serves a file outside a package's dist/ through /@modules/", async () => {
+    const attempts = [
+      "/@modules/@dotmix/..%2F..%2F..%2F.env",
+      "/@modules/@dotmix/runtime/..%2F..%2F..%2F..%2F.env",
+      "/@modules/@dotmix/runtime/dist%2F..%2F..%2F..%2F..%2F.env",
+      "/@modules/..%2F..%2F.env",
+      "/@modules/@dotmix/runtime/%5C..%5C..%5C..%5C..%5C.env"
+    ];
+    for (const attempt of attempts) {
+      const res = await rawRequest(server.port, { path: attempt, headers: { Origin: "https://evil.example" } });
+      assert.notEqual(res.status, 200, attempt);
+      assert.ok(!res.body.includes("super-secret"), attempt);
+    }
+    const ok = await rawRequest(server.port, { path: "/@modules/@dotmix/runtime/core/primitives.js" });
+    assert.equal(ok.status, 200, "a real runtime module is still served");
+  });
+
+  it("does not read a component style request outside the project", async () => {
+    for (const attempt of ["/..%2Fapp-old%2Fleak.js?mix-css=1", "/.env?mix-css=1", "/src/util.js?mix-css=1"]) {
+      const res = await rawRequest(server.port, { path: attempt });
+      assert.equal(res.status, 403, attempt);
+      assert.ok(!res.body.includes("TOP-SECRET") && !res.body.includes("super-secret"), attempt);
+    }
+  });
+
+  it("answers only to Host names that reach this machine, on every route", async () => {
+    for (const route of ["/src/util.js", "/@modules/@dotmix/runtime/core/primitives.js", "/", "/__mix_hmr/ack"]) {
+      const res = await rawRequest(server.port, { path: route, headers: { Host: "attacker.example" } });
+      assert.equal(res.status, 403, route);
+      assert.equal(res.headers["access-control-allow-origin"], undefined, route);
+    }
+    const lan = await rawRequest(server.port, { path: "/src/util.js", headers: { Host: "192.168.1.20:3000" } });
+    assert.equal(lan.status, 403, "a LAN address is refused while the server listens on loopback");
+    const local = await rawRequest(server.port, { path: "/src/util.js", headers: { Host: `localhost:${server.port}` } });
+    assert.equal(local.status, 200);
+  });
+
   it("keeps CORS on modules but never on /__mix/* endpoints", async () => {
     const mod = await rawRequest(server.port, { path: "/src/util.js", headers: { Origin: "https://site.example" } });
     assert.equal(mod.headers["access-control-allow-origin"], "*");

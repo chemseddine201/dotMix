@@ -39,32 +39,72 @@ export function isPathInside(root: string, candidate: string): boolean {
   return !rel.startsWith(`..${path.sep}`) && rel !== ".." && !path.isAbsolute(rel);
 }
 
-const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
-const IPV4_RE = /^\d{1,3}(?:\.\d{1,3}){3}$/;
+const IPV4_RE = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
 
-function hostnameOf(hostHeader: string): string {
+/** The host name of a Host header: `[::1]:5173` -> `::1`, `Example.test:80` -> `example.test`. */
+export function hostnameOf(hostHeader: string): string {
   const trimmed = hostHeader.trim().toLowerCase();
   if (trimmed.startsWith("[")) {
     const end = trimmed.indexOf("]");
-    return end === -1 ? trimmed : trimmed.slice(0, end + 1);
+    return end === -1 ? trimmed : trimmed.slice(1, end);
   }
+  // A bare IPv6 literal (a configured host such as "::") has several colons
+  // and no port; a Host header always brackets IPv6.
+  if ((trimmed.match(/:/g) ?? []).length > 1) return trimmed;
   const colon = trimmed.lastIndexOf(":");
-  return colon === -1 ? trimmed : trimmed.slice(0, colon);
+  const name = colon === -1 ? trimmed : trimmed.slice(0, colon);
+  return name.endsWith(".") ? name.slice(0, -1) : name;
+}
+
+function ipv4Octets(name: string): number[] | null {
+  const match = IPV4_RE.exec(name);
+  if (!match) return null;
+  const octets = match.slice(1).map(Number);
+  return octets.every((o) => o <= 255) ? octets : null;
+}
+
+/** 127.0.0.0/8, ::1, localhost and *.localhost. */
+export function isLoopbackHost(name: string): boolean {
+  if (name === "localhost" || name.endsWith(".localhost") || name === "::1") return true;
+  const v4 = ipv4Octets(name);
+  return v4 !== null && v4[0] === 127;
+}
+
+/** RFC 1918, link-local and IPv6 unique-local / link-local addresses. */
+export function isPrivateNetworkHost(name: string): boolean {
+  const v4 = ipv4Octets(name);
+  if (v4 !== null) {
+    const [a, b] = v4 as [number, number, number, number];
+    return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254);
+  }
+  return /^f[cd][0-9a-f]{2}:/.test(name) || /^fe[89ab][0-9a-f]:/.test(name);
+}
+
+function isWildcardBind(name: string): boolean {
+  return name === "0.0.0.0" || name === "::" || name === "";
 }
 
 /**
- * Accepts a Host header that names the machine directly: a loopback name,
- * an IP literal, or the host the server was started with. Any other name is
- * refused, which stops a DNS-rebinding page (attacker.example resolving to
- * 127.0.0.1) from reading the dev-only endpoints.
+ * Accepts a Host header only for names that reach this machine directly:
+ *
+ * - loopback names and addresses, always;
+ * - the exact host the server was started with (`--host dev.box`);
+ * - a private-network IP (10/8, 172.16/12, 192.168/16, link-local, IPv6
+ *   ULA) when the server listens beyond loopback (`--host 0.0.0.0` or a
+ *   private address), so a phone on the same LAN can open it.
+ *
+ * Any other name, and any public IP, is refused. That stops DNS rebinding
+ * (attacker.example resolving to 127.0.0.1) from reading the dev server.
  */
 export function isTrustedDevHost(hostHeader: string | undefined, configuredHost: string): boolean {
   if (!hostHeader) return false;
   const name = hostnameOf(hostHeader);
-  if (LOOPBACK_HOSTS.has(name)) return true;
-  if (IPV4_RE.test(name) || name.startsWith("[")) return true;
-  const configured = configuredHost.trim().toLowerCase();
-  return configured !== "" && name === configured;
+  if (name === "") return false;
+  if (isLoopbackHost(name)) return true;
+  const configured = hostnameOf(configuredHost);
+  if (configured !== "" && name === configured) return true;
+  const listensOnLan = isWildcardBind(configured) || isPrivateNetworkHost(configured);
+  return listensOnLan && isPrivateNetworkHost(name);
 }
 
 /**

@@ -4,6 +4,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { isPathInside } from "./request-guard.js";
 import { fileURLToPath } from "node:url";
 import {
   applyTextEdits,
@@ -265,7 +266,10 @@ export function resolveMixModuleFile(moduleSubpath: string, rootDir: string): st
     parts.shift();
   }
   const pkgFolder = parts.shift();
-  if (!pkgFolder) return null;
+  // A package folder is a plain npm name part; "..", "." or anything with a
+  // separator would walk out of node_modules/@dotmix.
+  if (!pkgFolder || !/^[a-z0-9][a-z0-9._-]*$/.test(pkgFolder) || pkgFolder.includes("..")) return null;
+  if (parts.some((part) => part === ".." || part === "." || part.includes("\\"))) return null;
   const rest = parts.join("/") || "index.js";
 
   const candidatePkgDirs = [
@@ -274,7 +278,10 @@ export function resolveMixModuleFile(moduleSubpath: string, rootDir: string): st
   ];
 
   for (const pkgDir of candidatePkgDirs) {
-    const distCandidate = normalizeDriveLetter(path.resolve(pkgDir, "dist", rest));
+    const distDir = path.resolve(pkgDir, "dist");
+    const distCandidate = normalizeDriveLetter(path.resolve(distDir, rest));
+    // Whatever the request says, only files inside the package's dist/ are served.
+    if (!isPathInside(distDir, distCandidate)) continue;
     if (fs.existsSync(distCandidate) && fs.statSync(distCandidate).isFile()) {
       return distCandidate;
     }

@@ -26,7 +26,7 @@ import {
 import { servePublicFile } from "./public-files.js";
 import { normalizeDriveLetter } from "./normalize-path.js";
 import { buildImportMetaEnvValues } from "./env-files.js";
-import { createDevToken, isPathInside, safeDecodePathname, sendBadRequest } from "./request-guard.js";
+import { createDevToken, isPathInside, isTrustedDevHost, safeDecodePathname, sendBadRequest } from "./request-guard.js";
 import { appendInlineDevSourceMap, handleDevErrorEndpoint, toDevErrorPayload, devErrorKey, type DevErrorInfo } from "./dev-errors.js";
 
 export { toDevErrorPayload, type DevErrorInfo };
@@ -248,6 +248,13 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
       return;
     }
     const pathname: string = decodedPath;
+    // Every route reads project files, so the whole dev server answers only
+    // to Host names that reach this machine directly (no DNS rebinding).
+    if (!isTrustedDevHost(req.headers.host, host)) {
+      res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+      res.end("403 Forbidden: this Host name is not served by the dev server");
+      return;
+    }
     // --cors opens the module graph to other origins; it must never open the
     // dev-only endpoints, which read sources and launch the editor.
     if (options.cors && !pathname.startsWith("/__mix/")) {
@@ -306,7 +313,7 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
     if (pathname.startsWith("/@modules/")) {
       const sub = pathname.slice("/@modules/".length);
       const resolvedFile = resolveMixModuleFile(sub, rootDir);
-      if (resolvedFile && fs.existsSync(resolvedFile)) {
+      if (resolvedFile && /\.m?js$/i.test(resolvedFile) && fs.existsSync(resolvedFile)) {
         const rawJs = fs.readFileSync(resolvedFile, "utf-8");
         const rewrittenJs = rewriteModuleImportsForDev(rawJs, null, rootDir, moduleGraph);
         sendJs(rewrittenJs);
@@ -320,6 +327,10 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
     // 4. Virtual CSS modules (?mix-css=1 or ?mix-css=1&scoped=1) loaded via @dotmix/vite-plugin
     if (urlObj.searchParams.has("mix-css")) {
       const targetAbs = normalizeDriveLetter(path.normalize(path.resolve(rootDir, pathname.replace(/^\/+/, ""))));
+      if (!isPathInside(rootDir, targetAbs) || !/\.(mix|tix)$/i.test(targetAbs)) {
+        send(403, "text/plain; charset=utf-8", "403 Forbidden");
+        return;
+      }
       const wantScoped = urlObj.searchParams.get("scoped") === "1";
       const resolvedId = plugin.resolveId(`${targetAbs}?mix-css=1${wantScoped ? "&scoped=1" : ""}`);
       let css: string | null = null;
