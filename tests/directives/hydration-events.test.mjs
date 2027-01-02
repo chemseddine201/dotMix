@@ -2,7 +2,7 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { Window } from "happy-dom";
 import {
-  AuthProvider, CanAny, Cannot, DiagnosticCodes, MixError, PermissionProvider,
+  AuthProvider, DiagnosticCodes, MixError,
   __mixAuth, __mixAwaitWithTimeout, __mixBindBooleanAttr, __mixBindClassMap,
   __mixBindConditionalAttr, __mixBindFieldError, __mixBindFormErrors, __mixBindMatchAttr,
   __mixBindStyleMap, __mixCreateHeadCollector, __mixCreateStackCollector, __mixCsrfInput,
@@ -10,10 +10,12 @@ import {
   __mixForRange, __mixGuest, __mixHead, __mixIsEmpty, __mixIsSet, __mixJson, __mixJsonScript,
   __mixLazy, __mixMemo, __mixMethodInput, __mixOnConditionalEvent, __mixOnEvent, __mixOnce,
   __mixPrependStack, __mixProvideRequestContext, __mixPushStack, __mixRenderStack,
-  __mixSession, __mixShow, __mixSwitch, createAuth, createElement, createForm, defineAbility,
-  hydrate, mount, signal, validators
+  __mixSession, __mixShow, __mixSwitch, createAuth, createElement,
+  hydrate, mount, signal
 } from "../../node_modules/@dotmix/runtime/dist/index.js";
 import { If, For, Switch, Each } from "../../node_modules/@dotmix/runtime/dist/directives/index.js";
+import { CanAny, Cannot, PermissionProvider, defineAbility } from "../../node_modules/@dotmix/permissions/dist/index.js";
+import { createForm, validators } from "../../node_modules/@dotmix/forms/dist/index.js";
 
 function installDomGlobals() {
   const win = new Window({ url: "http://localhost:3000/" });

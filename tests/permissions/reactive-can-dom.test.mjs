@@ -16,7 +16,7 @@ import {
   defineAbility,
   PermissionProvider,
   Can
-} from "../../node_modules/@dotmix/runtime/dist/permissions/index.js";
+} from "../../node_modules/@dotmix/permissions/dist/index.js";
 
 function withDom(fn) {
   const window = new Window({ url: "http://localhost:3000/" });

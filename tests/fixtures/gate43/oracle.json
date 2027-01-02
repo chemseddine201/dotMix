@@ -44,36 +44,36 @@
     "examples/marketing-site/src/components/ThemeToggle.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "844210d65397805d5eb329d7282bb38b88d5b3b94a127674baa08eaa7318ef4f",
+      "treeHash": "96e651f303eb0f96f5e8e4ee6b5fe5fe950854d38a31a533ac3adb7b0c698b67",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "c806454079bdc8db6776b439141612cd98c8092cddd3e6525c8d67689225457d",
-        "tokensHash": "29614ef9d395ca95fe9dd670350d0348c22ec6c40a754f42ea508044aa6b02f3"
+        "treeHash": "335141eb7e97fed0de9e608a861b4e5bcf7da21e9569ed5d69395c853448099b",
+        "tokensHash": "23d30121e045c3bb8e0dc96cfb052817eda914167932a9041b9ef5a0b4dc1ff0"
       },
       "headers": []
     },
     "examples/marketing-site/src/pages/AboutPage.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "e7b3c408151af9455edbc42f96613dc0c4c60034df87a4a997187be12770a836",
+      "treeHash": "9a82f494cb8654de4fcd52e74ec65802848be54902a7181500b6de97f85fdcfe",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "7bbc426005e4ac2610d6d30774cc573ec4bc9ca40781dd294712c6a63f8e77c8",
-        "tokensHash": "370b05c3b6298c216393945dac1ff50227cc19a17fd613534e5b361736e8d5a4"
+        "treeHash": "b291353800e486c3aa03a07775ba8c7af7266411beb561fb43c0d6a94faafbcd",
+        "tokensHash": "2edfa9a76795e33d85a123e9409e7a4389ee3693a1f9884322f25d550f862264"
       },
       "headers": []
     },
     "examples/marketing-site/src/pages/FeaturesPage.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "fc339fbf93b8687cda04fb7e309edc299cb797cc4e50a5baff305f8c7ed0d461",
+      "treeHash": "eea443e98cc191049525edbe698b7bd26244bb098ba2b28754541d975e609c20",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "102cbbc0165fe2ed6f066c1448e46f7e1a95ae8304968f1a9f0821a79d786a8d",
-        "tokensHash": "13bea9e6653e01845a00a890245043f2ff651cf93f722d860bf00cf694029f96"
+        "treeHash": "39d7f89ec6a27f666def4cb053cb4eede6d854298a761df6f815301b55685ce6",
+        "tokensHash": "80feec842c00d5428236b8673bc93779d7fe7ab9b83b939c4631fa4eab96a08e"
       },
       "headers": [
         {
@@ -85,12 +85,12 @@
     "examples/marketing-site/src/pages/HomePage.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "b2151a83234b8c2f6919467e538bfaaa48c6cec25877519f48b1cfb01904e1d3",
+      "treeHash": "f12f559f1f4f803dc7b1d961746415ec3c73f9f5f2ea540c6d63639a72b62401",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "604d15a54b79e8a93c1684cab198f0d9c144fe79cb5a388a22c78e5dd457eb0b",
-        "tokensHash": "60ebbdfdd5b689175d382cb1c9d84bac77203fd7e439debed7af5faec99357bc"
+        "treeHash": "ff91abcc889b52feaa453dffad58a702160639e083afac880cf0ea5ce78273eb",
+        "tokensHash": "eaf0b10ec12d222de13d40dcb1848418fd1dcff331ecd19c63fd5017d63dc52d"
       },
       "headers": [
         {
@@ -102,204 +102,204 @@
     "examples/marketing-site/src/pages/NotFoundPage.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "8f9ff2c04be709ac7c705abe0e2fb8df798f950e280d83c45109d345eaf2f315",
+      "treeHash": "832623badbea6e71d600612dc6d4b8abc743c5066e148609308a523394a6b488",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "df33d16c1ee8e781d0c8b07c2a97bb061a226e6e23804b5973b72260c719a458",
-        "tokensHash": "bb2bcd0902cfda2ab5d45a6a269e98100c10117c6c90c397985fb7475b9b4835"
+        "treeHash": "fead0b951d43af0118c817e350bae477ba1123369eae12f30b8c68c97ced593f",
+        "tokensHash": "61dffa4006be74f0d4ea84f823470146cea6b181d8d9490b7504e2fe59909745"
       },
       "headers": []
     },
     "examples/marketing-site/src/pages/PricingPage.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "0a88957da5f1c29dd25e58f54562e033c0f8b052282d6e67f21262d1a5bc8a88",
+      "treeHash": "f2d82830abbd370c4ea945a4c954fc1f7a544e8e4447bf23786bf6ffbec4e1e8",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "f35bbc0777aad13e8779388cfb674109bee15bd28d309ef855911ba8364363c3",
-        "tokensHash": "36cd3cc2ae3d65bd96ff0e1021dc6c96373336eafe130942e358dd525cfa4203"
+        "treeHash": "350404571309fe4be994ba1c54e6415c621337c641dc27632ba2bbe2f7be72c9",
+        "tokensHash": "262f5c3103a32caecced375805d573522c44fdcc3f7b27d29c7f1506b2bcbe05"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/async/AwaitBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "8a141b946dbb027c7239c741a72dadec8b3528ceaccf0c88a00b82043180487c",
+      "treeHash": "f62a55159c500fa00b5cd383cb7224668f205a28b321c9313d672da416d302cb",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "bf2b4b3e4f93e90658151bf5e5a1977785c4cd1020af3200bb1a66e702c0a156",
-        "tokensHash": "b337c599cb43bb61e93f2e50558c4fd7eac3a20ead9e2ee4f8eae96caecb8caf"
+        "treeHash": "8c97825812b8b72ce01b32afb4ad48f227f3201f599506e2835e09a2349191c0",
+        "tokensHash": "86657e6a9f6ec05b2264b35ed5134071cfe3a939cd20fc67f0c3260529cc0d7d"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/async/AwaitComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "35a1e19fd00274197449670b840c8d99a12d90cc76de7d9d3649de0ad02e5795",
+      "treeHash": "037203f0002cccd8660e12d40b5c0c5670b5714763cacfaac54e65cbbccad909",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "7a7e02d6f8c5efde72aeec690b366d588bdb648da0b20f796e8841c90964137c",
-        "tokensHash": "4c1d6672a48a5fdcad5f08c4d7b861af7af408ae47546ef10b53e11ebbb3e6a4"
+        "treeHash": "d1284901deec565021be4485d5fc99af6a4b275928565b14acbdcb929c315984",
+        "tokensHash": "383f3f211d6656e02440512fca02367ca2a035da12e5d5ab5814ee960bad3aa0"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/attributes/ClassStyleDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "43a2950a499bca80e740099e5b9ff3e9497f397a29558c5c675d46982c12a01f",
+      "treeHash": "f08b5ab551135fd43136365b1d780515a300d44eaec9fa7c8ca4bb922bef4179",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "a8951146fa795183aaf10fba92fdc75d83ee5e616cb2c17eac301a36dade570d",
-        "tokensHash": "b3365e91371ab8ec77a00b3de394403515cb6d9eef367120abed69d890f94220"
+        "treeHash": "ef4601005601d8389804d6d34cef14c1a4f4c989890d980e9f8225953b369879",
+        "tokensHash": "e75303a3016ab8c20044b163500683fe28f0033d3da4bb37e51f2e6f6bfba1ea"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/attributes/ConditionalAttributesDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "97a243d4d72025fa27f0df2f42452a2afb8f60d31f0cdec50d4bed09f9d78be2",
+      "treeHash": "40c6b854a01d9c8b2821ffba611846c2a80a74f07b946dffc439a4a7b2fd0da6",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "a618274b0a191d61c00c99369300365bfb13b35d3a7a71c2aedd16e5a6879618",
-        "tokensHash": "cbae218f5c49b3197be79ef69c6820813938c5e2f9b3ebce57dd8e0e1138670b"
+        "treeHash": "b7d39343b55c3f7ce870a3addeb595750597837a50e863284771be1a4453bfc5",
+        "tokensHash": "c11f01a02d6f0eb1e8fbd3fe1ede2ae0e052066835c82842360f0c4d47c0a901"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/attributes/ConditionalEventsDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "e3f7bc2972e8506d5d27cca673ad4cfde2fd3c95200ef66f732e91679b8d3f48",
+      "treeHash": "170bbb558c8f6ae390f1747749bb33ef15448808f37d8f12be9a73eef9a93795",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "783d481da0d33a0609cb45d230bcc9a4e4c18a981678cb95d20aa49cc309858a",
-        "tokensHash": "fa5c83cefe850831eb38696e432e0ad45c14c6cad27f8f16cca9916df04fec66"
+        "treeHash": "7242f4b066983d23fb751c5d1e5e76aa2a279be9b1208f44ffd613b7d716d8af",
+        "tokensHash": "7358077e3c1e39a61b35cf6cbd9ad939fa1f6806ac474ddc0e9dcbd37fc60dc8"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/auth/AuthBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "5f6cd1ed81d109419dcbd9dcd1885cd168f1069e9be33506a87c2ea3230175cc",
+      "treeHash": "bf776a6a5a3f639177b973942ac128d10b5d7ac6d33cd71b48132bc26fdf94f5",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "d078291557a1c3a8f55bb126d7bacb31149632cdedc0c7779c6de0681e7b9f25",
-        "tokensHash": "d3c726adbe7cd2b361cf9abe4e359b07ee5bea9f32e1ac22707e72c4c8b89feb"
+        "treeHash": "e031c976f3e2ed82939f88d90d47bb38a2911b8aab984007c8f9cc91a3d76547",
+        "tokensHash": "d25e7d6b12f2954cc3fad79a301adf054eb5b8938002685e1b580c0582cfaaa5"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/auth/AuthComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "3e4e59867b5a197615e9ba8f367218fe2ded655d66c614c168f724a4b0a50cc3",
+      "treeHash": "faa89bb7c334a6402efa6f4ef5a2e5101066ea4d5854a7a6767bb1fc6015fd78",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "64e22ceda8fe9f5a26fbbd0cf7d169b47c952165e6bb047ab9f1b97bd4c5750a",
-        "tokensHash": "27a4af1caf385d68ad023bfbe2e560d953c467169d535cd1e12eeef1be61578b"
+        "treeHash": "918dbcadd399a5041761cf1ad6fd9f96fd22bbfedcaa1253f9ad0511244a8e35",
+        "tokensHash": "d06280e6c80314f7e4683e46a819afc44a91597ad66c42600bf73dfbe3d049a7"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/auth/GuestBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "2c41deb79d42db9c800eb959f64631aca9d9dcf000e1050acccbfb7b59954e90",
+      "treeHash": "ada4462a67f67fd0321ebaca6653cd47e9d4394d84ee2a37e7eb3831eaab8416",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "49566b3939ccb1d9782df46f1149aba2dbe020e808e933317e29d9c94f267c1e",
-        "tokensHash": "28443c9c5c820b8d18377df31924b7be030da7a43a797e9d9a98226ceaa3275a"
+        "treeHash": "bd574e8d9a3acda8cdc94c7b7fdc2934b557210bf90ab6687dacca7e299ddc8e",
+        "tokensHash": "71ea81b19f7c94120a26b127e09708e737304b2537637c82a9d516b9f0bc370a"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/auth/GuestComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "c317703ba6aeac3ef10bbd73ff8074a44b5e42ce7a742cea20c3ac39ca9b3838",
+      "treeHash": "666f25a022b9417e939fc4d2c0e08a08ac1b55724b5b76b2d48268f7a130b34f",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "eac613c6fc48b20e06d2da204565dffea8f66d018cdfb74df650fb294352214f",
-        "tokensHash": "a45be2a7bfa4929a84d86b0892be0839327a1a0885fd4eec2a800069d3bc34ee"
+        "treeHash": "85450ec6c33ffafac364361fa8b84f288f989e714bd331bdb25fd06e7bfdfb01",
+        "tokensHash": "7987d45c7932ce36f18ca1c19541f259306ee2f6e55cd9e9acefeebca297c906"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/authorization/CanAnyBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "86557474ddd2fb215697d71e0f8fecb1e008baab085bec1c021f0209e52e50df",
+      "treeHash": "e0548e6fcb9fd78f611121b1fc45b9bd68e3bf6b5d9ad88401499f2dbaf8ee25",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "13473abde234c2b4c3628c5fff4b3c70eef35e70ec09c2b3a0674d09ca874f19",
-        "tokensHash": "f1c5693ced01e9f22b94490daaa416cb6fa3d1028ff2ee3f0a33f47cc3d720e4"
+        "treeHash": "333d84cd808504bc67d9dc6c697b786c86caca06bfbf5059ded5422c71e72a60",
+        "tokensHash": "2d9c3af962c3b456066dddffacc0331d2ef3f47b6a7cb05279a7b5e5f18bda37"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/authorization/CanAnyComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "efa90dc2a8e74e080c5f949cf3a3bb23bd654e207332e07bee696c10af2ce3ed",
+      "treeHash": "6b6ff89242d554f1f71ce5741b49adca9419e5d71fd305d93172a06ac4670768",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "4ee7f0d88e3269a79fc0a6b913f2919ff862d57ab6d8c8abbe3f607d2517b975",
-        "tokensHash": "d046219990bc88b0f6e9d1b8a3aa8051a8fbbd0912e4a68d0fb523250e8b51fa"
+        "treeHash": "f3753628b31771a613c902ea6d655c76dd1a36749304e8ebe63e52bab1bde9e7",
+        "tokensHash": "17a20a819abc5f1e814e206aea02cc7ceeed691f32bdd15b9fdb2f76a072e7ec"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/authorization/CanBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "aebff5bf8fac7cb13cc67ee57e10a746dbd732fac86ba752d7e077bf6ae61e46",
+      "treeHash": "6db61ef103d5769a4be77768ee256b7b7e5ed6455040a4ca485c5335435af056",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "3c2be37e95ff4fdb8d3f90eb8f8bc80cf8ab58f464687017e35a647c27f1bf52",
-        "tokensHash": "f1c5693ced01e9f22b94490daaa416cb6fa3d1028ff2ee3f0a33f47cc3d720e4"
+        "treeHash": "e3056b4b37a75df0d785b8f6f9aa1271a03c26a19f44da27cb4adc39393d14ad",
+        "tokensHash": "2d9c3af962c3b456066dddffacc0331d2ef3f47b6a7cb05279a7b5e5f18bda37"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/authorization/CanComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "609e3087fda07061ff7337728d40fe5c0629636d9bbb6c1ee9600f1ee7c4be3e",
+      "treeHash": "59924103aaa10641aaa8b8974dd218c5139e37d32ec5137a5a9ffa395456a203",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "bdf6e221ec49e7a7f2508b1bef8bee957d3f08b9321ca7f313d59c440b201f77",
-        "tokensHash": "906cbc3cd4882316594a67063865d40cb31045ea87cc8cf3e586c43793be293d"
+        "treeHash": "3f9054c5360316d92b5ec98ba6795aa83d5a91a12eaf4341f8df41ed183f919e",
+        "tokensHash": "1d1bc17d4dc790045f88c284539707c8b45af7a398592c4325f60f7c685e33a5"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/authorization/CannotBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "9d62bcd67a0f7b908fcfb6912d9d46093d99ad91deddaa83441a8186221d8ab9",
+      "treeHash": "3ba423e072c904427f31b585728ec281176d118407b659fc101fa59f1a622ecc",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "6c52ce01e81750c113de6724f4f80b67bc3b0adcaec05af6bfbddd8ca5820cd8",
-        "tokensHash": "a92957b787279cd8c44494ff7409962d4562fd68b31217321f2d60a079f020b2"
+        "treeHash": "17bbea9354cd8ed85bba62c5ed62fb8c5e38455983722b1427bbf6c77c211155",
+        "tokensHash": "0c8443c03aad0106277ac7e5d146f905872aa1a6f529be0b1b10c4550df13443"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/authorization/CannotComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "2efe9f865b55ebad48ed6358c0a6dd6a224c43dc12b7fdf18763b1b2245c3f92",
+      "treeHash": "54ddb8e9e44bedee5c57fa087c5171327fb59d5a661531a218295e95e6419ca7",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "4814435ca026882f6bc739a285d33a9b8ded068bfc97b89aa9a82174d2837248",
-        "tokensHash": "5d28d94c169085c8df10a5ca62cf55f4bb3d71f0a9472b1c66ffb865addd2b47"
+        "treeHash": "2d08496155c0679690b83cf0ad3ca3f5372ff0eb40e149191bdfabcc6c9be094",
+        "tokensHash": "b183bbb00081cc39bb12a01d927a72c4fa9312395100a5be9b3dfb6dba2432c4"
       },
       "headers": []
     },
@@ -318,12 +318,12 @@
     "examples/showcase/public/demo-sources/components/ProfileCardDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "66bf433cef5bb5b905fcd6c72e2fe99bdef3e17abbcbe2843cc2552392a107c4",
+      "treeHash": "e5dc9fe41d8408a268b9f1f9c0c9b2d5361a385f455b6a989237f406c1c97810",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "2ba57d41fe62b63f9fc97b88c67c702529b338effe6554656dbf8f3b28a1fea5",
-        "tokensHash": "ddfdda355db4110312518850826278415c8a4467353a623799459509a0ebd067"
+        "treeHash": "e4dec379f64a5251d1633778356d6256e1a18266f64b3ca498c80ae8aff5f80c",
+        "tokensHash": "48e2442a49e5cec1079fe3ef48d37a24a45d8f7fa48af6927a4ef8bf01eed3f6"
       },
       "headers": []
     },
@@ -342,48 +342,48 @@
     "examples/showcase/public/demo-sources/composition/IncludeBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "c5ea1d918e35ebb8e4aed457c04904a0c2583ae6af9b967e3f1094076eeb8c5a",
+      "treeHash": "2db69885241cc038b9a65352c9d8700ee79c9a4a8eff842370797cb7578ed586",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "49d6a7febb3602b614a460e330e83fb3289ba8f6bfc7006b860492dadd793a3d",
-        "tokensHash": "200e3370343cbb4e393f74b709f5ce71498e905b4be5a18bbb7d236808e64238"
+        "treeHash": "d9596096c06a249408343d16755f0f82543b17c56aa72bfce5f5876ad65d718c",
+        "tokensHash": "4b9f646b1a330e4befce81407c9e8603eede51fbfbafdf076800512ec529aa50"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/composition/IncludeComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "3c715283310de6070b4264856d69f2063ef2961c719bc4a724a10faf10f983cb",
+      "treeHash": "1b0e6b369155bd1489a5187efa81d8599673cef50048731012ecc2e1c1d85037",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "461445bb3ab48c055b65e9165e70ffae57984e6360ec13dea652ee2d4f59992c",
-        "tokensHash": "145292d2d3732cd142fa26398ce2b46babe73377b4f55108d1abb3f2521e59be"
+        "treeHash": "bbc51090791068bf138971dc0d5760445901e4cf1d703640c44efc54f48c6ac0",
+        "tokensHash": "e13bb66dc0794ef8d0b5f7240e39cc4bcd183b72f63221b65d713494e8a8441f"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/composition/IncludeFirstBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "70ece99459f27f89263dc35c709b107058498df6369dd4642164b9b460d6102b",
+      "treeHash": "c73bf0d1cfeaa8f522c8ff8ed586ea6a3e1f49a57d8c5d0fb451ec9b6dc67ef9",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "f8a4b1e436124d9ff43a5256fa02b6e2d58e26f910225d33b699a680fdbec797",
-        "tokensHash": "b7a6e4be02bccceea5758e2bba7ddcddc104c1749a75d497af71619d5214946f"
+        "treeHash": "e445c45fd4349c748e73f362f3d21f4bd3955eaa6618152b779a6578f95c6264",
+        "tokensHash": "b505aec51adf458b67ed2df57bb07d4626a49655b5d96c296ce8c029d5c68305"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/composition/IncludeFirstComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "66898a7cdfa983946a4db0f526feb06f7e2a28d944783aa25e6c8840bd64318d",
+      "treeHash": "f907091ddf1ac02c4008d6f923b5ebb08a05e826ed4929e9a347ee9d76f7563b",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "d5356609faf498f49c0fa559aa61cb2f78a1b6270bff654433f0ac03df9f5417",
-        "tokensHash": "c7715d9b0732b8fe0edb5b7f9a78c12aea63d159c9ca2d154880330c440ed6a0"
+        "treeHash": "735ca05311e8251376f5270e2c74408a6b23fca718cb02e0440abc860a19c5b0",
+        "tokensHash": "5588649f986200d1c7ad5019151dedbd574585024a44eb640b30edca5a6a5f09"
       },
       "headers": []
     },
@@ -402,96 +402,96 @@
     "examples/showcase/public/demo-sources/conditionals/IfBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "ae4120eb248e68da42cd7c7cc91b4344db0e81d1e02ad857eba4c0bee33986b9",
+      "treeHash": "bb864493a363ddf8a32d96f334be4da35f73d55f000c13fd43d863d238c3663b",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "471496a9707e40f4c75afb163ff5700822d03cc65fd95a606c65c4bc89fcd226",
-        "tokensHash": "12daaaeb5bb7e97eb8d454477796a7381744d94e1ebb004a71db111f5ebb4887"
+        "treeHash": "735eff74192edf6809a0f0bc25221ff6d5dc8efa4cac9223f0629eb653cc3cb8",
+        "tokensHash": "bd9473da0a47d90d721bfd80b3dced635fc92c471c64f4194d451276a158f3eb"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/conditionals/IfComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "46deaef2a82a18d7505352be530b56a7bc4e2f51bc6a0326fd03f5547114aa9a",
+      "treeHash": "54cd105b337580bb05446c978bc5e56c2a8846fc704af0790108f0524a304cd7",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "83e14fd1addac61bb15ac28ad50f3b2541dc5ab3f96f85d1dc5b23662e86c676",
-        "tokensHash": "0e9f53225345a227004fa9b555401fbf08559f6343cc3e83b1aa03abdc06b7f3"
+        "treeHash": "3b028442bcb172d4e5d5dbe5a6a19ef7528cc75cc502700a72d19760020f0384",
+        "tokensHash": "cbcbc31c3a9b3f24d253caf736729e3f874cb6469850a20cec7c8e9a255855e5"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/conditionals/IsEmptyBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "7a1921a336167a7ca5e39d04764c1bc0ea92e14054345c83f247e5d39e26593b",
+      "treeHash": "a994e7bc5180bc40f3a3532f35ab3695aace8eeb5b3f836a97968ca857ec166a",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "76155ec31cabc567ae40dfe0cd874cd39577ea468e203e7fa93433a049726162",
-        "tokensHash": "7da9941b639d61b274d49b1b76829e7c5637b26ff0f1118ada20be7fc22c0a74"
+        "treeHash": "d7a1b6a53aef295e9ce94c7efb580a2c371ee8b0583f6dfb4379cebe8859c492",
+        "tokensHash": "070f056b7f381e012150b742c22d646e83d059c4eb4e30d662dcdb5e27d435ff"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/conditionals/IsEmptyComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "4f78cc2cb8b43114955ed1ce6f3ac274bbb47eff400b882305ca2f030cf2b07f",
+      "treeHash": "440314f9484489c8d998d57f16aa9eb9983cf63ebdd9fa2566c1f215fb6d3a59",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "e9ec80ed5f4cf21c04c95d52a81819f401190399c55829d949be3e42a1844473",
-        "tokensHash": "07621ee4b28e417c9f299c3907ba5d5c4d058cdbff0b6638585764eb912aa793"
+        "treeHash": "9d8b3a571c9661df00174d6756a719004b2e621ec0c95df0f1162f038979c956",
+        "tokensHash": "48d280020bd029dd904c501b7449f7cfaa41b6e74c568d800cae9ee3cada8dc4"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/conditionals/IsSetBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "d016453c1d906fa3b6e2da59cf50c63ca18dfe2e38568adfaff446f09679e054",
+      "treeHash": "b5b83e42267c92ae3637b4b887298b92835ea210c070863e9b6c42f1217a64dd",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "1139ebd32d7862b3b56ac1bf016b257f1b9c2101f0bd379b0618aae4700a7820",
-        "tokensHash": "6dba25af5c383214553270381a40eee7efabed68a4b575472321f4af21854f4f"
+        "treeHash": "93ed0507075d959267bde5992b1a1eaf2078f63d39bb34daa2037e36e079301c",
+        "tokensHash": "02e99321528d2665410d7b3a539aba951b4d79480fb3e4c4cd552fcadf075a4f"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/conditionals/IsSetComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "000ab3282b5f36f828c239d4587479becb1e8c9cce97db12517f7f9fa18001b4",
+      "treeHash": "42f8c193647b94db6ea56e67b3205732885ec0349d46829c6a9512a888a7b553",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "81259446a1365fd074215915af2f1b8b5c84c00346dcf17296394b9697573c54",
-        "tokensHash": "b5af35c5fb500fdfdef69922bef3086474713f32f148fb4d05f1a8ea6226c84c"
+        "treeHash": "06ea4175f71d4234e7cb0a98aa9c7d5e341fa6c7a6b10a7561166ac2a24c3e00",
+        "tokensHash": "7c9b16a4550b1abd75b88eac481da8548c21a967dbbed151abbf72511e6c94a9"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/conditionals/UnlessBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "77722b31a0c20849c9de56aaffe698e7666b8c71f64e6d97576f939620137916",
+      "treeHash": "26e43d9a6e9efa3dc5e301df7d00b46ca6bf1ad4302f8792649472fb4cd6fb7b",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "ad325520a6fad157278a3bc08b238d0a7240b12019f241138da9c6b781668fb0",
-        "tokensHash": "bc31fba3ed6756c43d6c99b93ae6358d034583c6ced60cc4e0dd2888275f75fb"
+        "treeHash": "63e4d20ed6acc514abb2d8121dab20a798440b29b39d92ccab6f7d3fabd28d20",
+        "tokensHash": "fe7b2cff3b723f57f73db3d4f681009c5f8c3407c6905b5dd20b491dc74c7c39"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/conditionals/UnlessComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "68e56ecc872ddc0bf6f02949d3b4fee93ac5b4105ad9a87c8ce97f1f629172b6",
+      "treeHash": "6fe7c3c49981ac048e5c53b159fb0e5bba069a92f3bedf39d0237cdc37ede3f8",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "88639a56b17b983b6b46c8e5605197b724b5985491678a46df2d6eefa3a3fb75",
-        "tokensHash": "f529b654df408bbc5ce6ce87b60e955c9bfae0e51f32b196fb178140a2f0d50c"
+        "treeHash": "8be17139111824318b0021d7e295393947d40fde94eeb530c8702ff02976c54d",
+        "tokensHash": "b9aacc9d7da8ec0fdda8e3130b055b58bd1c2c0e082e59807196835fd66eaf7c"
       },
       "headers": []
     },
@@ -599,12 +599,12 @@
     "examples/showcase/public/demo-sources/environment/ThemeScope.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "3638b1e6d5b9c0b3ce56772efaafe56bd9ec5153131d044d749ec88bf13eacb4",
+      "treeHash": "3f56391becb329e1a7d645f5267dd5d85ff1b272976fb006882d928d753dc7d3",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "c95a3f2384fd94d1d9be5b7a624bbb27ac75e14da62d22a1788b5edc26377ecc",
-        "tokensHash": "fb2072c74c5efdb1175ea20b283f616ad750004e1f081ed3bb86c0c9e1523736"
+        "treeHash": "410d602c9d49c79ed5dfe262f70c80d2ad3df707adc3d3d576453446fd6361a5",
+        "tokensHash": "836291c0ace2ee5bbef7076a1b6ec518026f0fc2320c2d8634627e1b1491ea19"
       },
       "headers": []
     },
@@ -654,48 +654,48 @@
     "examples/showcase/public/demo-sources/forms/FormsDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "6ece86d93478c89de873ebb79bc8b0534636795c8ec77c723dc96232c7fe6f0a",
+      "treeHash": "2f829ceba08aac21438670467cda76e0e9eeffe8538a15e0b5ceb032e00687ea",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "dcbaeb9bd791cf5ee83906903bb9fec2531edb0c112d16b5d7147c98261b764e",
-        "tokensHash": "5b15481e6022ed6728d49b4ce74b988c01cde3d1a1d1e31838607907a8fd5578"
+        "treeHash": "858ec5fed0e4e771c4d4944b0c0088888e0a0af5c1c3ff10c299991ddf860257",
+        "tokensHash": "8424c5dabb06471943df74b818177d223d503046ee851957e88cb4478dae35f9"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/helpers/HelpersDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "7dabcf7c625537031f3fb00648ab411bc6ca8ee226a8bb44d68f6a376ad73c6f",
+      "treeHash": "b0b599777dfc52cc8e2b711ffedef114742e1d346be318d3ffb837e7c82f16f4",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "a2af658b843f213f4ec9c3a022ee32a5ebf68729a3207ec568d0c6bf098e4119",
-        "tokensHash": "98f76de9176022b90abac147c2f95b7af9bcc199c9322ac964a057b06ffd8350"
+        "treeHash": "d366c693f3c44a11176366437490ff51daa2881b9bccf03257ffaa2684412135",
+        "tokensHash": "da2b6c0149698bcd09195a17a876561e451731e32da271253a68ea1b2a88303d"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/layouts/HeadBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "764e22516b706e2461c1b412e1bda10f24c02cc37581ff8e0b9b440a7ee1f985",
+      "treeHash": "c33a5908e7ac1f8a8ff8ea701d7ac37f8a8922a259ca768c429d93dcafe571f4",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "9187806a83a8f950cd6255653d27c862013f8ab971b7e348b0243452d35828c7",
-        "tokensHash": "b171a5ff901b48c5c5634a855d1c80feaf90c7090af302e9a0364be3e1d33a3f"
+        "treeHash": "b22cbfbda22bf7b5cdee910e653c84b6c4a1797dd225c391b8adba9e3eac93a4",
+        "tokensHash": "a22459862f6302417780ae1aa52e284172c9cb802a06acc2e85e28137ea8e45e"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/layouts/HeadComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "3f9c57fb12d8b3e5a8eaa641009d25930af0ac624ebcb45184e4466192c49afb",
+      "treeHash": "6b8c0a128b2a6cbfbb5ad3ee0ba4ed18b6ae9c805ba253d8306bc773411c1c12",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "3d34c425bbecb49bb1011f005e11e18541dc288a279e69a9416cee0e49cc1746",
-        "tokensHash": "ac8de3ce3ad9e5911e1ad0a69476b1682a49864feb434b59fc71dcd79a0dc485"
+        "treeHash": "5aa32965af62a2411fd8faeed0ab04ecdeb7cf54994ae1e30d36be5cafdae397",
+        "tokensHash": "8c933d5cef23934d89e633259310aa98c4938ddac29de8618a0ae67ac07a7a0b"
       },
       "headers": []
     },
@@ -750,36 +750,36 @@
     "examples/showcase/public/demo-sources/layouts/StacksBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "63002ec0500779cf91a88832fc27036b805eeddb8d7e35d0e2cf1761b6475ea4",
+      "treeHash": "0f5d77ad154f3dd1ef74b47c7b617a4e5c1ba51b5d5a9487cd34bec88aa23de8",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "8ea9d8c619ecc1dc8b2959cbc0fe022a88f33d16643e73df5055c0d40ffbbf52",
-        "tokensHash": "557c2175e5f591a38614ad2a3380faab7e774507f5244486d2c85ab3fb3172b6"
+        "treeHash": "e9c8c4771d521c80fc5ba2faa073b84f2367c6bd1d50c7b93fe6da4c46a5b81e",
+        "tokensHash": "e4155d8353cb0770c65da8a316865445a864f36438538fbbc549c67fb51d60ab"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/layouts/StacksComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "2e67612d0747edbf678ce94e2bb744b6fbe26a4c69b30368aea4f23872d9b5f6",
+      "treeHash": "5e5203e92fba79f044fa7b6c611e6652aadf9e3a7242453ac1eb65e268da4549",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "f8469e5e2fc14d0520316b411b459d04ddde40273a5e991c540dc5439fcf5959",
-        "tokensHash": "e5a4b9e8a276e6cd58e81254f9adfec59da9239e8c190d2e3a3556708618aa89"
+        "treeHash": "2e27d8052388973fb207d93e98f9130f578658be8a653deedeb8c81b612961a6",
+        "tokensHash": "fb1b55f89f9cc316fc708c8e95a90fe45d58988da3a175b7cd06d6f8cbf74e68"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/loops/EachBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "84a0da0c849cacc1d714aaaf6beecaad9208ea844ac17b58a8d982eecdfb3db6",
+      "treeHash": "0a9c1cf4f32de61e2cdbcd4a703fbf3bdb770f2856d5061a2c26fe6d77a10e79",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "99f4fc4788b15ff18bb8de8649a185489f82c87c6257e3086d9e0c6b4cea16dc",
-        "tokensHash": "a87abc44cd8c2123bd75efa73eaefb54ab2bf8d1152f6aa5e362a75d5a2c3875"
+        "treeHash": "afa49653fabd5a90c4d3760d3c9fb1c7fd2c221f791eb4b29f673ec8176a5518",
+        "tokensHash": "20788300ae6caff9afe6d775bc096fc76bf5ce78b44d5224febb5bc06a67a2cb"
       },
       "headers": [
         {
@@ -791,24 +791,24 @@
     "examples/showcase/public/demo-sources/loops/EachComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "f600b5007d901e2b6cd747dcc02da8b97eb14523b9e27112635818fa73f79c31",
+      "treeHash": "b347d3bfac16b2209c71a61b5661c1ab07cfefec8c31472256c4cc26a033a4b9",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "34c7b773f27b0a2b01b8a07166953ffd1ed0a99d3b409b6777fb3f36eb9b39be",
-        "tokensHash": "b5f61d72b434b1e4dfd0b21c2a426e33aaeaecbceec4c71900522788f6443107"
+        "treeHash": "f669f7b1500bbc87cabebf66f282127f68bc30d7d6f8b29e78c1f4e3a5d9a4e5",
+        "tokensHash": "730be53c16732c62f70c78edcd152b420688994f9a9b93432cac4d29ad09ecd3"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/loops/EachControlsBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "aed356379b8b1783d74ea7c3573c869c15de038e2d796f81a4290fbbad0963ed",
+      "treeHash": "f3107b953c95c87abffe826dd1abd1008811e92c9be4c94aad8fdf8a4e9fdcd1",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "3f52512ed1ca39c80b553226821d790343c15a991ea5a0fddc9cabe8137bf8ec",
-        "tokensHash": "5f237902f51c8a3c34e1b933cb2786eead3d7f90b99cc1adb2e0c6d579908990"
+        "treeHash": "aabc3c87a20621386a69d43b8608835dd7dcebf6bb0705edb652612eb772500b",
+        "tokensHash": "562267cb96b9145f48387e7c26273c44dc74222ddaf7c27b88ae124681c78292"
       },
       "headers": [
         {
@@ -820,24 +820,24 @@
     "examples/showcase/public/demo-sources/loops/EachControlsComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "2dfd43d3199990c81799378bd5d01214379811badc565e5a1af47c8656524729",
+      "treeHash": "acd5f3b749d9d15b201100035240e28a494a05b132c2443e1da4e201fc201d34",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "33c62c71a007fb93aa39056b1a3bf8067161428a20e9498b5d7f5db30bdf2dfa",
-        "tokensHash": "307445510035848918a88d16c0517fe1d2513c07fd44d5462f3c837c48a3f11d"
+        "treeHash": "209744e5a0c807b51e7843c688207fe61bcc6bc4c6e081cb9765889e72007895",
+        "tokensHash": "7bfa371778d52e6798d0bd51ac5552e744ddbcd23fd8bd556d1779355ec48a32"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/loops/EachRenderBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "cb68f3d75523f953129c4c8f8e6e7c3a4aceed7946ad1193e19d865f08c3be86",
+      "treeHash": "461f1777ccb75cabab5cca371607d5c537ea92916b19a9fff4e051ad409e79d8",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "02f1a3649b5c3b932c64a6c4ddcb7395b828918c3457b87da5b98fcacd2b7fc6",
-        "tokensHash": "bf571248d3df3a77baac9327599b09b3f8ffa195afabc5a61dd6e8e41a6a25da"
+        "treeHash": "dbc53f0a955ebea9aa7c16f378749ff93665928f0233bf5378417f38691a4121",
+        "tokensHash": "429fb1897d051b26ded353b371a21e109a4e4153cc9463b634a0d093beaf496c"
       },
       "headers": [
         {
@@ -849,24 +849,24 @@
     "examples/showcase/public/demo-sources/loops/EachRenderComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "9c8ad140a7e5f509668db5bac7fddfb00877293f09c75e6ab6ceabd7eaf790ab",
+      "treeHash": "731f9d5309877af423c4b620ebf55b0650eee23cddc8b01acbaa6f7ddc6015c3",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "10c070e224f647f59e4673c348c5c9bbc8089cd0b46c8460f6f2afbc0b73fdb5",
-        "tokensHash": "b68fea58b1336f3a56ba4c9cf6280ee52ae0e25d4a8196dd11c44c9989c77829"
+        "treeHash": "450375d951bde68beeecf46f5c0c17d0b8774623d66d7ae2cc7f43428285618a",
+        "tokensHash": "0295bcb18eb9b98fd82f9f475d1ef551a036b3868d57d9307cece35ac4f89665"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/loops/ForBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "eeb49b65e3cb4403f14014ef3113625623e56594272f941cd8ccc9eac7e30be5",
+      "treeHash": "965d420986e9343f136a7a4356658e6423ec61d252c5411a662f5dc0d05f33a0",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "27eecc7f3726053d6ca4660fed25985cb7170c2585bb54ba3882e4ccd591e665",
-        "tokensHash": "720375469ee2832be36f2ec33cc1cb77e4735d87383f04bcc031dd7151d51a25"
+        "treeHash": "297e376ea3a3300714578310d3c80cacd9169d7d943a7017c4308209bf36e651",
+        "tokensHash": "434019df66b63e24067354e63892cbdbdcd533e61d704659bc3ff48e58eb759b"
       },
       "headers": [
         {
@@ -882,12 +882,12 @@
     "examples/showcase/public/demo-sources/loops/ForComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "f43f3d6cc16f737bc376b309f90c1091b775719abdc0053e8fbbbe51de321e5a",
+      "treeHash": "b5d4e6fbe12fe34a0269cf671064d29d6340ccaa3aee12ba8ace3bca4be88beb",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "c81b89c297a6e65a532275a8e2a62a570cc4125678ae6425fae1529b71de0a7f",
-        "tokensHash": "f332073ca32106698fe6e64ba9b4b12c34d3429e03040ca0737340b310271c7d"
+        "treeHash": "c55bbd2a80690e158ff1677e80a07a9e42718c9af52df8960c98cb524007598b",
+        "tokensHash": "ce96cf44894251053b9ff19e45c88873666250867b28c8c3987977170eb8a0c7"
       },
       "headers": []
     },
@@ -906,12 +906,12 @@
     "examples/showcase/public/demo-sources/permissions/PermissionsDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "59348002cb09e6d9f1013f65197a25406bb332aa6a3b1e2f08d7fda3944c09f7",
+      "treeHash": "dea283a9c84f98da661b8160783ebfd58dc758a9687a9cfb74ffbfdb1ff9dce8",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "7d826e25570251bd9de4477420267dbc39d5f73c5575e93b3ed827ad9995e76c",
-        "tokensHash": "bc961cb9a04b1b0eb04be26f28a56308d69fb2c2a241b61f88cc60817ef52bfa"
+        "treeHash": "3021106165ae24212906fffa60b63b4d70193e7b4de8774d85dbcc24579eac8d",
+        "tokensHash": "8cfd5414a522d40376c00ffef025ebd2943fc501fbfbeb2f5116c9ba85c83d65"
       },
       "headers": [
         {
@@ -923,24 +923,24 @@
     "examples/showcase/public/demo-sources/render/KeepAliveBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "155250752522f5be8d250f7198a66194da6d085ee7c83f6810c8ce66fae75f0a",
+      "treeHash": "d36a063ecd20732c0fdecf3727bcda112367b62dc68aed8f67f5553e39e19722",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "6cc12b5b7b3acac85ed4783edf2bec5e1de2f5eaf9259d4b780b36c23d4ca200",
-        "tokensHash": "db3cf2ac80f502672d669e117f3affb9d63cbef0b1d13c4dade4bd7b8f59dfec"
+        "treeHash": "b425bb0e7e25fef947aca9b8cc57ea2b8a6e61c22c43eb1b7b1214a45d25e29e",
+        "tokensHash": "a6c5c048db467b9a2acbcafcd51c853eb005d44cc3b7e7fff6ae18efc351eba5"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/render/KeepAliveComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "9711db06c151d41f993c8f9e21a754e046be1b28d5ac604a75eefeaf92b753db",
+      "treeHash": "2eca02411bdc73d015336ac276ccfd94be63ed2a09100821c4ad80d9793d2822",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "ee1608985ca9ab5fe326604e67911de5df4edd5f49ff3971d2ccb5acf501eddf",
-        "tokensHash": "a86cc4b999024e06e5177ac86f1468adc468b67014821a530b01ac95b481e672"
+        "treeHash": "49a5cb517ede92b30cc79ff520af11d7bf0330d425a0b7ac00b21ac2ba997979",
+        "tokensHash": "3c68dd798a05ddcacba988173b4443d28f7389348e19d92d07549157af5e248e"
       },
       "headers": []
     },
@@ -971,24 +971,24 @@
     "examples/showcase/public/demo-sources/render/MemoBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "487ac48f554ef0e4d05ba091aa59cc92ce0713b1f1884950758016dd8cbd2f72",
+      "treeHash": "ac128b67038285a188b9d08c93e674f3219c65e462c0bc04df4da3090b4916b5",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "4d9e6d806895f4ccdb04cd953f4dc83a62c3281088c34a5715f583486606ed7e",
-        "tokensHash": "aadcf8b60316fdc8b27bdf0ecabbac599689655b0a6bf8a4edac315bfc7ee763"
+        "treeHash": "284e880c0b97c57f97edc24d71a7d79608845c0ade358bfffe023c7485961738",
+        "tokensHash": "2f3e53c69103e6150ae4332b94dd356ac99745d0a5d6c437bf3c9a62cca1a309"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/render/MemoComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "6a47a68b14ae2593c9339cdda5768ff8cb0fb9067d24dea89afda99c5e700804",
+      "treeHash": "9b02e25b9b03b15d4e1d7711091bf196d24a946cf8e3c9de8bb4fd40a2130947",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "850af6583716761bb7e3f4c3d380da0f4d6daa4cdf4d65f5d6f2342b17a0a3aa",
-        "tokensHash": "bf0a82142de2e5b7bd78d8d85e11f45378826c7c933e928e4ed0d1e5882644e2"
+        "treeHash": "7dcc94e1b9d43c6243dd3408056a9fa3a95fc52029a69257f19e45559d68aaa4",
+        "tokensHash": "0bc54b556eb6cf57f1feb437473f0c7a3ee82cf76e6e4a001ba201b0ca57e666"
       },
       "headers": []
     },
@@ -1045,12 +1045,12 @@
     "examples/showcase/public/demo-sources/router/RouterDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "2a1b571159182ca277192814c493d9d2a4eb0bb7d13701df02845c1b4cae8d39",
+      "treeHash": "7bdfc2c300839d957cd0fb9da5fb0ab34954a633a0ac957bccfa8efd5dddb590",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "8a855a09c867054985be51b071e109c358d5f19b75b795de7745e2e7f4d4a8d7",
-        "tokensHash": "02b9ea1386168a5d8f15b016f8dca006a18817ad58b622e73b6960fdbba59871"
+        "treeHash": "b57c6b122c7ec0e286f9bb8d22edd1d2f9f701e22c51f66b6c50f9e70bd4d45a",
+        "tokensHash": "72a3a5aef366c8797d416bf1f81a7ce8a355041abe989bd81c29b194568c075e"
       },
       "headers": []
     },
@@ -1119,24 +1119,24 @@
     "examples/showcase/public/demo-sources/signals/SignalsDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "8a96ee87201c37b16b79667f84e3e6dae9cf7ee12a68f128484e217b9cd9867b",
+      "treeHash": "defced2c8c77ef0673450ec7a401a5c93bd481a9e3e4f28b50d7af14c850938b",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "94e751b391deaa7bb0389b45e19407ee1eb345a9b365fa1c702135237df3a07f",
-        "tokensHash": "a05f0dd55862decee77b44df5edbf27399b8f6e139855527690e1a03416220d2"
+        "treeHash": "47f365c0694dc6900a14dcd8be04956b2c9ed5f6c4c514df7d41fd1daf8d8161",
+        "tokensHash": "beab3c6e8fda0da70851eeb8eb701397fdc4c33002445aa2e96bae1e26cab5a4"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/start/CounterDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "061df8a03139b6294d07fb95eb88ed1c0650d3ad1d544b7370db1442f8833217",
+      "treeHash": "436bce00e42266139e22d5c20977743719cbc9c7aab57bdcec95a2be54558b6b",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "5312515784e32c9ccd67d41262640836ae75c147fb7738a3434b8fbb47cff308",
-        "tokensHash": "383f792f113ca59528fed9bceead9e7402f20d31b4b0923e47b9287647f54834"
+        "treeHash": "be3e7a8207944ae134820670241185da619c455cbdccf3b35fdf36b42ce41566",
+        "tokensHash": "7ff2903f705f56fe92cb1acc4a09e7119aba1bbc0b668c4be38bcb63a752da43"
       },
       "headers": []
     },
@@ -1155,12 +1155,12 @@
     "examples/showcase/public/demo-sources/switch/SwitchBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "513181452054e564a04b967c10325f778174fd8be2cf85658cb1086d450c3c75",
+      "treeHash": "def98a832385c8d8864c6ab6a5ca21dd16eb5ab68bde6eb5269a3366bf8850c7",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "31a2482ca2e2ce12b1f0f00694c86c647c418c47400983a1120a30335c9f88b0",
-        "tokensHash": "2fbd88edf138446376fc407a00e04f7e911e2c2be345d4f97f852481b9e6025d"
+        "treeHash": "8913b95fd2a781185af21e31abb00a50d68a1199fb3712bef65ec8c3e8eb190f",
+        "tokensHash": "20a32a673ec771386b8127a5d3016be1b6b84c933f3fd64b4e5efd9752c1fc10"
       },
       "headers": [
         {
@@ -1192,24 +1192,24 @@
     "examples/showcase/public/demo-sources/switch/SwitchComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "0ca4887b2f8f94ad0a1267a832cdf2ad3d0e562549ecf67fa7fffc0f2fb5c24c",
+      "treeHash": "f35801337fab618a4157e0b4262d55e9a6a546053989ffc00e9383fceb6aa588",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "bbafd9efbcef92f816b963a88aaec1a54db372887e6d75c9fdb82228b938fb4b",
-        "tokensHash": "e3a7f399455431631fdf8828e840b951dad034bd7f791d292ca5ca0778f06e1f"
+        "treeHash": "9865e743c4c9b11442173e069eada6d59d978737b211e291f35f7fbaf3d6e1e6",
+        "tokensHash": "249acd8a18fb275597b02ac83d53e3ceef4e716690e7cdf11c4c51ce03a4ac29"
       },
       "headers": []
     },
     "examples/showcase/public/demo-sources/sync/TaskListDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "b21033b4d04cce350a4dc9fb824c8094272f120ebefba61d042f5c07af7a4320",
+      "treeHash": "8d2f566ccc519140aa611c661fb4f6d7332adfcf73868874fd4587566b62e039",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "d724ef3f2d5c3283a1876b8d420bd079a31d1d9d7c5c814c7068fd1b28965353",
-        "tokensHash": "a7c7d1ba82e7e81e99be3ee66d963e9f12ee8ff565423427f7802cd10017d75a"
+        "treeHash": "91b5494e4e866481d8faa9068d48e89b021e725dfd13a2fa1b63a64da92e7ac1",
+        "tokensHash": "74d4f9432fa4121f67a54254a3c0d8e698607bf474721bdaaf2267b44aae62c3"
       },
       "headers": [
         {
@@ -1233,180 +1233,180 @@
     "examples/showcase/src/components/demos/async/AwaitBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "abaffd19a1364a8046daabdfe2cf97daf42e721ffc2f46baf2b68d7a60e850f7",
+      "treeHash": "a69549aed08a55d3e7c5231da35fef53755aa32b19f227cce7e0b3a088a2f1d7",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "de52d243347454114dd03099d3307df1296d68b113aae1e8490c9fb0fa15998a",
-        "tokensHash": "b337c599cb43bb61e93f2e50558c4fd7eac3a20ead9e2ee4f8eae96caecb8caf"
+        "treeHash": "cc8786a0330a2d3c77d56ecc2bb370463425ac6d2ab12c9c60a9e1adc44afac9",
+        "tokensHash": "86657e6a9f6ec05b2264b35ed5134071cfe3a939cd20fc67f0c3260529cc0d7d"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/async/AwaitComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "6809a608a2cea3dfafd31a5580a92ba3777b5b5b2c7ed7d3e308c587949a1982",
+      "treeHash": "434c76aa88287ebd3d06950dd3fe81604fb00a3898dc4e816ce7b51486efd3be",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "22b4a8fb5a80e15309db5e6ebf64256a8c6635fb38d92fd15e2682bd8b352f9c",
-        "tokensHash": "4c1d6672a48a5fdcad5f08c4d7b861af7af408ae47546ef10b53e11ebbb3e6a4"
+        "treeHash": "672401d4bcddf3e9882d049a1659796b6039adcea331f23f2c14b847b6ff3ebc",
+        "tokensHash": "383f3f211d6656e02440512fca02367ca2a035da12e5d5ab5814ee960bad3aa0"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/attributes/ClassStyleDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "d2099e8ec890ed362458b7bcd276fba98a5e77ad987dd9480a166bf4599180a0",
+      "treeHash": "7d47c0ba27336500e8e0578563d865b9bb5704a90a723407c4d52203cab5f97d",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "4c5e0636c4a90c8f373addb1b69e7019e0cacf4251aa3cb7a17a322e493a96a1",
-        "tokensHash": "b3365e91371ab8ec77a00b3de394403515cb6d9eef367120abed69d890f94220"
+        "treeHash": "354f95bee67903f6a5764a187f944b3587ccc4a7c7ee8f7e683702ef661897aa",
+        "tokensHash": "e75303a3016ab8c20044b163500683fe28f0033d3da4bb37e51f2e6f6bfba1ea"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/attributes/ConditionalAttributesDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "f2582af940e8896b6562e9f61106409fe2a5526e452afa395c4fa5b22bdd6ffd",
+      "treeHash": "95d0d7395177a7861ad96f4284c10898e70c48fc15f46d329417c68aa1032f08",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "b1bfb02045867cba7ddf234e30299374ab9986151c9ca14f14b2026839bc34c0",
-        "tokensHash": "cbae218f5c49b3197be79ef69c6820813938c5e2f9b3ebce57dd8e0e1138670b"
+        "treeHash": "72523472c69ab0b70564c1bbeccd67189ce1871ba50e22392c1c8caac9b18250",
+        "tokensHash": "c11f01a02d6f0eb1e8fbd3fe1ede2ae0e052066835c82842360f0c4d47c0a901"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/attributes/ConditionalEventsDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "0a4eba6641fb5458e1c5fbe5a489087107803cd4051ac39f9c6147fea091db97",
+      "treeHash": "971991cd099d1c2aef37bee5181bfdcf49f9042b31cef6a28bae51d9225295ab",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "c08db685d757f325d88d62738915c2b555b95f6463589c991a42d4367ca619a4",
-        "tokensHash": "fa5c83cefe850831eb38696e432e0ad45c14c6cad27f8f16cca9916df04fec66"
+        "treeHash": "26b5209d8900a25a4440d0d17ce96c377fa4a904efea85f26d4123f18332634d",
+        "tokensHash": "7358077e3c1e39a61b35cf6cbd9ad939fa1f6806ac474ddc0e9dcbd37fc60dc8"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/auth/AuthBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "2f30ae72c3255075fcd2910708eb7a67b51fdb633f150abdabea4e4bae55d2d8",
+      "treeHash": "8f8bde96fc3dc72d70533a2aac5509b2e7ba791f95832c12bb0e64c87d2f2b9b",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "c569a1b215c467d417f7daa0f0b1ecedaca1c3ef050f61dca669f84673458110",
-        "tokensHash": "d3c726adbe7cd2b361cf9abe4e359b07ee5bea9f32e1ac22707e72c4c8b89feb"
+        "treeHash": "815653f8806435641a957d9e3167f98dcea648fb8fa4c1e667943fcb6c5ca4ac",
+        "tokensHash": "d25e7d6b12f2954cc3fad79a301adf054eb5b8938002685e1b580c0582cfaaa5"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/auth/AuthComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "e7dcc7281e23f5837162ffadbef6b57f24c53cc9199e8e79442f2e89838138f8",
+      "treeHash": "84d648765c5495b4730b39a8f8cef48d045ddee6379c77a387ee8c6229ac9488",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "a3bd71dd226a61cf7ff3bc7ea16b0310c1d014d6a0ecaac8f5f75023ddbf6bad",
-        "tokensHash": "27a4af1caf385d68ad023bfbe2e560d953c467169d535cd1e12eeef1be61578b"
+        "treeHash": "a2d15d2ecdaeaae8fa122723986311a7dfad6e6148e7386c7b738ae10050c259",
+        "tokensHash": "d06280e6c80314f7e4683e46a819afc44a91597ad66c42600bf73dfbe3d049a7"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/auth/GuestBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "4b1a17bddad4de99ba9868d5ee59b01e72eb2d8e70765401be5ce8b46539c8ed",
+      "treeHash": "db125a5b142d7c402bf2fd099d04ba67ff71181e01d77be9002625975d645f93",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "46a8a77910e42382bb7aeac2e7009730d2c4db3c90dad98edb27ad23f44fbb8b",
-        "tokensHash": "28443c9c5c820b8d18377df31924b7be030da7a43a797e9d9a98226ceaa3275a"
+        "treeHash": "a8bc9a7e14c5b62284b255957c8488fc33d500575f18ad8c00821dcae157c2b0",
+        "tokensHash": "71ea81b19f7c94120a26b127e09708e737304b2537637c82a9d516b9f0bc370a"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/auth/GuestComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "3cc8cda699b48fdaa6d9c003def617ceb6e6ea68455814970580defb70727e46",
+      "treeHash": "adb07407007fd3183c50859e2d191c6b761faceeee4f7f716d4760a4c714b336",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "7db83b10d16b55bba2ac5da92eda5db61113043be7da35d10e0b41ff5f1087c8",
-        "tokensHash": "a45be2a7bfa4929a84d86b0892be0839327a1a0885fd4eec2a800069d3bc34ee"
+        "treeHash": "b4ead498d4a715856648ac5b620ae46e3a371c78c7100b6a6201fb909965c731",
+        "tokensHash": "7987d45c7932ce36f18ca1c19541f259306ee2f6e55cd9e9acefeebca297c906"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/authorization/CanAnyBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "4d160ab312f4776ec82b3c2ec9e2768f24d093c41ef3886b960529e28fb32b96",
+      "treeHash": "38a6f2cf6ecef54362a88f1d640cc1c1eb90245f7d0d774098a2f737e71fa5d9",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "dc67185db4c9614be5637de904941401a162abc519ecf00edb227d08b81fd2c7",
-        "tokensHash": "f1c5693ced01e9f22b94490daaa416cb6fa3d1028ff2ee3f0a33f47cc3d720e4"
+        "treeHash": "1589d2b54c600a3d36b314b41baecaf5d1e9bfcb403e2c7c16c75738bbba0927",
+        "tokensHash": "2d9c3af962c3b456066dddffacc0331d2ef3f47b6a7cb05279a7b5e5f18bda37"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/authorization/CanAnyComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "83ce86116619167ff4777521a33fcbca8e7d94ae176069a6f51782811c95fb4a",
+      "treeHash": "f57079ad518445a18caee5adc8d5a0d2289265205d8b712796723257191ce18e",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "c5ff74a1cf0af7c087cb9adcef6ae3e704c8dc5f7b0a9b19a71cf07c61b06c99",
-        "tokensHash": "d046219990bc88b0f6e9d1b8a3aa8051a8fbbd0912e4a68d0fb523250e8b51fa"
+        "treeHash": "2d4ac556a2010041aa0b47fd33ac9e46b790ec2dbb180095b7f699d52f197965",
+        "tokensHash": "17a20a819abc5f1e814e206aea02cc7ceeed691f32bdd15b9fdb2f76a072e7ec"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/authorization/CanBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "76d22213a99c79bad5b7c2cdb4405f9ce56af5c8797341d92ff36094ffafe8fe",
+      "treeHash": "941925ac14dca8d121bc80dfeaeeb5f571dfdb98b0cb0db3344ef990c3b73c9b",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "4c321b22b9433ae9b35285cd893d26a618302a1889bf26233b30e0f5ff42b34c",
-        "tokensHash": "f1c5693ced01e9f22b94490daaa416cb6fa3d1028ff2ee3f0a33f47cc3d720e4"
+        "treeHash": "c1d9c47aaac988b004aa4357c5518b11354d2dccfc455dae08c16cc77860f72c",
+        "tokensHash": "2d9c3af962c3b456066dddffacc0331d2ef3f47b6a7cb05279a7b5e5f18bda37"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/authorization/CanComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "7fdf452ea62357f7aafadc2b6663dbb9be31dd3b1e0b36493b65ca3c9ad7ed56",
+      "treeHash": "a9a44e39a09175a8f2b9442ae3651f658cf16f6a981edf086dfda24b089b65b9",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "6931c240920fd3b74a60ceb569d3891038ea99ecd5cc5db523cc2ab75412e1fd",
-        "tokensHash": "906cbc3cd4882316594a67063865d40cb31045ea87cc8cf3e586c43793be293d"
+        "treeHash": "82c417f687ac26f69f26f0691b5510f443c46497df1e0645e21d6dff67522e62",
+        "tokensHash": "1d1bc17d4dc790045f88c284539707c8b45af7a398592c4325f60f7c685e33a5"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/authorization/CannotBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "da39c4072bc4660f5ed2f0d1eecf280ed61dd71980780019f0519fed90240dc3",
+      "treeHash": "c1a3b661c8e0f13238f6329e77af0694c3c5c3f922b4c9e1ec7f6885e7c44742",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "115fa3ebc4f44e4ab231aa6d5121c8882f6dbca3327be808a9939f943ff4c566",
-        "tokensHash": "a92957b787279cd8c44494ff7409962d4562fd68b31217321f2d60a079f020b2"
+        "treeHash": "201a9c668f0669b86a769a4a78ed70422becab140c4172357b80664cfe9afdc6",
+        "tokensHash": "0c8443c03aad0106277ac7e5d146f905872aa1a6f529be0b1b10c4550df13443"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/authorization/CannotComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "83cb27dc240af833702b5647db2ead7b48d77f97d1cf86ce03c247fb4e33b373",
+      "treeHash": "f7e0dc60fcdfaeee50e3b3046014d7e8e25acd31df1694dad80c6b3f39b306f4",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "b2a5c630a3b9cd025e334d5713656e0693b27255855688dd253d0cc992c7ca88",
-        "tokensHash": "5d28d94c169085c8df10a5ca62cf55f4bb3d71f0a9472b1c66ffb865addd2b47"
+        "treeHash": "2c7515337df1bd829b42e1005458f5d05154596ce4e8a1c64a4541f8b388c99e",
+        "tokensHash": "b183bbb00081cc39bb12a01d927a72c4fa9312395100a5be9b3dfb6dba2432c4"
       },
       "headers": []
     },
@@ -1425,12 +1425,12 @@
     "examples/showcase/src/components/demos/components/ProfileCardDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "1e576c8b28ec71c5b1a95f70171fd33182f59f7acec6512bde6d0aa93a235d3e",
+      "treeHash": "a68b0e7d9fbea8d12a4b59375446abb0a5813a3b447fa39bbc4f770f0f2e9b83",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "61510ee3f9181a5dcef3390a58c9375a65d1d3c1dc36da0ca8cd4b5981f8f357",
-        "tokensHash": "ddfdda355db4110312518850826278415c8a4467353a623799459509a0ebd067"
+        "treeHash": "eaeeb796b4efef5495a8d595951df165f6ccdc8cdb836147cf490c05f49613e9",
+        "tokensHash": "48e2442a49e5cec1079fe3ef48d37a24a45d8f7fa48af6927a4ef8bf01eed3f6"
       },
       "headers": []
     },
@@ -1449,48 +1449,48 @@
     "examples/showcase/src/components/demos/composition/IncludeBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "35bf2fc2c6d53c5dcf7b22639eb8fdae49d7410ec734fc400a72fe8b58658479",
+      "treeHash": "b73d9d2c5560b4f26a8e71df0ff3b46107a920ef429f4a7b5b9246e8ede57be6",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "c79e6c2e6713bb49c262a50a85cac8edeb3790ea14ddbfffd03d9e8fc7b5181f",
-        "tokensHash": "200e3370343cbb4e393f74b709f5ce71498e905b4be5a18bbb7d236808e64238"
+        "treeHash": "1a699dfdaecbe520d9fe3d220a3506d99b72eb83872e1011f83e868d866440e2",
+        "tokensHash": "4b9f646b1a330e4befce81407c9e8603eede51fbfbafdf076800512ec529aa50"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/composition/IncludeComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "9fb4d7164082312546a96c7754f94efb3d4a8152cceb492c1680f5fe02e3ce4a",
+      "treeHash": "9dbbc1896f753110fea36517134ff277f1ceedf28999004363e53f463d3f47d3",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "199d7df77c633949bfb7611408c83e099d17f15367201286d9816f7555d17b9d",
-        "tokensHash": "145292d2d3732cd142fa26398ce2b46babe73377b4f55108d1abb3f2521e59be"
+        "treeHash": "42adb1e8f15532e7aa4fa3f0b4b28e54e0103972f1b6a247c97865edbc180370",
+        "tokensHash": "e13bb66dc0794ef8d0b5f7240e39cc4bcd183b72f63221b65d713494e8a8441f"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/composition/IncludeFirstBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "308cd4280c14afb0e21fa172b3e1a04aa554b9f590b6be058b49f22299f0f539",
+      "treeHash": "22a3da626fa0cfb6f2ae43053ccf3dcaf00fa6bc61bbd5f749967dbba67af8e3",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "1f80b1c021228041667fc6a8de7e67265366d58c2e3d7269cfd289a87c846544",
-        "tokensHash": "b7a6e4be02bccceea5758e2bba7ddcddc104c1749a75d497af71619d5214946f"
+        "treeHash": "1646ba680d6d1128db727c886b993e78a874538306f5ba9360887743b90d2bb0",
+        "tokensHash": "b505aec51adf458b67ed2df57bb07d4626a49655b5d96c296ce8c029d5c68305"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/composition/IncludeFirstComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "77f20a53c12ce3f3f46f7aa59bba7dcf762779a1952f3b622d72b1b74b44a718",
+      "treeHash": "b82e3a094eb8a4518ccff05facd8a37e4e8dea52d8859049b5243f6b9c221b89",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "c1aec7e95e6b70437f43d3e12bd0a8f25d359328e9cce8897ede7ec8e38b6778",
-        "tokensHash": "c7715d9b0732b8fe0edb5b7f9a78c12aea63d159c9ca2d154880330c440ed6a0"
+        "treeHash": "45e68494b6fd684d62af53c9e82a04d115c85e8665f18924edd6a2d34e9cfe42",
+        "tokensHash": "5588649f986200d1c7ad5019151dedbd574585024a44eb640b30edca5a6a5f09"
       },
       "headers": []
     },
@@ -1509,96 +1509,96 @@
     "examples/showcase/src/components/demos/conditionals/IfBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "224fea0707939e814cdaaaa1fa8362f3a96a46e1d37980c11703e501df0ccf75",
+      "treeHash": "4572396a1b6039f057607361aaeb05bdb1844d81b7ed1406f61ac567f9319aa5",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "65f3f0fc15c4575e4b1d5f606a00e65eaa959bb04206425c21cb1f730ee496f4",
-        "tokensHash": "12daaaeb5bb7e97eb8d454477796a7381744d94e1ebb004a71db111f5ebb4887"
+        "treeHash": "c74d3dcb6b233ad5ba2e93df2b9bcbed5f4b0315ec0fa0fbfe523331c513a2cb",
+        "tokensHash": "bd9473da0a47d90d721bfd80b3dced635fc92c471c64f4194d451276a158f3eb"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/conditionals/IfComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "6bef8dc708c52a7c0dc415b16b5a7bc81046c53d18e94bde571ecee90c2880f6",
+      "treeHash": "9ce97b9e3f16ab94c858e5e3fa16b0ae6e59544790e17c20e9c5afc638b8644e",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "5ed4086e5690cced4c78ea73ace2fe8da26bef5b17ca57f9c40bd6927f0cfa7b",
-        "tokensHash": "0e9f53225345a227004fa9b555401fbf08559f6343cc3e83b1aa03abdc06b7f3"
+        "treeHash": "79a11c2f850c849e20c318907bc2643023bda2a089e618c075921f7522df9b8e",
+        "tokensHash": "cbcbc31c3a9b3f24d253caf736729e3f874cb6469850a20cec7c8e9a255855e5"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/conditionals/IsEmptyBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "dde5a27a072b7ff938386a52e59992d131e6e2e5c5d4ae23a66ebbb0760f1acf",
+      "treeHash": "c492b3a75d477d6f2d6c26d504a8dc85dc1b45eb8f94bc80d8e224069b50d665",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "71edb1c47ebc50769556e79fc3224d4db9005e58d47da6217c280419b1642dd0",
-        "tokensHash": "7da9941b639d61b274d49b1b76829e7c5637b26ff0f1118ada20be7fc22c0a74"
+        "treeHash": "40ba8a0c5b374a524c3051c2569ce9cd053a8950888a9ce5285bd6a53bdc26af",
+        "tokensHash": "070f056b7f381e012150b742c22d646e83d059c4eb4e30d662dcdb5e27d435ff"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/conditionals/IsEmptyComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "d5d2148c7882d4057f075b6defb15cd98ee619a14ed83f8fa4556c7691ecab27",
+      "treeHash": "c2c3e869da5a7f62d395d5ea3d86c387891a605ce8daea34003b911da447a786",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "d8e3c52b2cdadc3c3e9569d2f470ba7d9b07c0f96c741bf52166f94d51b2e969",
-        "tokensHash": "07621ee4b28e417c9f299c3907ba5d5c4d058cdbff0b6638585764eb912aa793"
+        "treeHash": "0ace91bd18c39bee39dcfde689a200b80559bb78c869cd964dd31a12fc8fc250",
+        "tokensHash": "48d280020bd029dd904c501b7449f7cfaa41b6e74c568d800cae9ee3cada8dc4"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/conditionals/IsSetBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "b93e64fb2f92a1714eefca12165114ec94cee02ab2b063c6ac0b0f4a29844583",
+      "treeHash": "459bc8dc30aef613c982c6af674eafb208afef6abb18a2dba9132b9a086dc7c3",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "204bc5213d4faa33121e09f92db976cd04cac2c8d538a5b786b13cb6e491cec8",
-        "tokensHash": "6dba25af5c383214553270381a40eee7efabed68a4b575472321f4af21854f4f"
+        "treeHash": "5d1cad35de5d7e668b224d4c09369051c1505a2fd492771dcda819240f13f53b",
+        "tokensHash": "02e99321528d2665410d7b3a539aba951b4d79480fb3e4c4cd552fcadf075a4f"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/conditionals/IsSetComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "fe3cc58877d4c01b66ead9eccda1c8f1c6ec6384a9ee7d858a872f221de6b0f4",
+      "treeHash": "9e5f2857db8f516809f71e731552a079eb8336e5d132e932e9d4e9b0449b252c",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "328d553912584995a1878e7552d09aac82ce81f03df5df29ea4dffc92e6aa5df",
-        "tokensHash": "b5af35c5fb500fdfdef69922bef3086474713f32f148fb4d05f1a8ea6226c84c"
+        "treeHash": "30b2d20fd2e4dd5bad4d27e6d6f4d3a5868bdd703551168fbe5d1af1a8395ba4",
+        "tokensHash": "7c9b16a4550b1abd75b88eac481da8548c21a967dbbed151abbf72511e6c94a9"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/conditionals/UnlessBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "56d772b9aea1bdf1a5cea6afdc50de4d1611c17ceb181c9a595142d393230c8f",
+      "treeHash": "e2333d59143b912e4584c8ef9c2b34cd61e0e03d555c7b821c90af0ff4b37d78",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "1f1c747525fe7ea1b1c5c2862609fba8faf83fcd75170c475b8f603519583b97",
-        "tokensHash": "bc31fba3ed6756c43d6c99b93ae6358d034583c6ced60cc4e0dd2888275f75fb"
+        "treeHash": "3ce68e17734c0ca7eda401732935f8884d8a9b636019f365e920d8cc5c92cb87",
+        "tokensHash": "fe7b2cff3b723f57f73db3d4f681009c5f8c3407c6905b5dd20b491dc74c7c39"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/conditionals/UnlessComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "678eed8c401b2bfe161c073d2ca0013012f75e19c60b8d1fc44f223f5a4d6d70",
+      "treeHash": "6496f5717a377cbd41deae8618c2e1bcce62e81221f34beb30b941c3b99dade3",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "3e05395c7415151f44c7d3e2b604f663bdbc4de042677f1a5973621014ce0637",
-        "tokensHash": "f529b654df408bbc5ce6ce87b60e955c9bfae0e51f32b196fb178140a2f0d50c"
+        "treeHash": "77de008986669bfb48d5810e7e528806de3bfcad47d1427dcedd686146dff44c",
+        "tokensHash": "b9aacc9d7da8ec0fdda8e3130b055b58bd1c2c0e082e59807196835fd66eaf7c"
       },
       "headers": []
     },
@@ -1706,12 +1706,12 @@
     "examples/showcase/src/components/demos/environment/ThemeScope.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "0abed18369ae5195039aa52417064cb64fae97eeb21727dad6bc0f999f72d21e",
+      "treeHash": "e48abf807526a1ace4ecdb077e2d7c93035fd6742a4a58396c6d465c6c81331e",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "7bfa788aae273eef86efba20df277163f051cf389fc1d7a7a4de4a160ab92bc7",
-        "tokensHash": "fb2072c74c5efdb1175ea20b283f616ad750004e1f081ed3bb86c0c9e1523736"
+        "treeHash": "f780617eacec6be4927366ed8ecd84fa2ff39c39462942af9185f31a02be7635",
+        "tokensHash": "836291c0ace2ee5bbef7076a1b6ec518026f0fc2320c2d8634627e1b1491ea19"
       },
       "headers": []
     },
@@ -1761,48 +1761,48 @@
     "examples/showcase/src/components/demos/forms/FormsDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "58bcd6ed5159674688c1612080be3361df16fb749dbfa67a46892d40e4cc7c6c",
+      "treeHash": "f313d4ac03fc1ed052eebbd763192caa8c15cf0057364d5ec8c58bd98c48df6f",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "df1706a4a8798b25a30f6623a533ba00b651aa4af1d446187269f3c274b46d77",
-        "tokensHash": "5b15481e6022ed6728d49b4ce74b988c01cde3d1a1d1e31838607907a8fd5578"
+        "treeHash": "d8f9e464dcb4399a4862552e09b12650443d2f3d92d0ef2b506f07bb1b851d32",
+        "tokensHash": "8424c5dabb06471943df74b818177d223d503046ee851957e88cb4478dae35f9"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/helpers/HelpersDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "aec2f483abaf4ab4798a23842430dbf0aec9ff57ead879873baede4829bbd1d3",
+      "treeHash": "5b7a7153936e48f26532e2e0bd4c3ab3d85f332cacba94b8899314c086631c4d",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "e54d88c9c240ece9d89b7a213508cf7dfa55f5b534044bdf73cadcac9758eede",
-        "tokensHash": "98f76de9176022b90abac147c2f95b7af9bcc199c9322ac964a057b06ffd8350"
+        "treeHash": "6a2aa35e8ab2e18ed68a44e787e37b518ce16316fed6bf35c3b037df35ef5f27",
+        "tokensHash": "da2b6c0149698bcd09195a17a876561e451731e32da271253a68ea1b2a88303d"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/layouts/HeadBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "455a8793378a4500abebe4cd20a4ed5ea448c93d1e6acebb2dd9a569ed6ed91b",
+      "treeHash": "9572a7be8eec0221a8fa0c1e706ff9f9584564aee4aa956f73a45c98f3bbeea7",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "f20e34a150d4885be63a8596bde2bf59b2a64485c16c586eddeaee21196fe2a1",
-        "tokensHash": "b171a5ff901b48c5c5634a855d1c80feaf90c7090af302e9a0364be3e1d33a3f"
+        "treeHash": "d3d04ed9f9b742cc5e135938e3a8a4f062db08a39764c7de42cb56f24c49babd",
+        "tokensHash": "a22459862f6302417780ae1aa52e284172c9cb802a06acc2e85e28137ea8e45e"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/layouts/HeadComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "8284ebfe05af9861edf95da43166c7abd4c0b0bbb10bfaff4c086de62687e8e2",
+      "treeHash": "94a8223523b89636e541a26020f3373f695b835995a32a5fcfd9bdbef95b3b29",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "9b72e43a345310439aa523317c6d0597f158dbb1015ba037234c920b2131ada0",
-        "tokensHash": "ac8de3ce3ad9e5911e1ad0a69476b1682a49864feb434b59fc71dcd79a0dc485"
+        "treeHash": "7f6995a9330ed4b6d58e856114631ea148abf39b61e30d14b3fb1625995f2641",
+        "tokensHash": "8c933d5cef23934d89e633259310aa98c4938ddac29de8618a0ae67ac07a7a0b"
       },
       "headers": []
     },
@@ -1857,36 +1857,36 @@
     "examples/showcase/src/components/demos/layouts/StacksBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "c337773a3f9c929a8b61212432a15cc69942a687ae6a3d895fce5b23dd88fc4e",
+      "treeHash": "c13aeb22ee2d2a3ca7fee50edeb36aed7d1d9588d7dacf66f5b579603d19c8a3",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "95c409bbb4b419da8e42efe20208005de9d674afed852e09499296668c0cd2c0",
-        "tokensHash": "557c2175e5f591a38614ad2a3380faab7e774507f5244486d2c85ab3fb3172b6"
+        "treeHash": "1f781db845c7f8872cc7b21423c3bc5d995b7aa9a2f2344d27cfe34c9be14c64",
+        "tokensHash": "e4155d8353cb0770c65da8a316865445a864f36438538fbbc549c67fb51d60ab"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/layouts/StacksComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "1c4909f8e8ecee3703765e6aa5a4f3c99f04482e519b3a2a3fabfbec7480a54d",
+      "treeHash": "de7753601b840690fe1f0cdc1b1d3cd929b2105db53cf16c439213b5ee313aee",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "ed593cacb7fff74ef456c1f404bda0a740b3cf9c7a24fdd1fe4ae04c4d697545",
-        "tokensHash": "e5a4b9e8a276e6cd58e81254f9adfec59da9239e8c190d2e3a3556708618aa89"
+        "treeHash": "5f6b47b9b21c6ed7c61c3db2c0a83fc0703421c04e3711893c929b119a6c4a14",
+        "tokensHash": "fb1b55f89f9cc316fc708c8e95a90fe45d58988da3a175b7cd06d6f8cbf74e68"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/loops/EachBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "034c60e5eca59ae18e6efa422f0e4f297515db1ec80d55d9c1b8f62c4022623b",
+      "treeHash": "c605eb680e29f29654448dfe5edb5e1381dad21bcf22c40704de6ece18fb72fb",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "87a9a5d1e9d2d73491a5886eb7e0c2df99e98ec5c87616d917ae0a669aa34d7f",
-        "tokensHash": "a87abc44cd8c2123bd75efa73eaefb54ab2bf8d1152f6aa5e362a75d5a2c3875"
+        "treeHash": "e8d00756f2acbb461da0af56fa4bea97a9b865412060e53278f24e3c8ccd8724",
+        "tokensHash": "20788300ae6caff9afe6d775bc096fc76bf5ce78b44d5224febb5bc06a67a2cb"
       },
       "headers": [
         {
@@ -1898,24 +1898,24 @@
     "examples/showcase/src/components/demos/loops/EachComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "16404195c8ced96ee35c0fba736171a580d55aa2ed8c75b0de75a83c88f20485",
+      "treeHash": "d9dc6c0a7e18ca76b94d502f5ad6fb095b76b2ccb798b5bdda7df429b6f7a5b6",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "355a42377d97973c0103879360a05519d2064aaf83a251cbc59b4ec67c7ade1a",
-        "tokensHash": "b5f61d72b434b1e4dfd0b21c2a426e33aaeaecbceec4c71900522788f6443107"
+        "treeHash": "211c5cb4f8c5e5298b1bc9e76b90d78df72086e17cfef3d2bc7b28a07c54e0d7",
+        "tokensHash": "730be53c16732c62f70c78edcd152b420688994f9a9b93432cac4d29ad09ecd3"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/loops/EachControlsBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "478d3183a50c880b854b1a3153c297a5c6ea8ef7927f42703aeb8fde634d7200",
+      "treeHash": "87e4d96ddeb923ed2d1ad44401dc5f370684b0c0f43fd87774daac6b2a453503",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "f2f2887b9e9b259ead9722a1b62412e7139ec2da10676b136f71a5ebce42ee7b",
-        "tokensHash": "5f237902f51c8a3c34e1b933cb2786eead3d7f90b99cc1adb2e0c6d579908990"
+        "treeHash": "fea9dc0d559b5e7de0f671e889d1754b835fbf60587469e9e04dde0af6df837d",
+        "tokensHash": "562267cb96b9145f48387e7c26273c44dc74222ddaf7c27b88ae124681c78292"
       },
       "headers": [
         {
@@ -1927,24 +1927,24 @@
     "examples/showcase/src/components/demos/loops/EachControlsComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "029746251f2526ab2ad38d645512e0f839452d795749914e8359b47eafc017c5",
+      "treeHash": "6eb2ae543e6cb22ea4aea365f7d77f45ba4a73fec0aef07d00b26d152aed827a",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "9090b518ec843e8aa0120d568aee639c9d249bcb9df48b1a81565ef41c3043db",
-        "tokensHash": "307445510035848918a88d16c0517fe1d2513c07fd44d5462f3c837c48a3f11d"
+        "treeHash": "227f6aab9e5dc2636242735750bff8afa99cb75ae5aacd1600d6aa801d79361c",
+        "tokensHash": "7bfa371778d52e6798d0bd51ac5552e744ddbcd23fd8bd556d1779355ec48a32"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/loops/EachRenderBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "45b5a16adb920f23d3becbe9d5ce7e9c06328e80e2a754fbdefca66f789e4bdb",
+      "treeHash": "1451fb74ef0f8c2d2c503daf9cf5365dd4f5a1001d2c21bd4683d9ea3d89ce7b",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "599bd5415611208200a192766c64e998ec6fcdde5084d883819630e686c74468",
-        "tokensHash": "bf571248d3df3a77baac9327599b09b3f8ffa195afabc5a61dd6e8e41a6a25da"
+        "treeHash": "027faf9e4d79d28e9b6f49e8128bc628e190d5820d7754ceccbc8d012c0b058d",
+        "tokensHash": "429fb1897d051b26ded353b371a21e109a4e4153cc9463b634a0d093beaf496c"
       },
       "headers": [
         {
@@ -1956,24 +1956,24 @@
     "examples/showcase/src/components/demos/loops/EachRenderComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "1adb66cbbe664877ac8ebb4b47d7935d1e46eb44f087d8705fcd60e61abde435",
+      "treeHash": "ad8e1a0c52c90ff8104ff7e2f5d117a202aa31acc61757e03c71ecaa8f877f1d",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "c9d2abc40cc0d0888b8bcfacd80c31ee1b8767d5747f37309df76019e8d49b56",
-        "tokensHash": "b68fea58b1336f3a56ba4c9cf6280ee52ae0e25d4a8196dd11c44c9989c77829"
+        "treeHash": "4cd01d0e132b9e17580f37b8f01d17dcfa009a49700190aaf190669fcaf69d2d",
+        "tokensHash": "0295bcb18eb9b98fd82f9f475d1ef551a036b3868d57d9307cece35ac4f89665"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/loops/ForBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "8b2bf8b93288f034ab6c02c2689ac5fcc1ef8c0af38d9e5973f2d3e63a624e1e",
+      "treeHash": "cdc6d9da12e01816ebac1098c5223622c4434941a552795781719ed78f6be094",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "c8447da0d20791c556c904a0190b5db6f426103bf301a874fae7a8fe50967e9e",
-        "tokensHash": "720375469ee2832be36f2ec33cc1cb77e4735d87383f04bcc031dd7151d51a25"
+        "treeHash": "18b6f4f3af7102abca5a171a5ec2d5a6bcfcef8f70394510ffa2894002f265a0",
+        "tokensHash": "434019df66b63e24067354e63892cbdbdcd533e61d704659bc3ff48e58eb759b"
       },
       "headers": [
         {
@@ -1989,12 +1989,12 @@
     "examples/showcase/src/components/demos/loops/ForComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "9905bf932e5150b51c350d002a73ca09d5b334b464f1b6de5c1609d1606e4512",
+      "treeHash": "0b793e649a60915373beacaf04df903cbb0d7cd2e27c4d9ea89bc3e641cd795b",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "9db9db0e8acaa4a7b2c1b09cb21a7b65bfe03ba9d53e1b991e38b618b065856d",
-        "tokensHash": "f332073ca32106698fe6e64ba9b4b12c34d3429e03040ca0737340b310271c7d"
+        "treeHash": "f709f89452cfa592ac3c0a5c41813ffb61e96d802f7a3c2eb274793164f8f20d",
+        "tokensHash": "ce96cf44894251053b9ff19e45c88873666250867b28c8c3987977170eb8a0c7"
       },
       "headers": []
     },
@@ -2013,12 +2013,12 @@
     "examples/showcase/src/components/demos/permissions/PermissionsDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "e7f1b513907110eaf544c54b0761717554d0afe84395d6499004ac0c57fadb02",
+      "treeHash": "dfbeedc4301c01e577fc93d9b1d03d73469983ab7a777070284a94e4dc7af47a",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "feddcaec587608a782b08ddbd8ace100a93b0725869b035a589a1fc50be96a5c",
-        "tokensHash": "bc961cb9a04b1b0eb04be26f28a56308d69fb2c2a241b61f88cc60817ef52bfa"
+        "treeHash": "f33c4b2524f66ea8550e0afcdc57bfaccf721d1ad4ffa2a9d3a8aa9f8954845d",
+        "tokensHash": "8cfd5414a522d40376c00ffef025ebd2943fc501fbfbeb2f5116c9ba85c83d65"
       },
       "headers": [
         {
@@ -2030,24 +2030,24 @@
     "examples/showcase/src/components/demos/render/KeepAliveBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "7d0e51bbc3947c27966305e2fb04cb0ce0bc4a6f223870e48240c86ff83be0cb",
+      "treeHash": "bc626e128e322c7776482e765bed5b9c6e217e451b2b849855ed88f6711a71d7",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "666705fc81ac494c429c665c3bca4d46bef0e2511da10f31bb090e92f61cfbfe",
-        "tokensHash": "db3cf2ac80f502672d669e117f3affb9d63cbef0b1d13c4dade4bd7b8f59dfec"
+        "treeHash": "3cd5f1b7084cfe3c7d9180286fbdbf420e6857a4c9b062c86f559869791e5af2",
+        "tokensHash": "a6c5c048db467b9a2acbcafcd51c853eb005d44cc3b7e7fff6ae18efc351eba5"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/render/KeepAliveComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "94cf9780f8d1c0ea0c2286db41c3e7c440e136d9812302112b58de441d768e9f",
+      "treeHash": "9559199a8bd10c8dda0fd02bee9ff0af29d9a9ed82b5500978336d844f8dfa2d",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "4f43ec9cac953994c7400f5b576b85efa3f56acc147de1b842ee79b80dee2558",
-        "tokensHash": "a86cc4b999024e06e5177ac86f1468adc468b67014821a530b01ac95b481e672"
+        "treeHash": "23946f6379478a728dcb1d17765173a00eb33008a213647a1b819451e9173c90",
+        "tokensHash": "3c68dd798a05ddcacba988173b4443d28f7389348e19d92d07549157af5e248e"
       },
       "headers": []
     },
@@ -2078,24 +2078,24 @@
     "examples/showcase/src/components/demos/render/MemoBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "dec5c995aa19e15412368313703a6edad9182be865f5514d7c847a3e47337659",
+      "treeHash": "061a4efa93b94105c0b04323cdbf9f63457fee7489f496fd74053871296f6398",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "4d1a6fc712bb3577ad6765274e3283fa33b8b48e80686971a28a4bf188507779",
-        "tokensHash": "aadcf8b60316fdc8b27bdf0ecabbac599689655b0a6bf8a4edac315bfc7ee763"
+        "treeHash": "e951b73b5e1c5c45120efcc43047bfcc4a6ce6ce92853e865908cddbc637e770",
+        "tokensHash": "2f3e53c69103e6150ae4332b94dd356ac99745d0a5d6c437bf3c9a62cca1a309"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/render/MemoComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "0e044a7ac2f117d5863e9fcb451a023bfcc563d523880d2a983c946800baaa34",
+      "treeHash": "1d0f3e95b05bb3909da4fd9c3639fdb7429c7d91d20c35e9664e94e439f4f357",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "91490aea6c4520d1778b39e0eab027de6bb94e2b2a6dcb5926f8d16477aec66e",
-        "tokensHash": "bf0a82142de2e5b7bd78d8d85e11f45378826c7c933e928e4ed0d1e5882644e2"
+        "treeHash": "96a7abe1199af84814809f7ce7ea4c1da3bd1888079cfabfca1a639cdcb19b07",
+        "tokensHash": "0bc54b556eb6cf57f1feb437473f0c7a3ee82cf76e6e4a001ba201b0ca57e666"
       },
       "headers": []
     },
@@ -2152,12 +2152,12 @@
     "examples/showcase/src/components/demos/router/RouterDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "63cbe4ff756d859f74732b644425c2371501301a69ed16f98c786237419eafde",
+      "treeHash": "572a75e1cd9e5487bd23792a5e54a6b011fbfd1b2b7b546e612b76ebf6f3e687",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "bae48839cd96b44499f092d91a9271db30e0299ec8ad3930870124e4473f88c0",
-        "tokensHash": "02b9ea1386168a5d8f15b016f8dca006a18817ad58b622e73b6960fdbba59871"
+        "treeHash": "ff48c529f12aa32e82cc133fa9ffd542de4b223803c769afc34e660d5adef298",
+        "tokensHash": "72a3a5aef366c8797d416bf1f81a7ce8a355041abe989bd81c29b194568c075e"
       },
       "headers": []
     },
@@ -2226,24 +2226,24 @@
     "examples/showcase/src/components/demos/signals/SignalsDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "7a2673b15287c92378d32b06e4ae33435e3ff8f3e9d8a884aa882d5aa1e061ab",
+      "treeHash": "44e2792b35040984b7957e885a83c10078ba8b996773479c2ead98007c8e90e5",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "bff3f13cb01288977768fc85c841d22f6c64054d51fdbdd14d61727013959339",
-        "tokensHash": "a05f0dd55862decee77b44df5edbf27399b8f6e139855527690e1a03416220d2"
+        "treeHash": "9f960a996f3a5bc67d77f996270e8236a942670fbeaaa8c98ff57783471bad42",
+        "tokensHash": "beab3c6e8fda0da70851eeb8eb701397fdc4c33002445aa2e96bae1e26cab5a4"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/start/CounterDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "048dc7899b3cc67e5bce9c1b2941d6d60728a0a5e33e51bd4a33ddbebda943dc",
+      "treeHash": "f64619834cef2a2fbdf1caaf5677237d93397f8cafb52cb89f861795f7645a47",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "5bab81e2141d40b481d3f999481f8b433fe426e4a13082cbfaea1dcbb4229a47",
-        "tokensHash": "383f792f113ca59528fed9bceead9e7402f20d31b4b0923e47b9287647f54834"
+        "treeHash": "5fff9e3a21ea8eb2c627421e536c8a2df24bb3a64e611c8499f80211c2455596",
+        "tokensHash": "7ff2903f705f56fe92cb1acc4a09e7119aba1bbc0b668c4be38bcb63a752da43"
       },
       "headers": []
     },
@@ -2262,12 +2262,12 @@
     "examples/showcase/src/components/demos/switch/SwitchBlockDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "1743d16236e001a5d444bb3fcd64cc67275a0aef209452cf1e8471576eb4099c",
+      "treeHash": "db5131a923ed7bbc66e18db33cfdd1c2c21bfb716cc26a1d3a9977e0e00ed4d4",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "8d11b36f4fda35802ec60cea64a424d265de9b5ea063d3e2b6a34cea3afc3808",
-        "tokensHash": "2fbd88edf138446376fc407a00e04f7e911e2c2be345d4f97f852481b9e6025d"
+        "treeHash": "524c4a8c66ee4e3efe184f18c66a7e2fbda04e916bbb979ff91f2ecf022e21d9",
+        "tokensHash": "20a32a673ec771386b8127a5d3016be1b6b84c933f3fd64b4e5efd9752c1fc10"
       },
       "headers": [
         {
@@ -2299,24 +2299,24 @@
     "examples/showcase/src/components/demos/switch/SwitchComponentDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "5150028bf8abab78cf3e3242b5cbab2b1f1b3970362d0ce2beff887dc27179e1",
+      "treeHash": "75f8c47164a4e526ca86946cdcd688c28995730719436c97c5c603fea63e3f11",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "62fa345af5e79bf726222fa8f29790ffae6f60ed4af7996770f34d6eb6a1f8ec",
-        "tokensHash": "e3a7f399455431631fdf8828e840b951dad034bd7f791d292ca5ca0778f06e1f"
+        "treeHash": "995da64a2789790aba71bf61c30ea0a66213155bff5f1ccc058aaf20a4abf121",
+        "tokensHash": "249acd8a18fb275597b02ac83d53e3ceef4e716690e7cdf11c4c51ce03a4ac29"
       },
       "headers": []
     },
     "examples/showcase/src/components/demos/sync/TaskListDemo.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "e2a7c221deb7fbccaa32d0b98874189765de08fa60b0361b30535a6bd0e02b53",
+      "treeHash": "c689dff10d5fa979f9dfa36cabf0c0cf0a79b329a97edb82e8f664a12bd28f6d",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "2e531086818cf16c9ea6941b42ada05549144633bb58d84cd5eaf001ff4b6004",
-        "tokensHash": "a7c7d1ba82e7e81e99be3ee66d963e9f12ee8ff565423427f7802cd10017d75a"
+        "treeHash": "779956662235a12a8d150c17e527712993167e7147023c23ebf009b3e637b2a0",
+        "tokensHash": "74d4f9432fa4121f67a54254a3c0d8e698607bf474721bdaaf2267b44aae62c3"
       },
       "headers": [
         {
@@ -2364,12 +2364,12 @@
     "examples/showcase/src/components/ui/CodeBlock.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "dee8c08fdde2864099f407b9d65399cb878c9863a7237a0480eb1c8d3b30afe5",
+      "treeHash": "a614d0303ca9e341ca70dbfdc728cdcce5c46419d904081d0ca8f83cfc4068cd",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "9d9a9a145b32abd76cf8be63f97c87f68ecf40575dc35609c328626c4dbac8f2",
-        "tokensHash": "f8c64709d6703ef4346c55f70c5b07af1b06e107c8dc85b3b4cf12c2a0e0d94f"
+        "treeHash": "c2d864b22fb8f7495600829799dc5aec6fbd7d85f0998f10901cf2070a4a26ca",
+        "tokensHash": "448e5fbc8ab7ded0c32fbbd60b5b9748ed9e184323446d6928d2b0242cbb2ed3"
       },
       "headers": [
         {
@@ -2381,12 +2381,12 @@
     "examples/showcase/src/components/ui/CodeExample.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "2ae4e2b889ff498e64292aff3aed31e71adc96a2d34fa305926c8104b95d69d9",
+      "treeHash": "072f201ff395f43f65b8766670985a25e55dbcf7e10c9245e232e46497a1e179",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "801feb9a193f7369d81aa92eb53437ee6d6f628abb8cca566320ec22fc1bb5dc",
-        "tokensHash": "484d1030086bb71f56aad00395988249ff1942b0d9571ecebfa780a7de69acb0"
+        "treeHash": "187e048557dd4fbdb4f4322ac7de142eaf3212164f6c89a07c28d7a212f140b7",
+        "tokensHash": "c70a35ea012094887ec4fb49af1c884c4bb39e3f0cd5e114d2567f20e3ab2c8d"
       },
       "headers": [
         {
@@ -2410,12 +2410,12 @@
     "examples/showcase/src/components/ui/DocPage.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "b28b89bd629e15ce1e06bac9174be05a8d953e96397d85eb100b47c0c11af096",
+      "treeHash": "02a9c25cacf7c101c9ce7e6aeb84645c5b4d7877ad5a9360b7cb6d239733a4e3",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "a46cb8bbefbf611ac702ff4c7f7dc37f305d20542759f9fe79a5dee0d154f0db",
-        "tokensHash": "3375084c7dc4fb591c0b28b3b92659d2d60f35cf93ae9902b790935056140978"
+        "treeHash": "68adf499fa7d0f628405f0e837e19180ba6c5c6b794f5893012822e6335870fd",
+        "tokensHash": "10e279a9ebfce2cf55bd91ae39f48ba5b93406f07b62cf74f774467787472600"
       },
       "headers": [
         {
@@ -2427,12 +2427,12 @@
     "examples/showcase/src/components/ui/DocSection.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "86bf6d31de62a43adebfd0aa73375bd883a507a347c8fd72fc172d3705a3cb82",
+      "treeHash": "ee993425f273207d8bc90a781c6aaef7154f11f69df80cfc6a489e73093a9538",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "cd5655b47e14b7ecaf10407dfae5ecc9f49c1bd5348f1b290c48351f26a3c19a",
-        "tokensHash": "15409572b8a40d19653f0389f5985b7677333d8a7fda2087d4fd5ea82ba37241"
+        "treeHash": "709c48f6faa3f0cb4ba1b7b194e04e4a6d59e96c6e44db15d530bc697a6b26c9",
+        "tokensHash": "7f31e7124c740df1e2fec05d50eb00658d6730ad55c25d82e9e9f204df7cc31a"
       },
       "headers": []
     },
@@ -2456,12 +2456,12 @@
     "examples/showcase/src/components/ui/FormTabs.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "694782761a54f9f5a9b72a108e073bbc044f26df79a6924d705590cdc856840d",
+      "treeHash": "46a2836321a0be21be236ee027f1d33dc4a1fab35dbe1270684734248c38b6aa",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "94cd02170c99f931709207a47b1a7e69e585c7342fe8116b182866896f721afa",
-        "tokensHash": "bc373905d00f7c26501fb23f5afc64623178cba907b40f8d3b7227e93878619d"
+        "treeHash": "c398243979cbea1ccfd23fdaa2d5fea2f4c33e2ed195bf9e91bc432eeae361b0",
+        "tokensHash": "230c274b54ff2ad54f0fedc35390e5a89aa771a5b32a140c8edcd2399a2c7965"
       },
       "headers": []
     },
@@ -2492,12 +2492,12 @@
     "examples/showcase/src/components/ui/NavSection.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "bb3b6b91919388eb3c668acb435d755995190377b1705d7cd949cd5b1881c064",
+      "treeHash": "7bc623339a5c006ca7ccbb78b8d81d6278c60b6da0ed9dca83560823f1d801ef",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "2b1bee7ab490bfd235e9068623b6f9b1dae12812880b9abc7b166c7ba72e89e2",
-        "tokensHash": "3dfe6b4048a6b5c4daf061ebf788bac1d3df239dbab1b0b8aa7abff3059ebf94"
+        "treeHash": "15af5679fe3c31836588de9de7ca0ca0a62447df7cf21b234185131279d116af",
+        "tokensHash": "5f5a388ddd2992c0cf3cd733a305d319e03bbe1ef8825b9d89282ed2c85b4b88"
       },
       "headers": [
         {
@@ -2538,12 +2538,12 @@
     "examples/showcase/src/components/ui/SearchModal.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "96e410875efbf742e4aed27025234803da758773962c4ec7fd523699523276cb",
+      "treeHash": "1e6ba46164e3bab1b3a1faf116758882a55bbcd7c243412c6dea337c3bc5e20e",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "99f372b4dc7d159c44db89242e9f042931496f888f8a084a161e633ce2b83e20",
-        "tokensHash": "d171a74d364535325f3ae3fb8f6e0fed555c93a5b862118a0b9f280072fb59ad"
+        "treeHash": "b8492f3c4a496530db82c0711a86b24ad4b52cc02fafffe19a939a3199d56d50",
+        "tokensHash": "7442f17cbae5b064dc12c396e19783e0d37fdeefeddf81fb9ffa89f350a10dcb"
       },
       "headers": [
         {
@@ -2555,36 +2555,36 @@
     "examples/showcase/src/components/ui/SiteHeader.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "01c5be137e28e346873c4df329063b61340f8a1b13c34e6ad91d1c2a1e6c17de",
+      "treeHash": "0179e898a08f87fd5aae209a713bfb7dda5973f01e233c593106b5fc7f6c62b0",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "48fed243a0008dfdcdf3e7f7b211d3ef42af1607510ccf3d48d4a481551a7794",
-        "tokensHash": "aa9dfba5d5660e865bc438f621a170c1648b93aa7de3c43b93e1113489a88ee0"
+        "treeHash": "02cddea4fb4cfcac87f6e6bb7bc6b1cfb6f5d4cf3bf24fee6ddf495ef1ce94ea",
+        "tokensHash": "0f77a563f199209024962430cab0c2b19da4df8ca561cec0ea7a99ee8af950d6"
       },
       "headers": []
     },
     "examples/showcase/src/components/ui/SourceView.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "0f1b9d055e69eeb576c4c4c8f93c2cc6d45abbe292d67d03c04463f233d205f6",
+      "treeHash": "4f03f56c6a7c76d99ba7fed5b7a02202568e3bd36e74563304f27418eb4d3214",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "728e026bff4e8ff5288fc3ea85693bacd36cecea525de6040d7cf4fc9c2a17fe",
-        "tokensHash": "947c5d754cef27184f68a6145e781b4541a00a01e76caf97d3175cedc4ebf0d1"
+        "treeHash": "154bfcd46faa6065f70baf835339aab76855379c0f2a5248082b64ed13737c74",
+        "tokensHash": "6d1128a511bd1599de805afc48f9a71ae1adb38a0c6c392766e476150bee9561"
       },
       "headers": []
     },
     "examples/showcase/src/layouts/ShowcaseLayout.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "926b0490acb84db5fcb66bf1be47f50ad7f619615a6f7e368391316ffac57827",
+      "treeHash": "c93f205e1c86fd587fcfd8d3e29894a3367efe16cfbaea90a94ce15a4b681f81",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "3e701d59217e0eea3ad1398551e8e469f47242fa3bfa3e54b5598d384ccc2bb9",
-        "tokensHash": "e1f500de2b41e8f7b8585c4d25418c32b225aebaf62947f2f9f55eaeea73700d"
+        "treeHash": "5e23cbf3eb0e57266819b894a34435d8b9941f7c5aada47e0496c6a4ae97a7c8",
+        "tokensHash": "9a1b0c6b1f7a8f020163afdd00b9cda179825b2b3d15183b855a50402192ff1c"
       },
       "headers": [
         {
@@ -2968,12 +2968,12 @@
     "packages/cli/templates/js/src/components/domain/TaskItem.mix": {
       "accepted": true,
       "code": null,
-      "treeHash": "f395e43ec37aa887fe8c3e1b9a535feb6c10018c4bf865b183aa6616cd9ae153",
+      "treeHash": "6420074ab9a2585425e26424cba502b22742551aced237333a129e5a59b8d174",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "38a3ed1993fd6f55cca99e33ab1ffdb2109426f33a0c4702f482974366ac081e",
-        "tokensHash": "7327f8d191e19067b813d2f9acdc5427eabb43c553ee6591dc27e53112d45cd6"
+        "treeHash": "2d46755369fcc6e7b2d818e0057c580a4a78866012590b1efe13a7bf564384ab",
+        "tokensHash": "bc92b8d5eb6dd82d91595415f610bf02a198bfab4b2b496491f8220d843778d8"
       },
       "headers": []
     },
@@ -2992,24 +2992,24 @@
     "packages/cli/templates/js/src/pages/FormsPage.mix": {
       "accepted": true,
       "code": null,
-      "treeHash": "d3bf3a58bc769bff0cf2fe23b963aca6552d9644d75cf3fc312a53dd980cef65",
+      "treeHash": "89d57a8d377e2e8fe993c6ee6dcb181655dc7a7469089dcd13a8eb31fe1b0add",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "74731fffbca78764a11ad70b69c54e5f5767b8240b8703fa963a211f23976553",
-        "tokensHash": "03bb89e971f1ed63e8f52aa1dcd8dd8cd9944b3b12647f2a391faba48dbe5e17"
+        "treeHash": "9ad217a2755289f3d802536d89b1f5c8369fb4c9ca44f135511ccccafcbeb4aa",
+        "tokensHash": "53c70d7c007ad5afa4e66df1e74aa6e20238d6ca8315e15ba233a4c98de918a7"
       },
       "headers": []
     },
     "packages/cli/templates/js/src/pages/HomePage.mix": {
       "accepted": true,
       "code": null,
-      "treeHash": "46e4a6081ab101e5dad2166435a78bdc3e4f40a47585336aa9c3900bf1561d04",
+      "treeHash": "bc87bb9c875ff6a92ab1b40ac5e1d38f7d1096dc5b48c32d2e93cab16143a3b3",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "1d45d52475f385102e4bb890cfa2a3577f46dc0869d7e11b49d4e9bdacb028de",
-        "tokensHash": "906257ffb42c64d30508f7fe3fefe24bea5cf84d814522e81bdfc1284614f49c"
+        "treeHash": "9fc4bf960b38a07d710c64991ba4ce961081f2ec7b0067dd46e63f531bfd254d",
+        "tokensHash": "91fcf519abc5732c7e55c939798310f6ee705b31d03dc77471cdd56dd20d2643"
       },
       "headers": [
         {
@@ -3088,12 +3088,12 @@
     "packages/cli/templates/ts/src/components/domain/TaskItem.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "cd94f90e8e1f659e36ada4c8c7c8fe431bdf754fb704b4baf6b64cf6ad473f49",
+      "treeHash": "b3f8ff33982f703cf398040192e21855c1d9d026224e89596e536b69210a7076",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "dbfcbf847d0b71684b6c80da529f1ad65628cbbc6674f571a6527e86986cef57",
-        "tokensHash": "975b4dc571752cfa63ffd81e5b3592e7536d1bc3bbfd27caf183b45993c5d713"
+        "treeHash": "252dbdc93e8d7b29ed4038f00a3d8bd461ed5753010ebc39ff9d47fe8ecd0c73",
+        "tokensHash": "6eb60489687e14c719fadb14b6fb6f24d07f0aeb83cba0ec3a92cd5d6fe247bf"
       },
       "headers": []
     },
@@ -3112,24 +3112,24 @@
     "packages/cli/templates/ts/src/pages/FormsPage.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "86c03ea04a1f28e4317ea4bd20092b10d5b95308672daf7643a95888653adc72",
+      "treeHash": "521d6f9044c90d310acac5e1946832d6c4a6e677f8587dfa46bdac75345b4154",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "34778d9321da2967d1e2b202f2f0c422abbaa896064395982bd15836c79f8aa9",
-        "tokensHash": "1f6e9a2dc50699dadfc4ab935e2cc14e3b34281a84d44c92b23874bea7865e3b"
+        "treeHash": "4cb5203409eada54c8e3559ef5b1db1b4be8e0dc294d184982e8c41b189cc3f4",
+        "tokensHash": "a285d0f597e1b85ca48fb950ea264e0ab6e0f52481a93cf19199c8261e3a07e7"
       },
       "headers": []
     },
     "packages/cli/templates/ts/src/pages/HomePage.tix": {
       "accepted": true,
       "code": null,
-      "treeHash": "db3254edf02cb15deb3fd5ed56cb4ae1d73a4773f1e25dcf5cacb3d77c574426",
+      "treeHash": "f7176eb2e9c99a13ebfa237824610694cbbabe572590ebe495d9d1d88fc7517a",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "05d5fd5ba2062f983ad89dc28864599fd765f3a6a75b2b3868b9d9e05fa217ae",
-        "tokensHash": "67868059fb2227f977a88ead15a62574a39bcf45b368b1a2c228f07f4c151068"
+        "treeHash": "c1605017cc0bd64560b135c217d0486f12bdbdae5d5814be60db010691f081ac",
+        "tokensHash": "ee3465f29bb510cad317e07094a094eef3f375402b624f713caef35919bdb32c"
       },
       "headers": [
         {
@@ -3367,12 +3367,12 @@
     "tests/fixtures/legacy-showcase/src/pages/PermissionsPage.mix": {
       "accepted": true,
       "code": null,
-      "treeHash": "338ccfbfc3a4ef7bf0ac45517bb83a8753bc28df8e8b1a203a5c225e258410d8",
+      "treeHash": "149ff4d96503a4c55463114b9cb35d348287633eb090b136e58610d61753324b",
       "script": {
         "accepted": true,
         "code": null,
-        "treeHash": "1161884ced7c7d56dfbd33a50a8f8ac2752865fb5d164a0fb130e5fa114e8f0a",
-        "tokensHash": "41a44b84de22cecc672ec84db230ced8d62067b4a8435e9d288cb16118e3dfd1"
+        "treeHash": "9a65c954185b67a0109926eb5ece31f8e789f2bd359b850c0caa93a286ddcaad",
+        "tokensHash": "57c1e6db02de6336fdef451fb9755358119e12b94dd508dc11a9a4fd4b717f76"
       },
       "headers": []
     },

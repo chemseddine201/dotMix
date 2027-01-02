@@ -10,7 +10,7 @@ import {
   subject,
   PermissionProvider,
   useAbility
-} from "../../node_modules/@dotmix/runtime/dist/permissions/index.js";
+} from "../../node_modules/@dotmix/permissions/dist/index.js";
 
 describe(": Permissions Hardening (Subject Detection, Branded Signals, Async Guard, Memoized Proxy)", () => {
   it("1. constructor.name subject detection emits a warning and is disabled when strictSubjects: true", () => {

@@ -1,7 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { signal, computed } from "../../node_modules/@dotmix/runtime/dist/index.js";
-import { defineAbility } from "../../node_modules/@dotmix/runtime/dist/permissions/index.js";
+import { defineAbility } from "../../node_modules/@dotmix/permissions/dist/index.js";
 import { createMemoryRouter } from "../../node_modules/@dotmix/router/dist/index.js";
 
 describe(": Router Permission Enforcement on Initial Load, Ability Change & Popstate", () => {

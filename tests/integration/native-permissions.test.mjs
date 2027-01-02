@@ -26,7 +26,7 @@ import {
   useAbility,
   PermissionProvider,
   Can
-} from "../../node_modules/@dotmix/runtime/dist/permissions/index.js";
+} from "../../node_modules/@dotmix/permissions/dist/index.js";
 import { createRouter, createMemoryHistory } from "../../node_modules/@dotmix/router/dist/index.js";
 
 describe(": Native Fine-Grained Permissions Engine (@dotmix/permissions)", () => {

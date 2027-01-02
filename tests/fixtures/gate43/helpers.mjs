@@ -53,8 +53,7 @@ export function collectC1Files() {
       if (
         entry.name === "node_modules" ||
         entry.name === "dist" ||
-        entry.name === ".history" ||
-        entry.name === ".git"
+        entry.name.startsWith(".")
       ) {
         continue;
       }

@@ -135,7 +135,7 @@ describe(": Element Expressions in Attributes & Control-Flow Diagnostics", () =>
 
       // Execute generated CSR component in happy-dom
       let execCode = gen.code
-        .replace(/import\s*\{([^}]+)\}\s*from\s+["']@dotmix\/runtime(?:\/[a-z]+)?["'];?/g, (_, list) => {
+        .replace(/import\s*\{([^}]+)\}\s*from\s+["']@dotmix\/runtime(?:\/[a-z-]+)*["'];?/g, (_, list) => {
           const bindings = list
             .split(",")
             .map((s) => s.trim().replace(/\s+as\s+/g, ": "))
@@ -193,7 +193,7 @@ describe(": Element Expressions in Attributes & Control-Flow Diagnostics", () =>
       badgeText.set("Guest Mode");
       const ssr = compileToSsr(desc, undefined, { includeHydrationMarkers: false });
       const ssrExec = ssr.code
-        .replace(/import\s*\{([^}]+)\}\s*from\s+["']@dotmix\/runtime(?:\/[a-z]+)?["'];?/g, (_, list) => {
+        .replace(/import\s*\{([^}]+)\}\s*from\s+["']@dotmix\/runtime(?:\/[a-z-]+)*["'];?/g, (_, list) => {
           const bindings = list
             .split(",")
             .map((s) => s.trim().replace(/\s+as\s+/g, ": "))
