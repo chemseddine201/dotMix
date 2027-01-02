@@ -293,11 +293,14 @@ class MixErrorOverlay extends HTMLElement {
       const openBtn = makeEl("button", "btn btn-open", "Open in editor");
       openBtn.type = "button";
       openBtn.onclick = () => {
-        fetch("/__mix/open-in-editor", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ file: err.file, line: err.line || 1, column: err.column || 1 })
-        }).catch(() => {});
+        fetch("/__mix/token")
+          .then((r) => r.json())
+          .then((t) => fetch("/__mix/open-in-editor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Mix-Dev-Token": t.token },
+            body: JSON.stringify({ file: err.file, line: err.line || 1, column: err.column || 1 })
+          }))
+          .catch(() => {});
       };
       btnGroup.appendChild(openBtn);
     }

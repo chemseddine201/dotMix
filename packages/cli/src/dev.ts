@@ -26,6 +26,7 @@ import {
 import { servePublicFile } from "./public-files.js";
 import { normalizeDriveLetter } from "./normalize-path.js";
 import { buildImportMetaEnvValues } from "./env-files.js";
+import { createDevToken, isPathInside, safeDecodePathname, sendBadRequest } from "./request-guard.js";
 import { appendInlineDevSourceMap, handleDevErrorEndpoint, toDevErrorPayload, devErrorKey, type DevErrorInfo } from "./dev-errors.js";
 
 export { toDevErrorPayload, type DevErrorInfo };
@@ -238,8 +239,18 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
     }
   }, { coalesceMs: 50, maxCoalesceMs: 300 });
 
+  const devToken = createDevToken();
   const server = http.createServer((req, res) => {
-    if (options.cors) {
+    const urlObj = new URL(req.url ?? "/", `http://${host}`);
+    const decodedPath = safeDecodePathname(urlObj.pathname);
+    if (decodedPath === null) {
+      sendBadRequest(res);
+      return;
+    }
+    const pathname: string = decodedPath;
+    // --cors opens the module graph to other origins; it must never open the
+    // dev-only endpoints, which read sources and launch the editor.
+    if (options.cors && !pathname.startsWith("/__mix/")) {
       res.setHeader("Access-Control-Allow-Origin", "*");
       res.setHeader("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS");
       res.setHeader("Access-Control-Allow-Headers", "*");
@@ -250,14 +261,12 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
       }
     }
 
-    const urlObj = new URL(req.url ?? "/", `http://${host}`);
-    const pathname = decodeURIComponent(urlObj.pathname);
     const send = (status: number, type: string, body: string): void => {
       res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store" });
       res.end(body);
     };
     const sendJs = (body: string): void => send(200, "application/javascript; charset=utf-8", body);
-    if (handleDevErrorEndpoint(req, res, urlObj, rootDir, sourceMapCache, options.editor)) return;
+    if (handleDevErrorEndpoint(req, res, urlObj, rootDir, sourceMapCache, options.editor, { host, token: devToken })) return;
 
     // 1. SSE HMR stream
     if (pathname === "/__mix_hmr") {
@@ -346,10 +355,10 @@ export async function createDevServer(options: DevServerOptions = {}): Promise<D
     // 5. Project source / static files
     if (pathname !== "/" && pathname !== "/index.html") {
       const candidateBase = normalizeDriveLetter(path.normalize(path.resolve(rootDir, pathname.replace(/^\/+/, ""))));
-      if (candidateBase.startsWith(rootDir)) {
+      if (isPathInside(rootDir, candidateBase)) {
         const resolvedFile = resolveDevSourceFile(candidateBase);
 
-        if (resolvedFile && resolvedFile.startsWith(rootDir)) {
+        if (resolvedFile && isPathInside(rootDir, resolvedFile)) {
           try {
             if (resolvedFile.endsWith(".mix") || resolvedFile.endsWith(".tix")) {
               let jsCode = moduleCache.get(resolvedFile);

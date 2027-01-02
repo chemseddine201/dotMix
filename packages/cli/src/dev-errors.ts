@@ -10,6 +10,7 @@ import { spawn } from "node:child_process";
 import type { URL } from "node:url";
 import type { SourceMapV3 } from "@dotmix/compiler-semantic";
 import { normalizeDriveLetter } from "./normalize-path.js";
+import { isCrossSiteRequest, isTrustedDevHost, safeDecodePathname } from "./request-guard.js";
 
 const B64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
@@ -88,6 +89,28 @@ type SafeFileResult =
   | { readonly status: "ok"; readonly absPath: string; readonly relPath: string }
   | { readonly status: "forbidden" }
   | { readonly status: "not_found" };
+
+/**
+ * Extensions of the files the dev server compiles or serves as modules. The
+ * frame endpoint shows source code for error overlays only; it must never
+ * become a way to read arbitrary project files such as `.env`.
+ */
+const FRAME_SOURCE_EXTENSIONS = new Set([
+  ".tix", ".mix", ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs",
+  ".css", ".scss", ".sass", ".less", ".styl", ".stylus"
+]);
+
+/**
+ * True when the frame endpoint may show this file: a module the dev server
+ * compiled (it has a source map), or a source file by extension that sits
+ * outside node_modules and outside any dot-folder and is not a dotfile.
+ */
+function isFrameableSource(relPath: string, absPath: string, sourceMapCache: ReadonlyMap<string, SourceMapV3>): boolean {
+  if (sourceMapCache.has(absPath)) return true;
+  const segments = relPath.split("/");
+  if (segments.some((segment) => segment.startsWith(".") || segment === "node_modules")) return false;
+  return FRAME_SOURCE_EXTENSIONS.has(path.extname(relPath).toLowerCase());
+}
 
 function resolveSafeProjectFile(rootDir: string, rawFile: string): SafeFileResult {
   if (!rawFile) return { status: "not_found" };
@@ -190,15 +213,27 @@ export function appendInlineDevSourceMap(
   };
 }
 
+/** Who may use the dev-only `/__mix/*` endpoints. */
+export interface DevEndpointGuard {
+  /** The host the dev server was started with. */
+  readonly host: string;
+  /** Random per-server token required by state-changing endpoints. */
+  readonly token: string;
+}
+
+export const DEV_TOKEN_HEADER = "x-mix-dev-token";
+
 export function handleDevErrorEndpoint(
   req: http.IncomingMessage,
   res: http.ServerResponse,
   urlObj: URL,
   rootDir: string,
   sourceMapCache: ReadonlyMap<string, SourceMapV3>,
-  editorSetting?: string
+  editorSetting: string | undefined,
+  guard: DevEndpointGuard
 ): boolean {
-  const pathname = decodeURIComponent(urlObj.pathname);
+  const pathname = safeDecodePathname(urlObj.pathname);
+  if (pathname === null || !pathname.startsWith("/__mix/")) return false;
   const sendJson = (status: number, body: unknown): void => {
     res.writeHead(status, {
       "Content-Type": "application/json; charset=utf-8",
@@ -206,6 +241,19 @@ export function handleDevErrorEndpoint(
     });
     res.end(JSON.stringify(body));
   };
+
+  // These endpoints read project sources and start programs, so only the
+  // page served by this dev server may use them: never another site, and
+  // never a page that reached us through a rebound DNS name.
+  if (!isTrustedDevHost(req.headers.host, guard.host) || isCrossSiteRequest(req)) {
+    sendJson(403, { error: "Dev endpoints are only available to the page served by this dev server" });
+    return true;
+  }
+
+  if (pathname === "/__mix/token" && req.method === "GET") {
+    sendJson(200, { token: guard.token });
+    return true;
+  }
 
   if (pathname === "/__mix/frame" && req.method === "GET") {
     const fileParam = urlObj.searchParams.get("file") ?? "";
@@ -217,6 +265,10 @@ export function handleDevErrorEndpoint(
     if (resolved.status !== "ok") {
       const code = resolved.status === "forbidden" ? 403 : 404;
       sendJson(code, { error: code === 403 ? "Path outside project root" : "File not found in project root" });
+      return true;
+    }
+    if (!isFrameableSource(resolved.relPath, resolved.absPath, sourceMapCache)) {
+      sendJson(403, { error: "Only module source files can be shown in a code frame" });
       return true;
     }
 
@@ -250,25 +302,30 @@ export function handleDevErrorEndpoint(
       sendJson(200, { ok: true, ...launched });
     };
 
-    if (req.method === "POST") {
-      let body = "";
-      req.on("data", (chunk: Buffer) => { body += chunk.toString(); });
-      req.on("end", () => {
-        try {
-          const parsed = JSON.parse(body) as { file?: string; line?: number; column?: number };
-          respond(parsed.file ?? "", parsed.line ?? 1, parsed.column ?? 1);
-        } catch {
-          sendJson(400, { ok: false, error: "Invalid JSON payload" });
-        }
-      });
+    if (req.method !== "POST") {
+      res.setHeader("Allow", "POST");
+      sendJson(405, { ok: false, error: "open-in-editor only accepts POST" });
       return true;
     }
+    if (req.headers[DEV_TOKEN_HEADER] !== guard.token) {
+      sendJson(403, { ok: false, error: "Missing or wrong dev token" });
+      return true;
+    }
+    let body = "";
+    req.on("data", (chunk: Buffer) => { body += chunk.toString(); });
+    req.on("end", () => {
+      try {
+        const parsed = JSON.parse(body) as { file?: string; line?: number; column?: number };
+        respond(parsed.file ?? "", Number(parsed.line) || 1, Number(parsed.column) || 1);
+      } catch {
+        sendJson(400, { ok: false, error: "Invalid JSON payload" });
+      }
+    });
+    return true;
+  }
 
-    respond(
-      urlObj.searchParams.get("file") ?? "",
-      parseInt(urlObj.searchParams.get("line") ?? "1", 10) || 1,
-      parseInt(urlObj.searchParams.get("col") ?? "1", 10) || 1
-    );
+  if (pathname.startsWith("/__mix/")) {
+    sendJson(404, { error: "Unknown dev endpoint" });
     return true;
   }
 

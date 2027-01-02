@@ -13,6 +13,7 @@ import { exec } from "node:child_process";
 import type { ParsedCliArgs } from "../args.js";
 import { resolveCommandOptions } from "../config.js";
 import { colors, banner } from "../terminal.js";
+import { isPathInside, safeDecodePathname, sendBadRequest } from "../request-guard.js";
 
 const MIME_MAP: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -76,14 +77,19 @@ export function createPreviewServer(options: PreviewOptions = {}): Promise<http.
 
   const server = http.createServer((req, res) => {
     const rawUrl = req.url || "/";
-    const parsedPath = decodeURIComponent(rawUrl.split("?")[0] || "/");
+    const decoded = safeDecodePathname(rawUrl.split("?")[0] || "/");
+    if (decoded === null) {
+      sendBadRequest(res);
+      return;
+    }
+    const parsedPath = decoded;
     let relativePath = parsedPath.startsWith("/") ? parsedPath.slice(1) : parsedPath;
     if (relativePath === "") relativePath = "index.html";
 
     let targetFile = path.resolve(rootDir, relativePath);
 
     // Prevent path traversal
-    if (!targetFile.startsWith(rootDir)) {
+    if (!isPathInside(rootDir, targetFile)) {
       res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("403 Forbidden");
       return;
