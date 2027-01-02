@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { renderApacheHtaccess, writeApacheHtaccessFile } from "../../packages/cli/dist/apache-htaccess.js";
+import { normalizeApacheBase, renderApacheHtaccess, writeApacheHtaccessFile } from "../../packages/cli/dist/apache-htaccess.js";
 import { buildCspPolicyString, extractInlineCspHashes } from "../../packages/cli/dist/csp.js";
 import { validateCspConfig } from "../../packages/cli/dist/config-schema.js";
 
@@ -46,6 +46,27 @@ describe("apache .htaccess writer", () => {
     assert.match(text, /^\s*RewriteBase \/portfolio\/$/m);
     assert.ok(!text.includes("nosniff"));
     assert.match(text, /Content-Security-Policy/);
+  });
+
+  it("refuses a base path that could add a directive or change the rules", () => {
+    for (const bad of [
+      "/x\nRewriteRule .* https://evil.example/ [R,L]",
+      "/x\r\nHeader unset Content-Security-Policy",
+      '/x" "expr=true',
+      "/x/../y",
+      "/x y/",
+      "/a#b",
+      "/(a|b)/",
+      "/x>",
+      "/%2e%2e/"
+    ]) {
+      assert.throws(() => renderApacheHtaccess(manifestFor(""), bad), /Cannot write \.htaccess/, JSON.stringify(bad));
+    }
+    assert.equal(normalizeApacheBase(""), "/");
+    assert.equal(normalizeApacheBase("docs/v1.2"), "/docs/v1.2/");
+    const text = renderApacheHtaccess(manifestFor(""), "/v1.2");
+    assert.ok(text.includes("m#^/v1\\.2/(assets|vendor)/#"), "dots in the base are escaped in the regex");
+    assert.equal(text.split("\n").filter((line) => line.startsWith("ErrorDocument")).length, 1);
   });
 
   it("writes dist/.htaccess and the config accepts the apache target", () => {
