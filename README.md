@@ -1,7 +1,7 @@
 # dotMix — Compiler-Native Web Framework
 
 <p align="center">
-  <b>Direct DOM · Push-Pull Signals · Zero Virtual DOM · Built-in RBAC/ABAC · Offline CRDT Sync · Zero-Dependency Standard Library</b>
+  <b>AOT Templates · Direct DOM Updates · Fine-Grained Signals · Zero Virtual DOM</b>
 </p>
 
 <p align="center">
@@ -16,7 +16,36 @@
 
 Instead of diffing a virtual DOM or interpreting templates at runtime, **dotMix** compiles your templates ahead of time into JavaScript that updates the real DOM directly: only the text node or attribute that depends on a changed signal is touched.
 
-It ships with a fine-grained reactive runtime, a permissions engine (RBAC/ABAC), local-first CRDT sync, and a standard library with no third-party dependencies (`@dotmix/helpers`).
+The core is the compiler, `@dotmix/runtime`, router, and SSR/SSG. Permissions, CRDT sync, helpers, and other advanced pieces are optional packages you add only when your app needs them.
+
+---
+
+## Try it in 60 seconds
+
+dotMix compiles templates ahead of time into direct DOM updates, so a signal change touches only the dependent text or attribute instead of diffing a virtual DOM.
+
+```bash
+npx -p @dotmix/cli@0.6.1 mix create my-app --template minimal --ts --css
+```
+
+Then replace `src/App.tix` with this counter:
+
+```tsx
+import { signal } from "@dotmix/runtime";
+
+export default function App() {
+  const count = signal<number>(0);
+  return (
+    <button type="button" onClick={() => count.set(count() + 1)}>
+      Count: {count()}
+    </button>
+  );
+}
+```
+
+Run `cd my-app && npm install && npm run dev`.
+
+**Size, stated plainly:** npm reports `@dotmix/runtime@0.6.1` as 728,501 unpacked bytes across 252 files; that is the published package (JavaScript, declarations, and maps), not what a browser downloads. In a measured minimal counter build from this release, the reachable JavaScript was 264,814 raw bytes, 68,436 bytes as a per-file gzip sum, and 59,740 bytes as a per-file brotli sum. Treat any smaller runtime figure as a different measurement boundary, not as this app's entry cost.
 
 ---
 

@@ -52,6 +52,9 @@ jobs:
       - name: Check package manifests against imports
         run: npm run check:manifests
 
+      - name: Check README versions and onboarding example
+        run: npm run check:docs
+
       - name: Run test suites
         # Each failed test is also reported as an annotation on the run.
         run: npm run test:ci
