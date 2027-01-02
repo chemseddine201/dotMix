@@ -49,7 +49,7 @@ function __escapeHtml(val) {
   return String(resolved).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 const __SSR_URL_ATTRIBUTES = new Set(["href", "src", "action", "formaction", "xlink:href", "poster", "cite", "data", "background", "longdesc", "manifest", "code", "codebase", "classid", "pluginspage", "pluginurl", "dynsrc", "lowsrc", "usemap", "profile", "icon", "archive", "ping"]);
-const __SSR_BLOCKED_DYNAMIC_TAGS = new Set(["script", "style", "iframe", "frame", "frameset", "object", "embed", "applet", "base", "meta", "link", "noscript"]);
+const __SSR_BLOCKED_DYNAMIC_TAGS = new Set(["script", "style", "iframe", "frame", "frameset", "object", "embed", "applet", "base", "meta", "link", "noscript", "noembed", "noframes", "plaintext", "xmp", "portal", "fencedframe"]);
 const __SSR_INERT_ON_ATTRIBUTES = new Set(["once", "online", "onboarding"]);
 const __SSR_SAFE_SCHEMES = new Set(["http:", "https:", "mailto:", "tel:", "blob:"]);
 const __SSR_SAFE_DATA_IMAGE = /^data:image\\/(?:png|jpeg|jpg|gif|webp|avif|bmp|x-icon)(?:;[a-zA-Z0-9=._+-]+)*,/i;

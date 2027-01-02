@@ -322,7 +322,7 @@ export function createDynamicElement(
   if (isBlockedDynamicTag(resolved)) {
     throw new MixError(
       DiagnosticCodes.MIX_ERR_PARSE_SYNTAX,
-      `Dynamic element tag "${resolved}" is not allowed: script, style, frame, object, embed, base, meta, link and noscript elements cannot be created from a dynamic tag.`
+      `Dynamic element tag "${resolved}" is not allowed: elements that run code, load documents or change parsing (script, style, frames, object, embed, base, meta, link, noscript and similar) cannot be created from a dynamic tag.`
     );
   }
 

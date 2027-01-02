@@ -21,7 +21,13 @@ export const BLOCKED_DYNAMIC_TAGS: ReadonlySet<string> = frozenSet([
   "base",
   "meta",
   "link",
-  "noscript"
+  "noscript",
+  "noembed",
+  "noframes",
+  "plaintext",
+  "xmp",
+  "portal",
+  "fencedframe"
 ]);
 
 /** True when a dynamic element may not be created with this tag name. */

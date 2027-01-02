@@ -118,7 +118,11 @@ export const DROP_SUBTREE_TAGS = frozenSet([
   "animate",
   "animatetransform",
   "animatemotion",
-  "set"
+  "set",
+  "plaintext",
+  "math",
+  "portal",
+  "fencedframe"
 ]);
 
 export const DEFAULT_ALLOWED_ATTRS = frozenSet([
@@ -238,7 +242,21 @@ export const URL_ATTRS = frozenSet([
   "poster",
   "cite",
   "data",
-  "background"
+  "background",
+  "longdesc",
+  "manifest",
+  "code",
+  "codebase",
+  "classid",
+  "pluginspage",
+  "pluginurl",
+  "dynsrc",
+  "lowsrc",
+  "usemap",
+  "profile",
+  "icon",
+  "archive",
+  "ping"
 ]);
 
 export const UNSAFE_CSS_VALUE_RE =

@@ -4,7 +4,14 @@
  */
 
 import { createElement, insertNode, setAttribute } from "@dotmix/runtime/dom";
-import { setSafeSrcset, validateSafeUrl } from "@dotmix/runtime/security";
+import {
+  normalizeStylePropertyName,
+  parseSrcsetCandidates,
+  setSafeSrcset,
+  validateSafeUrl,
+  validateStylePropertyValue
+} from "@dotmix/runtime/security";
+import { splitCssDeclarations } from "@dotmix/runtime/security/css-syntax";
 
 export type ImageFormat = "avif" | "webp" | "jpeg" | "png";
 
@@ -64,6 +71,26 @@ function styleToString(style: string | Readonly<Record<string, string>> | undefi
     .join(";");
 }
 
+/**
+ * Server-rendered markup does not go through setAttribute, so the style and
+ * srcset policies are applied here: an unsafe declaration is left out, and a
+ * <source> whose srcset the client would reject is not written.
+ */
+function safeServerStyle(style: string): string {
+  const kept: string[] = [];
+  for (const declaration of splitCssDeclarations(style) ?? []) {
+    const colon = declaration.indexOf(":");
+    if (colon < 1) continue;
+    try {
+      const prop = normalizeStylePropertyName(declaration.slice(0, colon).trim());
+      kept.push(`${prop}:${validateStylePropertyValue(prop, declaration.slice(colon + 1).trim())}`);
+    } catch {
+      // dropped: unsafe or malformed declaration
+    }
+  }
+  return kept.join(";");
+}
+
 export function Picture(props: PictureProps): Node | string {
   const width = Math.max(1, Math.round(props.width));
   const height = Math.max(1, Math.round(props.height));
@@ -80,7 +107,8 @@ export function Picture(props: PictureProps): Node | string {
     const extraStyle = props.style ? styleToString(props.style) : "";
 
     if (typeof document === "undefined") {
-      const styleAttr = extraStyle ? ` style="${escapeHtmlAttr(extraStyle)}"` : "";
+      const serverStyle = extraStyle ? safeServerStyle(extraStyle) : "";
+      const styleAttr = serverStyle ? ` style="${escapeHtmlAttr(serverStyle)}"` : "";
       return `<svg class="${escapeHtmlAttr(cls)}" role="img" aria-label="${escapeHtmlAttr(props.alt)}" data-mix-placeholder="true" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"${styleAttr}><rect width="${width}" height="${height}" fill="none" /></svg>`;
     }
 
@@ -115,13 +143,21 @@ export function Picture(props: PictureProps): Node | string {
 
   if (typeof document === "undefined") {
     const sourceTags = sources
+      .filter((s) => {
+        try {
+          return parseSrcsetCandidates(s.srcset) !== null;
+        } catch {
+          return false;
+        }
+      })
       .map(
         (s) =>
           `<source type="${escapeHtmlAttr(s.type)}" srcset="${escapeHtmlAttr(s.srcset)}" sizes="${escapeHtmlAttr(sizes)}" />`
       )
       .join("");
     const fpAttr = fetchpriority ? ` fetchpriority="${escapeHtmlAttr(fetchpriority)}"` : "";
-    const styleAttr = props.style ? ` style="${escapeHtmlAttr(styleToString(props.style))}"` : "";
+    const serverStyle = props.style ? safeServerStyle(styleToString(props.style)) : "";
+    const styleAttr = serverStyle ? ` style="${escapeHtmlAttr(serverStyle)}"` : "";
     return `<picture class="${escapeHtmlAttr(baseClass)}">${sourceTags}<img src="${escapeHtmlAttr(fallbackSrc)}" width="${width}" height="${height}" alt="${escapeHtmlAttr(props.alt)}" loading="${escapeHtmlAttr(loading)}" decoding="${escapeHtmlAttr(decoding)}"${fpAttr}${styleAttr} /></picture>`;
   }
 

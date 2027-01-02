@@ -139,7 +139,7 @@ export function compileToSsr(
         // Same resolution and tag-name check as the client createDynamicElement (getter read once, MIX_ERR_PARSE_SYNTAX).
         parts.push(`  const __tagValue = (${tagExpr});\n  const __tag = typeof __tagValue === "function" && __tagValue.length === 0 ? __tagValue() : __tagValue;\n  if (typeof __tag !== "string" || !/^[a-zA-Z][a-zA-Z0-9-]*$/.test(__tag)) throw Object.assign(new Error("[MIX_ERR_PARSE_SYNTAX] Invalid dynamic element tag name: \\"" + String(__tag) + "\\"."), { name: "MixError", code: "MIX_ERR_PARSE_SYNTAX" });\n`);
         // Same blocked-tag policy as the client (@dotmix/runtime security/dynamic-tag-policy).
-        parts.push(`  if (__SSR_BLOCKED_DYNAMIC_TAGS.has(__tag.toLowerCase())) throw Object.assign(new Error("[MIX_ERR_PARSE_SYNTAX] Dynamic element tag \\"" + __tag + "\\" is not allowed: script, style, frame, object, embed, base, meta, link and noscript elements cannot be created from a dynamic tag."), { name: "MixError", code: "MIX_ERR_PARSE_SYNTAX" });\n`);
+        parts.push(`  if (__SSR_BLOCKED_DYNAMIC_TAGS.has(__tag.toLowerCase())) throw Object.assign(new Error("[MIX_ERR_PARSE_SYNTAX] Dynamic element tag \\"" + __tag + "\\" is not allowed: elements that run code, load documents or change parsing (script, style, frames, object, embed, base, meta, link, noscript and similar) cannot be created from a dynamic tag."), { name: "MixError", code: "MIX_ERR_PARSE_SYNTAX" });\n`);
         parts.push(`  __html += "<" + __tag;\n`);
         if (scopeHash) {
           parts.push(`  __html += " ${scopeHash}";\n`);
