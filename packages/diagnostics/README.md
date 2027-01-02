@@ -1,7 +1,7 @@
 # @dotmix/diagnostics
 
 **Classification:** Development tool / published compiler internal.\
-**Version:** 0.7.2.\
+**Version:** 0.7.3.\
 **Dependencies:** none.
 
 Shared diagnostic classes, codes, severities, source spans, and code-frame formatting for the dotMix toolchain.
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install -D @dotmix/diagnostics@0.7.2
+npm install -D @dotmix/diagnostics@0.7.3
 ```
 
 ## Usage

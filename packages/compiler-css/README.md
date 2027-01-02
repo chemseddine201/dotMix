@@ -1,8 +1,8 @@
 # @dotmix/compiler-css
 
 **Classification:** Development tool / published compiler internal.\
-**Version:** 0.7.2.\
-**Dependencies:** `@dotmix/diagnostics@0.7.2`, `@dotmix/ast@0.7.2`, `css-tree@3.1.0`.
+**Version:** 0.7.3.\
+**Dependencies:** `@dotmix/diagnostics@0.7.3`, `@dotmix/ast@0.7.3`, `css-tree@3.1.0`.
 
 Scoped CSS compiler for dotMix components, including preprocessor inputs and security checks.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install -D @dotmix/compiler-css@0.7.2
+npm install -D @dotmix/compiler-css@0.7.3
 ```
 
 ## Usage

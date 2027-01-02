@@ -1,6 +1,6 @@
 # dotMix marketing-site example
 
-A static marketing-site example built with dotMix 0.7.2 core packages plus the optional `@dotmix/image` package.
+A static marketing-site example built with dotMix 0.7.3 core packages plus the optional `@dotmix/image` package.
 
 ## Packages
 
@@ -8,7 +8,7 @@ A static marketing-site example built with dotMix 0.7.2 core packages plus the o
 - Optional: `@dotmix/image`
 - Development tool: `@dotmix/cli`
 
-Dependencies are declared in `package.json` at `0.7.2`. In this repository, install from the workspace root so the local packages are linked. Outside the repository, install the published `0.7.2` packages before running the scripts.
+Dependencies are declared in `package.json` at `0.7.3`. In this repository, install from the workspace root so the local packages are linked. Outside the repository, install the published `0.7.3` packages before running the scripts.
 
 ## Commands
 

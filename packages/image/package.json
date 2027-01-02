@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/image",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Optional responsive image component (<Picture>) and build-time AVIF/WebP optimizer for dotMix",
   "files": [
     "dist",
@@ -30,7 +30,7 @@
     }
   },
   "dependencies": {
-    "@dotmix/runtime": "0.7.2"
+    "@dotmix/runtime": "0.7.3"
   },
   "peerDependencies": {
     "sharp": "^0.33.0"

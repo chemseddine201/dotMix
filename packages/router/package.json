@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/router",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Production client router for dotMix with Radix-Trie matching and no external dependencies",
   "files": [
     "dist",
@@ -21,10 +21,10 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "dependencies": {
-    "@dotmix/runtime": "0.7.2"
+    "@dotmix/runtime": "0.7.3"
   },
   "devDependencies": {
-    "@dotmix/diagnostics": "0.7.2"
+    "@dotmix/diagnostics": "0.7.3"
   },
   "license": "MIT",
   "exports": {

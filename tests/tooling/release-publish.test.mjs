@@ -1,3 +1,4 @@
+/* global URL */
 // Release publishing must never ship stale dist/ output or trip over the
 // private editor workspace: the build cleans generated output first, and the
 // publish command builds fresh, then publishes only public packages.
@@ -19,12 +20,12 @@ function fixtureRoot() {
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
     fs.writeFileSync(filePath, content, "utf8");
   };
-  write("packages/runtime/package.json", JSON.stringify({ name: "@dotmix/runtime", version: "0.7.2" }));
+  write("packages/runtime/package.json", JSON.stringify({ name: "@dotmix/runtime", version: "0.7.3" }));
   write("packages/runtime/dist/index.js", "export {};\n");
   write("packages/runtime/dist/permissions/ability.js", "export class PureAbility {}\n");
   write("packages/runtime/src/index.ts", "export {};\n");
   write("packages/runtime/tsconfig.tsbuildinfo", "{}\n");
-  write("packages/permissions/package.json", JSON.stringify({ name: "@dotmix/permissions", version: "0.7.2" }));
+  write("packages/permissions/package.json", JSON.stringify({ name: "@dotmix/permissions", version: "0.7.3" }));
   write("editors/vscode-mix/package.json", JSON.stringify({ name: "vscode-mix", private: true }));
   write("editors/vscode-mix/dist/extension.js", "export {};\n");
   return root;

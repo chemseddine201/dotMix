@@ -1,8 +1,8 @@
 # @dotmix/vite-plugin
 
 **Classification:** Development tool.\
-**Version:** 0.7.2.\
-**Dependencies:** `@dotmix/compiler-frontend@0.7.2`, `@dotmix/compiler-semantic@0.7.2`, `@dotmix/compiler-codegen@0.7.2`.
+**Version:** 0.7.3.\
+**Dependencies:** `@dotmix/compiler-frontend@0.7.3`, `@dotmix/compiler-semantic@0.7.3`, `@dotmix/compiler-codegen@0.7.3`.
 
 Vite and Rollup plugin for the dotMix compiler with HMR and scoped CSS extraction.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install -D @dotmix/vite-plugin@0.7.2
+npm install -D @dotmix/vite-plugin@0.7.3
 ```
 
 ## Usage

@@ -1,8 +1,8 @@
 # @dotmix/sync
 
 **Classification:** Optional runtime addition.\
-**Version:** 0.7.2.\
-**Dependencies:** `@dotmix/runtime@0.7.2`.
+**Version:** 0.7.3.\
+**Dependencies:** `@dotmix/runtime@0.7.3`.
 
 Local-first reactive CRDT state sync engine for dotMix.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install @dotmix/sync@0.7.2
+npm install @dotmix/sync@0.7.3
 ```
 
 ## Usage

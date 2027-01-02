@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/sanitizer-dompurify",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Optional HTML sanitizer adapter for dotMix built on DOMPurify",
   "files": [
     "dist",
@@ -26,7 +26,7 @@
     }
   },
   "dependencies": {
-    "@dotmix/runtime": "0.7.2"
+    "@dotmix/runtime": "0.7.3"
   },
   "peerDependencies": {
     "dompurify": "^3.2.4"

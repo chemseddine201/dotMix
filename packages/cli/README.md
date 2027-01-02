@@ -1,8 +1,8 @@
 # @dotmix/cli
 
 **Classification:** Development tool.\
-**Version:** 0.7.2.\
-**Dependencies:** `@dotmix/compiler-frontend@0.7.2`, `@dotmix/compiler-semantic@0.7.2`, `@dotmix/compiler-codegen@0.7.2`, `@dotmix/compiler-css@0.7.2`, `@dotmix/compiler-ssr@0.7.2`, `@dotmix/diagnostics@0.7.2`, `@dotmix/router@0.7.2`, `@dotmix/runtime@0.7.2`, `@dotmix/vite-plugin@0.7.2`, `@dotmix/ast@0.7.2`.
+**Version:** 0.7.3.\
+**Dependencies:** `@dotmix/compiler-frontend@0.7.3`, `@dotmix/compiler-semantic@0.7.3`, `@dotmix/compiler-codegen@0.7.3`, `@dotmix/compiler-css@0.7.3`, `@dotmix/compiler-ssr@0.7.3`, `@dotmix/diagnostics@0.7.3`, `@dotmix/router@0.7.3`, `@dotmix/runtime@0.7.3`, `@dotmix/vite-plugin@0.7.3`, `@dotmix/ast@0.7.3`.
 
 The `mix` and `dotmix` commands for creating, developing, checking, building, previewing, and testing dotMix projects.
 
@@ -13,12 +13,12 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install -D @dotmix/cli@0.7.2
+npm install -D @dotmix/cli@0.7.3
 ```
 
 ## Usage
 
-`npx -p @dotmix/cli@0.7.2 mix create my-app --ts --css` creates the default core-only minimal counter. Use `--template standard` for the full optional-inclusive starter.
+`npx -p @dotmix/cli@0.7.3 mix create my-app --ts --css` creates the default core-only minimal counter. Use `--template standard` for the full optional-inclusive starter.
 
 ## Limits and stability
 

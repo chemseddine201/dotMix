@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/diagnostics",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Shared diagnostic classes, codes and source spans for the dotMix toolchain",
   "files": [
     "dist",

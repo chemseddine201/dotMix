@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/stream",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Optional resumable island streaming and progressive hydration for dotMix SSR",
   "files": [
     "dist",
@@ -30,10 +30,10 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@dotmix/runtime": "0.7.2"
+    "@dotmix/runtime": "0.7.3"
   },
   "devDependencies": {
-    "@dotmix/diagnostics": "0.7.2"
+    "@dotmix/diagnostics": "0.7.3"
   },
   "license": "MIT"
 }

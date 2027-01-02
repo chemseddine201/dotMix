@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/vite-plugin",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Vite and Rollup plugin for the dotMix compiler with HMR and scoped CSS extraction",
   "files": [
     "dist",
@@ -20,9 +20,9 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "dependencies": {
-    "@dotmix/compiler-frontend": "0.7.2",
-    "@dotmix/compiler-semantic": "0.7.2",
-    "@dotmix/compiler-codegen": "0.7.2"
+    "@dotmix/compiler-frontend": "0.7.3",
+    "@dotmix/compiler-semantic": "0.7.3",
+    "@dotmix/compiler-codegen": "0.7.3"
   },
   "license": "MIT",
   "exports": {

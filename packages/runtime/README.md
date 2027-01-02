@@ -1,7 +1,7 @@
 # @dotmix/runtime
 
 **Classification:** Core.\
-**Version:** 0.7.2.\
+**Version:** 0.7.3.\
 **Dependencies:** none.
 
 Zero-dependency reactive runtime for compiled dotMix components: signals, direct DOM updates, control flow, hydration, platform helpers, security helpers, and directive contracts.
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install @dotmix/runtime@0.7.2
+npm install @dotmix/runtime@0.7.3
 ```
 
 ## Usage

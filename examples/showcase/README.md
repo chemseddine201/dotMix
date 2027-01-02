@@ -1,6 +1,6 @@
 # dotMix showcase example
 
-A broad showcase application for dotMix 0.7.2. It intentionally exercises optional packages; it is not the minimal starter and should not be used to judge the core entry cost.
+A broad showcase application for dotMix 0.7.3. It intentionally exercises optional packages; it is not the minimal starter and should not be used to judge the core entry cost.
 
 ## Packages
 
@@ -8,7 +8,7 @@ A broad showcase application for dotMix 0.7.2. It intentionally exercises option
 - Optional: `@dotmix/forms`, `@dotmix/helpers`, `@dotmix/interop`, `@dotmix/permissions`, `@dotmix/server-node`, `@dotmix/stream`, `@dotmix/sync`
 - Development tool: `@dotmix/cli`
 
-Dependencies are declared in `package.json` at `0.7.2`. In this repository, install from the workspace root so the local packages are linked. Outside the repository, install the published `0.7.2` packages before running the scripts.
+Dependencies are declared in `package.json` at `0.7.3`. In this repository, install from the workspace root so the local packages are linked. Outside the repository, install the published `0.7.3` packages before running the scripts.
 
 ## Commands
 
@@ -21,5 +21,5 @@ npm run build
 For the core-only first experience, scaffold the default minimal template instead:
 
 ```bash
-npx -p @dotmix/cli@0.7.2 mix create my-app --ts --css
+npx -p @dotmix/cli@0.7.3 mix create my-app --ts --css
 ```

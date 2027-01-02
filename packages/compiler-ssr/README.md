@@ -1,8 +1,8 @@
 # @dotmix/compiler-ssr
 
 **Classification:** Core SSR/SSG development tool.\
-**Version:** 0.7.2.\
-**Dependencies:** `@dotmix/ast@0.7.2`, `@dotmix/compiler-semantic@0.7.2`, `@dotmix/compiler-css@0.7.2`, `@dotmix/diagnostics@0.7.2`, `typescript@6.0.3`.
+**Version:** 0.7.3.\
+**Dependencies:** `@dotmix/ast@0.7.3`, `@dotmix/compiler-semantic@0.7.3`, `@dotmix/compiler-css@0.7.3`, `@dotmix/diagnostics@0.7.3`, `typescript@6.0.3`.
 
 Ahead-of-time server-side rendering compiler for dotMix.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install -D @dotmix/compiler-ssr@0.7.2
+npm install -D @dotmix/compiler-ssr@0.7.3
 ```
 
 ## Usage

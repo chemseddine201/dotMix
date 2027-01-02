@@ -7,6 +7,84 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.7.3] - Unreleased
+
+All `@dotmix/*` packages move to 0.7.3 together. This release fixes the 16
+issues found in the dissection of 0.7.2; each fix has a regression test.
+Every release before 0.7.2 stays deprecated.
+
+### Fixed
+- **Scheduler:** an effect cleanup or error handler that threw during a
+  flush froze that effect and every effect queued after it. Cleanup errors
+  now go to the owner's error handler, the effect still runs, and effects
+  that were not processed stay queued.
+- **SSR props:** a child component received every prop of its parent
+  (`{ ...props }`), so its `<slot>` rendered the parent's children and parent
+  props leaked into the child's markup and island `data-props`. A child now
+  gets only the props written on its own call, as on the client.
+- **SSR escaping:** non-function children were printed unescaped in a slot
+  outlet (an XSS path). They are now HTML-escaped.
+- **Trusted Types:** `mix-html` now writes the native TrustedHTML from the
+  `mix-html#trusted` policy, so it works under
+  `require-trusted-types-for 'script'`.
+- **Dev and preview servers:** a malformed percent escape in a URL no longer
+  stops the server (400 instead), and a sibling folder sharing the root's
+  name (`app-old`, `dist-old`) is no longer readable.
+- **Dev endpoints:** `/__mix/frame` shows only module sources (never `.env`
+  or other project files), every `/__mix/*` endpoint refuses cross-site
+  requests and unknown Host names, `--cors` never applies to `/__mix/*`, and
+  open-in-editor is POST-only with a per-server token.
+- **Number inputs:** `bind:value` on `type="number"` and `type="range"` can
+  be cleared; an empty field writes `null` (it wrote 0), and the field is not
+  rewritten while the typed text equals the state.
+- **Inline styles:** style strings and values are read with a tokenizer that
+  respects quoted strings and `url()`, so `data:...;base64` backgrounds work
+  in string and object form and a quoted `;` no longer corrupts neighbouring
+  declarations. Real and escaped delimiters are still refused.
+- **CSS policy:** validated values are returned as written, not
+  escape-decoded (`content: "\22"` stayed broken as `"""`).
+- **Spread:** `mix-html` inside an attribute spread is dropped with a
+  `MIX_SEC_HTML_CONTEXT` warning instead of throwing and aborting the rest
+  of the spread.
+- **Allowlists:** security allowlists (`URL_ATTRIBUTES` and the sanitizer
+  lists) can no longer be modified through `Set.prototype` methods.
+- **Events:** event handlers run inside `batch()`, so effects run once per
+  event and never see intermediate states.
+- **Dynamic tags:** `<{~tag}>` refuses `script`, `style`, `iframe`, `frame`,
+  `frameset`, `object`, `embed`, `applet`, `base`, `meta`, `link` and
+  `noscript` on the client and in SSR (`BLOCKED_DYNAMIC_TAGS`).
+- **Stream recovery:** `@dotmix/stream` passes recovered chunk HTML through
+  the application's SanitizerProvider instead of raw `innerHTML`.
+
+### Added
+- `signal.set.value(next)` stores a value as is, so a signal can hold a
+  function (`set(fn)` still calls `fn` as an updater).
+- `@dotmix/runtime/security` exports `BLOCKED_DYNAMIC_TAGS` and
+  `isBlockedDynamicTag`.
+- `csp: { target: "apache" }` makes a static `mix build` write
+  `dist/.htaccess` for Apache hosting: `ErrorDocument 404`, clean URLs for
+  prerendered routes, long caching for hashed assets, security headers, and
+  the build's Content-Security-Policy with its inline-script and style
+  hashes.
+
+### Changed
+- An empty number or range input bound with `bind:value` now writes `null`
+  instead of `0`. Code that relied on 0 for an empty field must handle
+  `null`.
+- `resilientHydrate` needs a SanitizerProvider (for example
+  `@dotmix/sanitizer-dompurify`) to insert recovered chunks; without one the
+  chunk is reported through `onChunkDropped` and the island mounts fresh.
+- A dynamic tag that resolves to one of the blocked names now throws
+  `MIX_ERR_PARSE_SYNTAX`.
+
+### Migration from 0.7.2
+1. Update every `@dotmix/*` dependency to `0.7.3` together.
+2. If you use `bind:value` on number inputs, treat `null` as empty.
+3. If you use `resilientHydrate` chunk recovery, configure a
+   SanitizerProvider.
+
+---
+
 ## [0.7.2] - 2027-01-02
 
 All `@dotmix/*` packages move to 0.7.2 together. **Every release before
