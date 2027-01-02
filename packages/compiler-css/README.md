@@ -1,8 +1,8 @@
 # @dotmix/compiler-css
 
 **Classification:** Development tool / published compiler internal.\
-**Version:** 1.0.0.\
-**Dependencies:** `@dotmix/diagnostics@1.0.0`, `@dotmix/ast@1.0.0`, `css-tree@3.1.0`.
+**Version:** 0.7.0.\
+**Dependencies:** `@dotmix/diagnostics@0.7.0`, `@dotmix/ast@0.7.0`, `css-tree@3.1.0`.
 
 Scoped CSS compiler for dotMix components, including preprocessor inputs and security checks.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install -D @dotmix/compiler-css@1.0.0
+npm install -D @dotmix/compiler-css@0.7.0
 ```
 
 ## Usage
@@ -22,7 +22,7 @@ Normally consumed through `@dotmix/cli`; install directly only for compiler tool
 
 Depends on `css-tree` at build time. It is not a browser runtime package.
 
-Documented public entry points follow Semantic Versioning in the 1.x line. Undocumented internals and compiler-generated deep entries are not a stable hand-written application API.
+This is a pre-1.0 package. Breaking changes are documented in the changelog with migration steps. Undocumented internals and compiler-generated deep entries are not a stable hand-written application API.
 
 See the [main README](https://github.com/chemseddine201/dotMix#readme) and [CHANGELOG](https://github.com/chemseddine201/dotMix/blob/master/CHANGELOG.md).
 

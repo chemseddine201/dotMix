@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/runtime",
-  "version": "1.0.0",
+  "version": "0.7.0",
   "description": "Zero-dependency reactive runtime for compiled dotMix components",
   "files": [
     "dist",
@@ -67,7 +67,7 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@dotmix/diagnostics": "1.0.0"
+    "@dotmix/diagnostics": "0.7.0"
   },
   "license": "MIT"
 }

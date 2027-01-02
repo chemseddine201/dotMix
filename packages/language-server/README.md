@@ -1,8 +1,8 @@
 # @dotmix/language-server
 
 **Classification:** Development tool.\
-**Version:** 1.0.0.\
-**Dependencies:** `@dotmix/compiler-frontend@1.0.0`, `@dotmix/compiler-semantic@1.0.0`, `@dotmix/diagnostics@1.0.0`, `@dotmix/ast@1.0.0`.
+**Version:** 0.7.0.\
+**Dependencies:** `@dotmix/compiler-frontend@0.7.0`, `@dotmix/compiler-semantic@0.7.0`, `@dotmix/diagnostics@0.7.0`, `@dotmix/ast@0.7.0`.
 
 Language Server Protocol implementation for dotMix `.mix` and `.tix` files.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install -D @dotmix/language-server@1.0.0
+npm install -D @dotmix/language-server@0.7.0
 ```
 
 ## Usage
@@ -22,7 +22,7 @@ Normally consumed by the editor extension. The package provides `dotmix-lsp` and
 
 Editor support is separate from the browser runtime. The VS Code extension is not on the Marketplace yet.
 
-Documented public entry points follow Semantic Versioning in the 1.x line. Undocumented internals and compiler-generated deep entries are not a stable hand-written application API.
+This is a pre-1.0 package. Breaking changes are documented in the changelog with migration steps. Undocumented internals and compiler-generated deep entries are not a stable hand-written application API.
 
 See the [main README](https://github.com/chemseddine201/dotMix#readme) and [CHANGELOG](https://github.com/chemseddine201/dotMix/blob/master/CHANGELOG.md).
 

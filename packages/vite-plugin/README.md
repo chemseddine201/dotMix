@@ -1,8 +1,8 @@
 # @dotmix/vite-plugin
 
 **Classification:** Development tool.\
-**Version:** 1.0.0.\
-**Dependencies:** `@dotmix/compiler-frontend@1.0.0`, `@dotmix/compiler-semantic@1.0.0`, `@dotmix/compiler-codegen@1.0.0`.
+**Version:** 0.7.0.\
+**Dependencies:** `@dotmix/compiler-frontend@0.7.0`, `@dotmix/compiler-semantic@0.7.0`, `@dotmix/compiler-codegen@0.7.0`.
 
 Vite and Rollup plugin for the dotMix compiler with HMR and scoped CSS extraction.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install -D @dotmix/vite-plugin@1.0.0
+npm install -D @dotmix/vite-plugin@0.7.0
 ```
 
 ## Usage
@@ -22,7 +22,7 @@ Install as a development dependency in Vite/Rollup projects. Most applications c
 
 Build-time only; it is not shipped as browser runtime code.
 
-Documented public entry points follow Semantic Versioning in the 1.x line. Undocumented internals and compiler-generated deep entries are not a stable hand-written application API.
+This is a pre-1.0 package. Breaking changes are documented in the changelog with migration steps. Undocumented internals and compiler-generated deep entries are not a stable hand-written application API.
 
 See the [main README](https://github.com/chemseddine201/dotMix#readme) and [CHANGELOG](https://github.com/chemseddine201/dotMix/blob/master/CHANGELOG.md).
 

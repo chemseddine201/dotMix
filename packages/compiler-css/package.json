@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/compiler-css",
-  "version": "1.0.0",
+  "version": "0.7.0",
   "description": "Scoped CSS compiler for dotMix components (:global, :deep, preprocessors)",
   "files": [
     "dist",
@@ -25,8 +25,8 @@
     }
   },
   "dependencies": {
-    "@dotmix/diagnostics": "1.0.0",
-    "@dotmix/ast": "1.0.0",
+    "@dotmix/diagnostics": "0.7.0",
+    "@dotmix/ast": "0.7.0",
     "css-tree": "3.1.0"
   },
   "license": "MIT"

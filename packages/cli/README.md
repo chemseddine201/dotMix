@@ -1,8 +1,8 @@
 # @dotmix/cli
 
 **Classification:** Development tool.\
-**Version:** 1.0.0.\
-**Dependencies:** `@dotmix/compiler-frontend@1.0.0`, `@dotmix/compiler-semantic@1.0.0`, `@dotmix/compiler-codegen@1.0.0`, `@dotmix/compiler-css@1.0.0`, `@dotmix/compiler-ssr@1.0.0`, `@dotmix/diagnostics@1.0.0`, `@dotmix/router@1.0.0`, `@dotmix/runtime@1.0.0`, `@dotmix/vite-plugin@1.0.0`, `@dotmix/ast@1.0.0`.
+**Version:** 0.7.0.\
+**Dependencies:** `@dotmix/compiler-frontend@0.7.0`, `@dotmix/compiler-semantic@0.7.0`, `@dotmix/compiler-codegen@0.7.0`, `@dotmix/compiler-css@0.7.0`, `@dotmix/compiler-ssr@0.7.0`, `@dotmix/diagnostics@0.7.0`, `@dotmix/router@0.7.0`, `@dotmix/runtime@0.7.0`, `@dotmix/vite-plugin@0.7.0`, `@dotmix/ast@0.7.0`.
 
 The `mix` and `dotmix` commands for creating, developing, checking, building, previewing, and testing dotMix projects.
 
@@ -11,18 +11,18 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install -D @dotmix/cli@1.0.0
+npm install -D @dotmix/cli@0.7.0
 ```
 
 ## Usage
 
-`npx -p @dotmix/cli@1.0.0 mix create my-app --ts --css` creates the default core-only minimal counter. Use `--template standard` for the full optional-inclusive starter.
+`npx -p @dotmix/cli@0.7.0 mix create my-app --ts --css` creates the default core-only minimal counter. Use `--template standard` for the full optional-inclusive starter.
 
 ## Limits and stability
 
 The CLI is a development dependency. Generated projects pin the same dotMix version for runtime and CLI packages.
 
-Documented public entry points follow Semantic Versioning in the 1.x line. Undocumented internals and compiler-generated deep entries are not a stable hand-written application API.
+This is a pre-1.0 package. Breaking changes are documented in the changelog with migration steps. Undocumented internals and compiler-generated deep entries are not a stable hand-written application API.
 
 See the [main README](https://github.com/chemseddine201/dotMix#readme) and [CHANGELOG](https://github.com/chemseddine201/dotMix/blob/master/CHANGELOG.md).
 

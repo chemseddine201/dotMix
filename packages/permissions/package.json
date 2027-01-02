@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/permissions",
-  "version": "1.0.0",
+  "version": "0.7.0",
   "description": "Optional RBAC/ABAC permissions for dotMix",
   "files": [
     "dist",
@@ -26,7 +26,7 @@
     }
   },
   "dependencies": {
-    "@dotmix/runtime": "1.0.0"
+    "@dotmix/runtime": "0.7.0"
   },
   "license": "MIT"
 }

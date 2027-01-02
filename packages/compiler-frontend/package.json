@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/compiler-frontend",
-  "version": "1.0.0",
+  "version": "0.7.0",
   "description": "Lexer and template parser for dotMix .mix and .tix components",
   "files": [
     "dist",
@@ -25,8 +25,8 @@
     }
   },
   "dependencies": {
-    "@dotmix/diagnostics": "1.0.0",
-    "@dotmix/ast": "1.0.0",
+    "@dotmix/diagnostics": "0.7.0",
+    "@dotmix/ast": "0.7.0",
     "typescript": "6.0.3"
   },
   "license": "MIT"

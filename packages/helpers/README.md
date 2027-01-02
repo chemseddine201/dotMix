@@ -1,8 +1,8 @@
 # @dotmix/helpers
 
 **Classification:** Optional runtime addition.\
-**Version:** 1.0.0.\
-**Dependencies:** `@dotmix/runtime@1.0.0`.
+**Version:** 0.7.0.\
+**Dependencies:** `@dotmix/runtime@0.7.0`.
 
 Standard-library helpers for data, datetime, HTTP, async work, and web utilities.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install @dotmix/helpers@1.0.0
+npm install @dotmix/helpers@0.7.0
 ```
 
 ## Usage
@@ -22,7 +22,7 @@ Use narrow subpaths such as `@dotmix/helpers/http` or `@dotmix/helpers/datetime`
 
 No external dependencies; depends only on `@dotmix/runtime`. Not included in minimal unless imported.
 
-Documented public entry points follow Semantic Versioning in the 1.x line. Undocumented internals and compiler-generated deep entries are not a stable hand-written application API.
+This is a pre-1.0 package. Breaking changes are documented in the changelog with migration steps. Undocumented internals and compiler-generated deep entries are not a stable hand-written application API.
 
 See the [main README](https://github.com/chemseddine201/dotMix#readme) and [CHANGELOG](https://github.com/chemseddine201/dotMix/blob/master/CHANGELOG.md).
 

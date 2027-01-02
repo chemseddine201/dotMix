@@ -7,12 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [1.0.0] - 2027-01-02
+## [0.7.0] - 2027-01-02
 
-All `@dotmix/*` packages move to 1.0.0 together. This is the first stable
-release line: documented public entry points follow Semantic Versioning.
-Compiler-generated deep runtime entries and undocumented internals are not a
-stable application API.
+All `@dotmix/*` packages move to 0.7.0 together. This is a large pre-1.0
+identity release: the core is separated from optional additions before the
+first stable line. Breaking changes are documented below with migration
+steps. Compiler-generated deep runtime entries and undocumented internals are
+not a stable application API.
 
 ### Added
 - `@dotmix/permissions`: optional RBAC/ABAC package extracted from the runtime.
@@ -43,7 +44,7 @@ stable application API.
   includes optional packages; minimal is the core-first path.
 
 ### Migration from 0.6.1
-1. Update every `@dotmix/*` dependency to `1.0.0` together.
+1. Update every `@dotmix/*` dependency to `0.7.0` together.
 2. Replace `@dotmix/runtime/permissions` with `@dotmix/permissions` and
    `@dotmix/runtime/forms` with `@dotmix/forms`; install those packages only if
    the application uses them.
