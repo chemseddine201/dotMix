@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [0.7.3] - Unreleased
+## [0.7.3] - 2027-01-02
 
 All `@dotmix/*` packages move to 0.7.3 together. This release fixes the 16
 issues found in the dissection of 0.7.2; each fix has a regression test.
@@ -55,6 +55,26 @@ Every release before 0.7.2 stays deprecated.
   `noscript` on the client and in SSR (`BLOCKED_DYNAMIC_TAGS`).
 - **Stream recovery:** `@dotmix/stream` passes recovered chunk HTML through
   the application's SanitizerProvider instead of raw `innerHTML`.
+- **Dev server module route:** `/@modules/...` built its file path without a
+  containment check, so an encoded `..` (`%2F`) read any file, `.env`
+  included, and with `--cors` any website could fetch it. Only files inside a
+  package's `dist/` are served now, and every dev-server file route
+  (modules, component styles, project sources, `public/`) checks
+  containment.
+- **Dev server Host check:** every request is checked, not only `/__mix/*`.
+  Loopback names and the configured host are accepted; a private-network IP
+  is accepted only when the server listens beyond loopback (`--host 0.0.0.0`
+  or a LAN address); public IPs and other names are refused.
+- **Component style requests** (`?mix-css=1`) are limited to `.mix`/`.tix`
+  files inside the project.
+- **Apache `.htaccess`:** the base path is validated (letters, digits, `.`,
+  `_`, `~`, `-` per segment) and escaped in the cache rule, so a configured
+  base can no longer add Apache directives.
+- **Allowlists:** dynamic tags also refuse `plaintext`, `xmp`, `noembed`,
+  `noframes`, `portal` and `fencedframe`; the DOMPurify sanitizer drops
+  `plaintext`, `math`, `portal` and `fencedframe` subtrees and checks every
+  URL attribute the runtime checks; server-rendered `<Picture>` applies the
+  style and srcset policies (it wrote them unchecked).
 
 ### Added
 - `signal.set.value(next)` stores a value as is, so a signal can hold a
@@ -76,6 +96,9 @@ Every release before 0.7.2 stays deprecated.
   chunk is reported through `onChunkDropped` and the island mounts fresh.
 - A dynamic tag that resolves to one of the blocked names now throws
   `MIX_ERR_PARSE_SYNTAX`.
+- `mix dev` answers 403 to a Host name it does not serve. Opening it from
+  another device on the LAN needs `--host 0.0.0.0` (or the LAN address),
+  and a custom host name needs `--host <name>`.
 
 ### Migration from 0.7.2
 1. Update every `@dotmix/*` dependency to `0.7.3` together.

@@ -55,7 +55,7 @@ export default function App() {
 
 Run `cd my-app && npm install && npm run dev`.
 
-**Size, stated plainly:** the packed `@dotmix/runtime@0.7.3` tarball contains 337,712 unpacked bytes across 114 files; that is the published package (JavaScript and declarations; source maps are built locally but not shipped), not what a browser downloads. In the measured default minimal counter build for 0.7.2, reachable JavaScript was 27 files, 127,538 raw bytes, 33,890 bytes as a per-file gzip sum, and 29,660 bytes as a per-file brotli sum. Permissions, forms, helpers, and CRDT sync were not in that vendor output. Treat any smaller runtime figure as a different measurement boundary, not as this app's entry cost.
+**Size, stated plainly:** the packed `@dotmix/runtime@0.7.3` tarball contains 337,864 unpacked bytes across 114 files; that is the published package (JavaScript and declarations; source maps are built locally but not shipped), not what a browser downloads. In the measured default minimal counter build for 0.7.2, reachable JavaScript was 27 files, 127,538 raw bytes, 33,890 bytes as a per-file gzip sum, and 29,660 bytes as a per-file brotli sum. Permissions, forms, helpers, and CRDT sync were not in that vendor output. Treat any smaller runtime figure as a different measurement boundary, not as this app's entry cost.
 
 ---
 

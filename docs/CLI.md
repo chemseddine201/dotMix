@@ -95,6 +95,7 @@ mix dev [dir] --port 3000 --host 0.0.0.0 --open
 - `-p, --port <number>`: Port number to bind (default: `3000`).
 - `--host [address]`: Host IP to bind to (e.g. `0.0.0.0` or `localhost`).
 - `--open`: Automatically opens the project in the default web browser.
+- The dev server answers only to loopback names, the `--host` value, and (when it listens on `0.0.0.0` or a LAN address) private-network IPs; any other Host gets 403, which blocks DNS rebinding.
 - `--cors`: Enable cross-origin resource sharing headers for modules and assets. The dev-only `/__mix/*` endpoints (code frames, open in editor) never get CORS headers, refuse requests from other sites and from unknown host names, and open-in-editor accepts only a POST that carries the dev server's token.
 - `--mode <mode>`: Environment mode name used for `.env.<mode>` loading and `import.meta.env.MODE` (default: `development`).
 
