@@ -105,11 +105,17 @@ export function writeProductionShell(options: ProductionShellOptions): Productio
     const packageDirectory = packageDirectories.get(packageName)!;
     const sortedFiles = [...files].sort();
     const packageHash = computePackageModulesHash(packageDirectory, sortedFiles);
-    const vendorDirectory = path.join(options.outputDirectory, VENDOR_DIRECTORY_NAME, packageHash, ...packageName.split("/"));
+    // Flat, host-safe vendor layout: vendor/<hash>/dotmix-runtime/core/index.js.
+    // Scoped names ("@dotmix/runtime") and the package's own dist/ segment are not
+    // reproduced in the deployed tree: some static hosts/file managers mishandle
+    // "@" directories and deep nesting, which made copied files 404 while the
+    // import map pointed at vendor/<hash>/@dotmix/runtime/dist/... paths.
+    const vendorPackageDirectoryName = packageName.replace(/^@/, "").replace(/\//g, "-");
+    const vendorDirectory = path.join(options.outputDirectory, VENDOR_DIRECTORY_NAME, packageHash, vendorPackageDirectoryName);
     const copiedFiles = copyPackageModules(packageDirectory, vendorDirectory, sortedFiles);
     writtenFiles.push(...copiedFiles);
     vendorFiles.push(...copiedFiles);
-    const vendorUrl = `${options.basePath}${VENDOR_DIRECTORY_NAME}/${packageHash}/${packageName}/`;
+    const vendorUrl = `${options.basePath}${VENDOR_DIRECTORY_NAME}/${packageHash}/${vendorPackageDirectoryName}/`;
     Object.assign(
       importMapEntries,
       createImportMapEntries(packageName, packageDirectory, packageManifests.get(packageName)!, vendorUrl, importedSpecifiers.get(packageName)!)
@@ -289,7 +295,7 @@ function copyPackageModules(packageDirectory: string, vendorDirectory: string, r
   const copiedFiles: string[] = [];
   for (const sourceFile of reachableFiles ?? listFilesRecursively(distributionDirectory)) {
     if (!sourceFile.endsWith(".js") && !sourceFile.endsWith(".mjs")) continue;
-    const targetFile = path.join(vendorDirectory, "dist", path.relative(distributionDirectory, sourceFile));
+    const targetFile = path.join(vendorDirectory, path.relative(distributionDirectory, sourceFile));
     fs.mkdirSync(path.dirname(targetFile), { recursive: true });
     fs.copyFileSync(sourceFile, targetFile);
     copiedFiles.push(targetFile);
@@ -305,7 +311,8 @@ function createImportMapEntries(
   importedSpecifiers: ReadonlySet<string>
 ): Record<string, string> {
   const importMapEntries: Record<string, string> = {};
-  const toVendorUrl = (packageRelativePath: string): string => `${vendorUrl}${packageRelativePath.replace(/^\.?\//, "")}`;
+  const toVendorUrl = (packageRelativePath: string): string =>
+    `${vendorUrl}${packageRelativePath.replace(/^\.?\//, "").replace(/^dist\//, "")}`;
   const exportsField = manifest.exports;
   if (exportsField && typeof exportsField === "object" && Object.keys(exportsField).some((key) => key.startsWith("."))) {
     for (const specifier of importedSpecifiers) {

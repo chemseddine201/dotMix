@@ -129,7 +129,19 @@ describe(": Production Bundler, Lazy Route Code-Splitting, Minification, Hashed 
       const res = build({ inDir: path.join(appDir, "src"), outDir });
       assert.strictEqual(res.success, true);
       const vendorFiles = fs.readdirSync(path.join(outDir, "vendor"), { recursive: true }).map(String);
-      assert.ok(vendorFiles.some((f) => f.endsWith(path.join("runtime", "dist", "core", "index.js"))));
+      // Flat host-safe layout: no "@scope" directory and no reproduced dist/ segment,
+      // and every import-map vendor URL must exist as a copied file.
+      assert.ok(vendorFiles.some((f) => f.endsWith(path.join("dotmix-runtime", "core", "index.js"))));
+      assert.strictEqual(vendorFiles.some((f) => f.includes("@dotmix")), false);
+      assert.strictEqual(vendorFiles.some((f) => f.includes(`${path.sep}dist${path.sep}`)), false);
+      const vendorIndexHtml = fs.readFileSync(path.join(outDir, "index.html"), "utf-8");
+      const vendorImportMapStart = vendorIndexHtml.indexOf('<script type="importmap">') + '<script type="importmap">'.length;
+      const vendorImportMap = JSON.parse(vendorIndexHtml.slice(vendorImportMapStart, vendorIndexHtml.indexOf("</script>", vendorImportMapStart)));
+      for (const target of Object.values(vendorImportMap.imports)) {
+        if (target.startsWith("/vendor/")) {
+          assert.ok(fs.existsSync(path.join(outDir, target)), `import-map target must exist in dist: ${target}`);
+        }
+      }
       assert.strictEqual(vendorFiles.some((f) => f.includes(`${path.sep}permissions${path.sep}`)), false);
       assert.strictEqual(vendorFiles.some((f) => f.includes(`${path.sep}sync${path.sep}`)), false);
       assert.strictEqual(vendorFiles.some((f) => f.includes(`${path.sep}helpers${path.sep}`)), false);
