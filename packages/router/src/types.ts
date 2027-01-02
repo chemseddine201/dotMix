@@ -2,7 +2,7 @@
  * @dotmix/router — Types and Interfaces (React Router v6/v7 Parity & Mix Native)
  */
 
-import type { CancellationToken } from "@dotmix/runtime";
+import type { CancellationToken } from "@dotmix/runtime/core";
 import type { I18nConfig } from "./i18n.js";
 
 export type NavigationGuardReturn = boolean | string | void | undefined;

@@ -6,7 +6,7 @@
  * Zero external dependencies.
  */
 
-import { signal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 import type { OverlayHost, OverlayReconciler, PendingIntent } from "../contracts.js";
 import { DefaultOverlayReconciler } from "./reconciler.js";
 

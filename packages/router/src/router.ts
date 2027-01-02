@@ -2,16 +2,9 @@
  * @dotmix/router — Production Router Implementation (React Router v6/v7 Parity)
  */
 
-import {
-  createSignal,
-  createEffect,
-  createRoot,
-  createCancellationSource,
-} from "@dotmix/runtime";
-import type {
-  CancellationSource,
-  CancellationToken,
-} from "@dotmix/runtime";
+import { createSignal, createEffect, createRoot, createCancellationSource } from "@dotmix/runtime/core";
+import type { CancellationSource } from "@dotmix/runtime";
+import type { CancellationToken } from "@dotmix/runtime/core";
 import type {
   Router,
   RouterOptions,

@@ -4,7 +4,7 @@
  * 100% zero external dependencies. Built on native globalThis.fetch + CancellationToken.
  */
 
-import type { Signal, CancellationToken } from "@dotmix/runtime";
+import type { Signal, CancellationToken } from "@dotmix/runtime/core";
 
 export type HttpMethod =
   | "GET" | "get"

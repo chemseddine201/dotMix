@@ -1,4 +1,4 @@
-import { useHead } from "@dotmix/runtime";
+import { useHead } from "@dotmix/runtime/dom";
 import { Link } from "@dotmix/router";
 import { getCopy } from "../i18n/copy.js";
 

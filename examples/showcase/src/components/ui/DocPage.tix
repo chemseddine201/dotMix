@@ -1,5 +1,5 @@
 import "./DocPage.css";
-import { provideContext } from "@dotmix/runtime";
+import { provideContext } from "@dotmix/runtime/core";
 import { Head, Title } from "@dotmix/runtime/directives";
 import { createTocController, scrollToSection, TocContext } from "./tocContext.js";
 

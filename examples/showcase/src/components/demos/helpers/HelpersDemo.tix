@@ -1,4 +1,4 @@
-import { signal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 import { dot } from "@dotmix/helpers/data";
 import { dateTime } from "@dotmix/helpers/datetime";
 import { http } from "@dotmix/helpers/http";

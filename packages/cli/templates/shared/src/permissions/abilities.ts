@@ -1,4 +1,4 @@
-import { defineAbility } from "@dotmix/runtime/permissions";
+import { defineAbility } from "@dotmix/permissions";
 import type { TaskSubject } from "./subjects.js";
 
 export interface UserSession {

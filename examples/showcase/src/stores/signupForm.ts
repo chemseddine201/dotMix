@@ -1,4 +1,4 @@
-import { createForm, validators } from "@dotmix/runtime";
+import { createForm, validators } from "@dotmix/forms";
 
 export interface SignupValues {
   email: string;

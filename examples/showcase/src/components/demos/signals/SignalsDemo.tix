@@ -1,4 +1,4 @@
-import { signal, computed, createEffect, batch } from "@dotmix/runtime";
+import { signal, computed, createEffect, batch } from "@dotmix/runtime/core";
 import ActionButton from "../../ui/ActionButton.tix";
 
 export default function SignalsDemo() {

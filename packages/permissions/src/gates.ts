@@ -1,10 +1,10 @@
 /**
- * @dotmix/runtime/permissions — Additional permission gate components (<ElseCan>, <Cannot>, <CanAny>).
+ * @dotmix/permissions — Additional permission gate components (<ElseCan>, <Cannot>, <CanAny>).
  */
 
-import { createMemo } from "../core/index.js";
-import { createConditional } from "../dom/index.js";
-import { DiagnosticCodes, MixError } from "../errors.js";
+import { createMemo } from "@dotmix/runtime/core";
+import { createConditional } from "@dotmix/runtime/dom";
+import { DiagnosticCodes, MixError } from "@dotmix/runtime";
 import { Can } from "./Can.js";
 import { useAbility } from "./context.js";
 import type { Ability, Action } from "./types.js";

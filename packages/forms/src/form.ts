@@ -1,5 +1,5 @@
 /**
- * @dotmix/runtime/forms/form — Signal-backed reactive form controller implementation.
+ * @dotmix/forms/form — Signal-backed reactive form controller implementation.
  */
 
 import {
@@ -9,7 +9,7 @@ import {
   onCleanup,
   getCurrentOwner,
   type CancellationSource
-} from "../core/index.js";
+} from "@dotmix/runtime/core";
 import type { FieldController, FormConfig, FormController } from "./types.js";
 
 export function createForm<T extends object = Record<string, unknown>>(
@@ -116,7 +116,7 @@ export function createForm<T extends object = Record<string, unknown>>(
     if (!ctrl) {
       const state = fields.get(name);
       if (!state) {
-        throw new Error(`[@dotmix/runtime/forms] Unknown field "${String(name)}"`);
+        throw new Error(`[@dotmix/forms] Unknown field "${String(name)}"`);
       }
 
       ctrl = {

@@ -6,13 +6,13 @@ import path from "node:path";
 import { parse } from "../../node_modules/@dotmix/compiler-frontend/dist/index.js";
 import { analyze, typecheckTix } from "../../node_modules/@dotmix/compiler-semantic/dist/index.js";
 import * as runtimeExports from "@dotmix/runtime";
-import * as permissionsExports from "@dotmix/runtime/permissions";
-import * as formsExports from "@dotmix/runtime/forms";
+import * as permissionsExports from "@dotmix/permissions";
+import * as formsExports from "@dotmix/forms";
 import * as routerExports from "@dotmix/router";
 import * as syncExports from "@dotmix/sync";
 
 describe(": Real Package .d.ts & Relative Module Resolution in typecheckTix", () => {
-  test("1. Resolves @dotmix/runtime, @dotmix/runtime/permissions, @dotmix/router, @dotmix/sync, relative .ts, and sibling .tix from disk with 0 diagnostics", () => {
+  test("1. Resolves @dotmix/runtime, @dotmix/permissions, @dotmix/router, @dotmix/sync, relative .ts, and sibling .tix from disk with 0 diagnostics", () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "mix-real-types-"));
     try {
       const buttonPath = path.join(tmpDir, "Button.tix");
@@ -41,8 +41,9 @@ export const itemStore = syncCollection<ItemRecord>({
       fs.writeFileSync(storePath, storeSrc, "utf8");
 
       const pagePath = path.join(tmpDir, "Page.tix");
-      const pageSrc = `import { signal, createForm, validators } from "@dotmix/runtime";
-import { Can, defineAbility } from "@dotmix/runtime/permissions";
+      const pageSrc = `import { signal } from "@dotmix/runtime/core";
+import { createForm, validators } from "@dotmix/forms";
+import { Can, defineAbility } from "@dotmix/permissions";
 import { NavLink } from "@dotmix/router";
 import Button from "./Button.tix";
 import { itemStore } from "./store.js";
@@ -136,8 +137,8 @@ export default function Parent() {
   test("3. Runtime export surface parity guard: every runtime export in @dotmix/runtime, /permissions, /forms, @dotmix/router, and @dotmix/sync resolves in typecheckTix", () => {
     const packages = [
       { spec: "@dotmix/runtime", mod: runtimeExports },
-      { spec: "@dotmix/runtime/permissions", mod: permissionsExports },
-      { spec: "@dotmix/runtime/forms", mod: formsExports },
+      { spec: "@dotmix/permissions", mod: permissionsExports },
+      { spec: "@dotmix/forms", mod: formsExports },
       { spec: "@dotmix/router", mod: routerExports },
       { spec: "@dotmix/sync", mod: syncExports },
     ];

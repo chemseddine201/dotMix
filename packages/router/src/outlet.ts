@@ -2,13 +2,7 @@
  * @dotmix/router — Route Outlet, Routes Tree & Declarative Navigate Components
  */
 
-import {
-  createEffect,
-  createRoot,
-  createMemo,
-  provideContext,
-  useContext,
-} from "@dotmix/runtime";
+import { createEffect, createRoot, createMemo, provideContext, useContext } from "@dotmix/runtime/core";
 import type {
   RouteObject,
   RouteRecord,

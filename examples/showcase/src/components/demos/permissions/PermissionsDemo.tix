@@ -1,5 +1,5 @@
-import { signal, computed } from "@dotmix/runtime";
-import { subject } from "@dotmix/runtime/permissions";
+import { signal, computed } from "@dotmix/runtime/core";
+import { subject } from "@dotmix/permissions";
 import ActionButton from "../../ui/ActionButton.tix";
 import { defineArticleAbility, sampleArticle } from "../../../permissions/articlePolicy.js";
 import type { ArticleRole } from "../../../permissions/articlePolicy.js";

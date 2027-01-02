@@ -1,8 +1,8 @@
 /**
- * @dotmix/runtime/forms/types — Types and interfaces for reactive form controllers and validation.
+ * @dotmix/forms/types — Types and interfaces for reactive form controllers and validation.
  */
 
-import type { CancellationToken } from "../core/index.js";
+import type { CancellationToken } from "@dotmix/runtime/core";
 
 export type ValidatorFn<T = unknown> = (value: T) => string | null | undefined;
 export type SyncValidator<T = unknown> = ValidatorFn<T>;

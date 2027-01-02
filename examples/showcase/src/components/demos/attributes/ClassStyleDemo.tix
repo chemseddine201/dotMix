@@ -1,6 +1,6 @@
 import "./ClassStyleDemo.css";
 import ActionButton from "../../ui/ActionButton.tix";
-import { signal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 
 export default function ClassStyleDemo() {
   const active = signal<boolean>(true);

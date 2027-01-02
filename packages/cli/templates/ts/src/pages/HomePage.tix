@@ -1,6 +1,6 @@
 import "./HomePage.{{styleExt}}";
 import Button from "../components/common/Button.tix";
-import { Can } from "@dotmix/runtime/permissions";
+import { Can } from "@dotmix/permissions";
 
 export default function HomePage() {
   const highlights: readonly { readonly title: string; readonly detail: string }[] = [

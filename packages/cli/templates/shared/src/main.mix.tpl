@@ -1,7 +1,8 @@
 import "./styles/global.{{styleExt}}";
-import { mount, computed } from "@dotmix/runtime";
+import { mount } from "@dotmix/runtime/dom";
+import { computed } from "@dotmix/runtime/core";
 import { RouterProvider, createBrowserRouter, createMemoryRouter } from "@dotmix/router";
-import { PermissionProvider } from "@dotmix/runtime/permissions";
+import { PermissionProvider } from "@dotmix/permissions";
 import { routes } from "./routes.js";
 import { activeUser } from "./stores/authStore.js";
 import { defineAppAbility } from "./permissions/abilities.js";

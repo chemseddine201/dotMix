@@ -1,5 +1,5 @@
 /**
- * @dotmix/runtime/permissions — Native RBAC + ABAC Permissions Engine for Mix/Tix
+ * @dotmix/permissions — Native RBAC + ABAC Permissions Engine for Mix/Tix
  *
  * Implements isomorphic permission checks with fine-grained signal reactivity,
  * signal-aware condition tracking, async cancellation, and field-level permissions.
@@ -16,3 +16,4 @@ export * from "./context.js";
 export * from "./Can.js";
 export * from "./gates.js";
 
+export * from "./can-any.js";

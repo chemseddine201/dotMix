@@ -1,5 +1,5 @@
 import "./TaskListDemo.css";
-import { signal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 import ActionButton from "../../ui/ActionButton.tix";
 import Badge from "../../ui/Badge.tix";
 import { taskCollection, readTaskErrorCode, createTaskId } from "../../../stores/taskCollection.js";

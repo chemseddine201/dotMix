@@ -1,5 +1,5 @@
 import "./SiteHeader.css";
-import type { RefObject } from "@dotmix/runtime";
+import type { RefObject } from "@dotmix/runtime/core";
 import { Link } from "@dotmix/router";
 import { setTheme, themeChoice } from "../../stores/themeStore.js";
 import Logo from "./Logo.tix";

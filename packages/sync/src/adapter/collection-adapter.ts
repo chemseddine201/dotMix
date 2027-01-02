@@ -7,7 +7,7 @@
  * Zero external dependencies.
  */
 
-import { signal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 import type {
   Mutation,
   SyncChannel,

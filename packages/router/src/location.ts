@@ -2,7 +2,8 @@
  * @dotmix/router — Location Parsing, Query String Helpers & Contexts
  */
 
-import { createContext, validateSafeUrl } from "@dotmix/runtime";
+import { createContext } from "@dotmix/runtime/core";
+import { validateSafeUrl } from "@dotmix/runtime/security";
 import type {
   Router,
   RouteRecord,

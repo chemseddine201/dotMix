@@ -1,4 +1,4 @@
-import { createSignal } from "@dotmix/runtime";
+import { createSignal } from "@dotmix/runtime/core";
 
 export interface ThemeToggleProps {
   readonly label?: string;

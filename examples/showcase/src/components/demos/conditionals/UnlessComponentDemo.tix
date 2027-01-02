@@ -1,6 +1,6 @@
 import Badge from "../../ui/Badge.tix";
 import ActionButton from "../../ui/ActionButton.tix";
-import { signal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 import { Unless, Else } from "@dotmix/runtime/directives";
 
 export default function UnlessComponentDemo() {

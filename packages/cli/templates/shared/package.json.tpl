@@ -12,7 +12,9 @@
     "@dotmix/runtime": "{{dotmixVersion}}",
     "@dotmix/router": "{{dotmixVersion}}",
     "@dotmix/sync": "{{dotmixVersion}}",
-    "@dotmix/helpers": "{{dotmixVersion}}"
+    "@dotmix/helpers": "{{dotmixVersion}}",
+    "@dotmix/permissions": "{{dotmixVersion}}",
+    "@dotmix/forms": "{{dotmixVersion}}"
   },
   "devDependencies": {
     "@dotmix/cli": "{{dotmixVersion}}"

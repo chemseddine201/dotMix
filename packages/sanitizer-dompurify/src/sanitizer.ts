@@ -11,12 +11,8 @@
  * (fail-closed).
  */
 
-import {
-  parseSrcsetCandidates,
-  formatSrcsetCandidates,
-  type SanitizerProvider,
-  type SanitizerContext
-} from "@dotmix/runtime";
+import { parseSrcsetCandidates, formatSrcsetCandidates, type SanitizerProvider } from "@dotmix/runtime/security";
+import { type SanitizerContext } from "@dotmix/runtime";
 import {
   DEFAULT_ALLOWED_TAGS,
   DROP_SUBTREE_TAGS,

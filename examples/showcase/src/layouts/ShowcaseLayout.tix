@@ -1,5 +1,5 @@
 import "./ShowcaseLayout.css";
-import { computed, createEffect, createRef, onCleanup, signal } from "@dotmix/runtime";
+import { computed, createEffect, createRef, onCleanup, signal } from "@dotmix/runtime/core";
 import { Outlet, useLocation } from "@dotmix/router";
 import NavSection from "../components/ui/NavSection.tix";
 import PagePager from "../components/ui/PagePager.tix";

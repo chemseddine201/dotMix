@@ -4,7 +4,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { isForbiddenAttribute, type UniversalHeadCollector } from "@dotmix/runtime";
+import { isForbiddenAttribute, type UniversalHeadCollector } from "@dotmix/runtime/dom";
 
 export interface StaticHtmlOptions {
   readonly sourceIndexHtml: string;

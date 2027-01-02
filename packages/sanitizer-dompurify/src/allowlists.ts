@@ -3,7 +3,7 @@
  * CSS property safety patterns, and HTML entity decoding helpers.
  */
 
-import { frozenSet, isSafeUrl } from "@dotmix/runtime";
+import { frozenSet, isSafeUrl } from "@dotmix/runtime/security";
 
 // Exported allowlists are frozen: a dependency must not be able to
 // weaken them process-wide (e.g. DEFAULT_ALLOWED_TAGS.add("script")).

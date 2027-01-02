@@ -185,7 +185,7 @@ dotMix supports both **JavaScript** (`.mix`) and **strict TypeScript** (`.tix`) 
 ```tsx
 import "./UserProfile.scss";
 import { createSignal } from "@dotmix/runtime";
-import { Can } from "@dotmix/runtime/permissions";
+import { Can } from "@dotmix/permissions";
 import { http, useHttp } from "@dotmix/helpers/http";
 import { dateTime } from "@dotmix/helpers/datetime";
 import { dot } from "@dotmix/helpers/data";
@@ -264,7 +264,7 @@ dotMix targets modern web platforms and evergreen runtimes:
 - **Browsers:** Chrome 100+, Edge 100+ and Firefox 100+ (tested); Safari 15.4+ (expected to work, not yet tested). ES2022 baseline.
 - **Web Standards:** Native `BroadcastChannel`, Web Crypto (`crypto.getRandomValues`), IndexedDB, OPFS, and `AbortSignal`.
 - **Server & edge:** Node.js 22+ (tested in CI on 22, 24 and 26). `@dotmix/stream` uses standard Web Streams, so WinterCG runtimes (Cloudflare Workers, Deno, Bun) are targeted but not yet tested.
-- **Security Note:** Client-side RBAC/ABAC rules (`@dotmix/runtime/permissions`) govern UI presentation and interactive workflows; backend APIs must independently enforce authoritative authorization.
+- **Security Note:** Client-side RBAC/ABAC rules (`@dotmix/permissions`) govern UI presentation and interactive workflows; backend APIs must independently enforce authoritative authorization.
 
 ---
 

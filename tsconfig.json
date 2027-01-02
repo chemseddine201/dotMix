@@ -9,6 +9,8 @@
     { "path": "packages/compiler-css" },
     { "path": "packages/compiler-codegen" },
     { "path": "packages/runtime" },
+    { "path": "packages/permissions" },
+    { "path": "packages/forms" },
     { "path": "packages/router" },
     { "path": "packages/compiler-ssr" },
     { "path": "packages/vite-plugin" },
@@ -26,4 +28,3 @@
     { "path": "tools/sync-coordinator" }
   ]
 }
-

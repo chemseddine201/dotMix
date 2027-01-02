@@ -1,5 +1,5 @@
 import "./FormsPage.{{styleExt}}";
-import { createForm, validators } from "@dotmix/runtime";
+import { createForm, validators } from "@dotmix/forms";
 import Button from "../components/common/Button.tix";
 
 export interface ProfileFormValues {

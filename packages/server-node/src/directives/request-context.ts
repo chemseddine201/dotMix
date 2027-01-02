@@ -5,7 +5,7 @@
 import crypto from "node:crypto";
 import { AsyncLocalStorage } from "node:async_hooks";
 import type http from "node:http";
-import type { HeadCollector, RequestContext, StackCollector } from "@dotmix/runtime";
+import type { HeadCollector, RequestContext, StackCollector } from "@dotmix/runtime/dom";
 
 export type { RequestContext };
 

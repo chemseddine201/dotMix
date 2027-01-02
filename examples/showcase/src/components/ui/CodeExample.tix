@@ -1,5 +1,5 @@
 import "./CodeExample.css";
-import { computed, signal } from "@dotmix/runtime";
+import { computed, signal } from "@dotmix/runtime/core";
 import SourceView from "./SourceView.tix";
 
 interface CodeExampleProps {

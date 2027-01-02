@@ -3,13 +3,8 @@
  * safe srcset validation, and zero-network placeholder mode.
  */
 
-import {
-  createElement,
-  insertNode,
-  setAttribute,
-  setSafeSrcset,
-  validateSafeUrl
-} from "@dotmix/runtime";
+import { createElement, insertNode, setAttribute } from "@dotmix/runtime/dom";
+import { setSafeSrcset, validateSafeUrl } from "@dotmix/runtime/security";
 
 export type ImageFormat = "avif" | "webp" | "jpeg" | "png";
 

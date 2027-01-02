@@ -13,14 +13,14 @@
 | **Rendering** | Direct DOM updates compiled ahead of time; no virtual DOM |
 | **Runtime dependencies** | None in `@dotmix/runtime` |
 | **Standard library** | `@dotmix/helpers`: data, datetime, http, async, web |
-| **RBAC/ABAC permissions** | `@dotmix/runtime/permissions` and the `<Can>` component |
+| **RBAC/ABAC permissions** | `@dotmix/permissions` and the `<Can>` component |
 | **Reactive permission subjects** | Re-evaluated automatically when the signals they read change |
 | **Route permission guards** | Checked before route loaders run (`@dotmix/router`) |
 | **Two-mode list keys** | Implicit `{each}` works on plain objects without `id`; explicit keys enforce primitive uniqueness atomically + `.tix` compile-time checks |
 | **Error overlay & containment** | Dev browser overlay with source-mapped code frames & component stack; `{try}`/`<ErrorBoundary>` + production root safety net (0 dev overhead in `dist/`) |
 | **Type checking** | TypeScript compiler API for `.tix` components |
 | **Offline-first CRDT state** | `@dotmix/sync` |
-| **Typed forms with async cancellation** | `@dotmix/runtime/forms` |
+| **Typed forms with async cancellation** | `@dotmix/forms` |
 | **Scoped styles** | `.scss`, `.sass`, `.less`, `.pcss` and `.css` |
 | **Signals interop** | `@dotmix/interop` (TC39 signals bridge) |
 | **Streaming SSR with CSP nonces** | `@dotmix/server-node` |
@@ -31,7 +31,7 @@
 
 ## 2. Details
 
-### 2.1 Native Isomorphic RBAC/ABAC Permissions (`@dotmix/runtime/permissions`)
+### 2.1 Native Isomorphic RBAC/ABAC Permissions (`@dotmix/permissions`)
 
 In traditional frameworks, developers must install third-party libraries (e.g. CASL) to handle permissions. When a user's role or object attributes change, traditional frameworks force an entire Virtual DOM component tree to re-evaluate and re-render. Furthermore, if a remote permission check is slow, rapid navigation results in race conditions.
 

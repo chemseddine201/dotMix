@@ -1,4 +1,4 @@
-import { signal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 import ProfileCard from "./ProfileCard.tix";
 import ActionButton from "../../ui/ActionButton.tix";
 

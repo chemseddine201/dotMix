@@ -1,4 +1,4 @@
-import { signal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 import { createMemoryRouter, RouterProvider, Outlet, NavLink } from "@dotmix/router";
 import DemoHome from "./DemoHome.tix";
 import DemoProfile from "./DemoProfile.tix";

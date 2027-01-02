@@ -1,4 +1,4 @@
-import { defineAbility, subject } from "@dotmix/runtime/permissions";
+import { defineAbility, subject } from "@dotmix/permissions";
 
 export type PostRole = "viewer" | "editor" | "admin";
 

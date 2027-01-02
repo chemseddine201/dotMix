@@ -1,5 +1,5 @@
 /**
- * @dotmix/runtime/forms — Signal-backed reactive form controller & validation engine
+ * @dotmix/forms — Signal-backed reactive form controller & validation engine
  *
  * Implements Phase Decision.
  */

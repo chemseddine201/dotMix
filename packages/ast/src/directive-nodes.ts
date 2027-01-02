@@ -205,7 +205,7 @@ export interface DirectiveGrammarEntry {
 }
 
 export const DIRECTIVES_IMPORT_PATH = "@dotmix/runtime/directives" as const;
-export const PERMISSIONS_IMPORT_PATH = "@dotmix/runtime/permissions" as const;
+export const PERMISSIONS_IMPORT_PATH = "@dotmix/permissions" as const;
 
 const br = (name: string, parentId: string, blockMarker: string | null, role: "branch" | "subcomponent" = "branch"): DirectiveBranchGrammar => ({
   name, parentId, role, blockMarker, importSource: DIRECTIVES_IMPORT_PATH

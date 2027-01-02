@@ -2,7 +2,8 @@
  * @dotmix/router — Router Provider & History-Bound Router Components
  */
 
-import { provideContext, useHead, type HeadLinkEntry } from "@dotmix/runtime";
+import { provideContext } from "@dotmix/runtime/core";
+import { useHead, type HeadLinkEntry } from "@dotmix/runtime/dom";
 import type {
   Router,
   BrowserRouterOptions,

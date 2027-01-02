@@ -7,7 +7,9 @@ import { generate } from "../../node_modules/@dotmix/compiler-codegen/dist/index
 import { compileToSsr } from "../../node_modules/@dotmix/compiler-ssr/dist/index.js";
 import { MixLanguageService } from "../../node_modules/@dotmix/language-server/dist/index.js";
 import { DiagnosticCodes, MixDiagnosticError } from "../../node_modules/@dotmix/diagnostics/dist/index.js";
-import * as MixRuntime from "../../node_modules/@dotmix/runtime/dist/index.js";
+import * as MixRuntimeCore from "../../node_modules/@dotmix/runtime/dist/index.js";
+import * as MixPermissions from "../../node_modules/@dotmix/permissions/dist/index.js";
+const MixRuntime = { ...MixRuntimeCore, ...MixPermissions };
 
 function setupDom() {
   const win = new Window({ url: "http://localhost/" });
@@ -29,7 +31,7 @@ describe(": Element Expressions in Attributes & Control-Flow Diagnostics", () =>
   it("1. Parses element and fragment expressions inside attribute {...} values with exact SourceSpans and semantic scope verification", () => {
     const src = `<script lang="ts">
   import { signal } from "@dotmix/runtime";
-  import { Can } from "@dotmix/runtime/permissions";
+  import { Can } from "@dotmix/permissions";
   const reason = signal("Locked");
 </script>
 <div class="box">
@@ -61,7 +63,7 @@ describe(": Element Expressions in Attributes & Control-Flow Diagnostics", () =>
 
     // Unresolved identifier inside attribute element expression must be caught by analyze()
     const badSrc = `<script>
-  import { Can } from "@dotmix/runtime/permissions";
+  import { Can } from "@dotmix/permissions";
 </script>
 <Can I="update" a="Doc" fallback={<span>{missingSignal()}</span>}>
   <button>Edit</button>
@@ -81,7 +83,7 @@ describe(": Element Expressions in Attributes & Control-Flow Diagnostics", () =>
   it("2. Typechecks .tix components with element expressions in attributes via typecheckTix", () => {
     const src = `<script lang="ts">
   import { signal } from "@dotmix/runtime";
-  import { Can } from "@dotmix/runtime/permissions";
+  import { Can } from "@dotmix/permissions";
   const label = signal("Read Only");
 </script>
 <Can I="update" a="Post" fallback={<span class="badge">{label()}</span>}>
@@ -106,7 +108,7 @@ describe(": Element Expressions in Attributes & Control-Flow Diagnostics", () =>
 
       const src = `<script>
   import { computed, defineProps } from "@dotmix/runtime";
-  import { defineAbility, PermissionProvider, Can } from "@dotmix/runtime/permissions";
+  import { defineAbility, PermissionProvider, Can } from "@dotmix/permissions";
 
   const props = defineProps();
   const ability = computed(() =>
@@ -133,14 +135,14 @@ describe(": Element Expressions in Attributes & Control-Flow Diagnostics", () =>
 
       // Execute generated CSR component in happy-dom
       let execCode = gen.code
-        .replace(/import\s+\{([^}]+)\}\s+from\s+["']@dotmix\/runtime["'];?/g, (_, list) => {
+        .replace(/import\s*\{([^}]+)\}\s*from\s+["']@dotmix\/runtime(?:\/[a-z]+)?["'];?/g, (_, list) => {
           const bindings = list
             .split(",")
             .map((s) => s.trim().replace(/\s+as\s+/g, ": "))
             .join(", ");
           return `const { ${bindings} } = __MixRuntime;`;
         })
-        .replace(/import\s+\{([^}]+)\}\s+from\s+["']@dotmix\/runtime\/permissions["'];?/g, (_, list) => {
+        .replace(/import\s*\{([^}]+)\}\s*from\s+["']@dotmix\/permissions["'];?/g, (_, list) => {
           const bindings = list
             .split(",")
             .map((s) => s.trim().replace(/\s+as\s+/g, ": "))
@@ -191,14 +193,14 @@ describe(": Element Expressions in Attributes & Control-Flow Diagnostics", () =>
       badgeText.set("Guest Mode");
       const ssr = compileToSsr(desc, undefined, { includeHydrationMarkers: false });
       const ssrExec = ssr.code
-        .replace(/import\s+\{([^}]+)\}\s+from\s+["']@dotmix\/runtime["'];?/g, (_, list) => {
+        .replace(/import\s*\{([^}]+)\}\s*from\s+["']@dotmix\/runtime(?:\/[a-z]+)?["'];?/g, (_, list) => {
           const bindings = list
             .split(",")
             .map((s) => s.trim().replace(/\s+as\s+/g, ": "))
             .join(", ");
           return `const { ${bindings} } = __MixRuntime;`;
         })
-        .replace(/import\s+\{([^}]+)\}\s+from\s+["']@dotmix\/runtime\/permissions["'];?/g, (_, list) => {
+        .replace(/import\s*\{([^}]+)\}\s*from\s+["']@dotmix\/permissions["'];?/g, (_, list) => {
           const bindings = list
             .split(",")
             .map((s) => s.trim().replace(/\s+as\s+/g, ": "))

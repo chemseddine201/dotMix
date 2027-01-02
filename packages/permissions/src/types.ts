@@ -1,8 +1,8 @@
 /**
- * @dotmix/runtime/permissions — Types and interfaces for native RBAC + ABAC permission engine.
+ * @dotmix/permissions — Types and interfaces for native RBAC + ABAC permission engine.
  */
 
-import type { CancellationToken } from "../core/index.js";
+import type { CancellationToken } from "@dotmix/runtime/core";
 
 export type Action = "create" | "read" | "update" | "delete" | "manage" | (string & {});
 export type Subject = string | object;

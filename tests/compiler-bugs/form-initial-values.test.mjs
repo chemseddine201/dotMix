@@ -15,7 +15,7 @@ function runTixCheck(sourceCode, filename = "FormInitialValues.tix") {
 }
 
 test("createForm with initialValues accepts known field in error directive with zero diagnostics", () => {
-  const sourceCode = `import { createForm } from "@dotmix/runtime/forms";
+  const sourceCode = `import { createForm } from "@dotmix/forms";
 export default function FormInitialValues() {
   const form = createForm({ initialValues: { email: "" } });
   return (
@@ -30,7 +30,7 @@ export default function FormInitialValues() {
 });
 
 test("createForm with initialValues reports MIX_ERR_FORM_FIELD_UNKNOWN exactly once for unknown field", () => {
-  const sourceCode = `import { createForm } from "@dotmix/runtime/forms";
+  const sourceCode = `import { createForm } from "@dotmix/forms";
 export default function FormInitialValuesUnknown() {
   const form = createForm({ initialValues: { email: "" } });
   return (

@@ -1,4 +1,4 @@
-import { createEffect, onCleanup, signal } from "@dotmix/runtime";
+import { createEffect, onCleanup, signal } from "@dotmix/runtime/core";
 import CodeBlock from "./CodeBlock.tix";
 
 interface SourceViewProps {

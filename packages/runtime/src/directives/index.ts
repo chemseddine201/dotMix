@@ -59,7 +59,6 @@ import type {
 
 export * from "./types.js";
 
-export { Can, type CanProps } from "../permissions/Can.js";
 export {
   KeepAlive,
   createKeepAlive,
@@ -72,18 +71,26 @@ export {
   type ErrorBoundaryProps
 } from "../dom/error-boundary.js";
 export {
+  AuthContext,
   AuthProvider,
   createAuth,
   useAuth,
-  type AuthContract,
-  type AuthGuards,
-  type AuthInstance,
-  type AuthInstanceOf,
-  type AuthProviderProps,
-  type GuardUser,
-  type Register,
-  type RegisteredAuth
-} from "../dom/directives/contract.js";
+  __mixAuth,
+  __mixGuest,
+  __mixProvideContext,
+  __mixUseContext,
+  __mixReadContext
+} from "../dom/directives/auth-context.js";
+export type {
+  AuthContract,
+  AuthGuards,
+  AuthInstance,
+  AuthInstanceOf,
+  AuthProviderProps,
+  GuardUser,
+  Register,
+  RegisteredAuth
+} from "../dom/directives/contract-types.js";
 
 function notCompiled(name: string): never {
   throw new MixError(

@@ -3,14 +3,15 @@
  */
 
 import type { Context as RuntimeContext } from "../core/index.js";
-import type { FormController } from "../forms/types.js";
-import type { Action } from "../permissions/types.js";
 import type {
   AuthGuards,
   AuthInstance,
   ComponentLoader,
-  DirectiveComponent
+  DirectiveComponent,
+  DirectiveFormController as FormController
 } from "../dom/directives/contract-types.js";
+
+export type Action = string;
 
 export type Children = unknown;
 export type Maybe<T> = T | (() => T);

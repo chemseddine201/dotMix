@@ -6,7 +6,7 @@
  * Zero external dependencies.
  */
 
-import { signal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 import type { SyncSignalOptions, SyncStatus } from "../types.js";
 import type { ReplicatedSignalAdapter } from "../contracts.js";
 import { createReplicatedCollectionAdapter } from "./collection-adapter.js";

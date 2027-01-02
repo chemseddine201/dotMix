@@ -15,9 +15,9 @@ import assert from "node:assert/strict";
 import {
   createForm,
   validators
-} from "../../node_modules/@dotmix/runtime/dist/index.js";
+} from "../../node_modules/@dotmix/forms/dist/index.js";
 
-describe(": Reactive Typed Forms & Validation (@dotmix/runtime/forms)", () => {
+describe(": Reactive Typed Forms & Validation (@dotmix/forms)", () => {
   test("1. Initializes per-field signals and updates value/dirty state", () => {
     const form = createForm({
       initialValues: {

@@ -38,18 +38,6 @@ export {
   __mixLazy
 } from "./async-lazy.js";
 
-export {
-  AuthContext,
-  createAuth,
-  AuthProvider,
-  useAuth,
-  __mixAuth,
-  __mixGuest,
-  __mixCanAny,
-  __mixProvideContext,
-  __mixUseContext,
-  __mixReadContext
-} from "./auth-context.js";
 
 export {
   RequestContextKey,
@@ -81,3 +69,15 @@ export {
   __mixJson,
   __mixJsonScript
 } from "./stacks-head.js";
+
+export {
+  AuthContext,
+  createAuth,
+  AuthProvider,
+  useAuth,
+  __mixAuth,
+  __mixGuest,
+  __mixProvideContext,
+  __mixUseContext,
+  __mixReadContext
+} from "./auth-context.js";

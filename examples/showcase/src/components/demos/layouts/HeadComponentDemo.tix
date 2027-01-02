@@ -1,5 +1,5 @@
 import ActionButton from "../../ui/ActionButton.tix";
-import { signal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 import { Head, Title, Meta } from "@dotmix/runtime/directives";
 
 export default function HeadComponentDemo() {

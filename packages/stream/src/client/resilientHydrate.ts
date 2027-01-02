@@ -2,7 +2,7 @@
  * @dotmix/stream — Client-side Resilient Progressive Hydration Engine
  */
 
-import { mount, hydrate, type MountedComponent } from "@dotmix/runtime";
+import { mount, hydrate, type MountedComponent } from "@dotmix/runtime/dom";
 import type { HydrateResult, IslandManifest, StreamResilienceOptions } from "../types.js";
 
 export type ComponentRegistry = Record<

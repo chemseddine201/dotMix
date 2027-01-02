@@ -19,6 +19,7 @@ import {
 } from "./types.js";
 import { CodegenContext } from "./context.js";
 import { buildComponentSourceMap } from "./source-map-builder.js";
+import { groupRuntimeImports, rewriteRuntimeRootImports } from "./runtime-imports.js";
 
 /**
  * True when `specifier` is one of the component's own stylesheets: a file in the component's folder
@@ -156,7 +157,7 @@ export function generate(
       !descriptor.hasPlainCanComponent,
       isTs ? '"use strict";' : ""
     );
-    if (runtimeImportPath !== "@dotmix/runtime" && userImportsCode.length > 0) {
+    if (userImportsCode.length > 0) {
       if (runtimeImportPath.endsWith("/index.js")) {
         const runtimeDistRoot = runtimeImportPath.slice(0, -"/index.js".length);
         for (const subpath of ["directives", "forms", "permissions", "core", "dom", "platform", "security", "typecheck"]) {
@@ -167,9 +168,7 @@ export function generate(
             .replaceAll(`'${packageSpecifier}'`, targetSpecifier);
         }
       }
-      userImportsCode = userImportsCode
-        .replaceAll('"@dotmix/runtime"', JSON.stringify(runtimeImportPath))
-        .replaceAll("'@dotmix/runtime'", JSON.stringify(runtimeImportPath));
+      userImportsCode = rewriteRuntimeRootImports(userImportsCode, runtimeImportPath);
     }
     userBodyCode = separated.bodyCode;
     userBodyMappings = separated.bodyMappings;
@@ -266,9 +265,7 @@ export function generate(
     `return [...${rootFragVar}.childNodes];`
   );
 
-  const moduleLines: string[] = [
-    `import { ${runtimeImports.join(", ")} } from ${JSON.stringify(runtimeImportPath)};`
-  ];
+  const moduleLines: string[] = groupRuntimeImports(runtimeImports, runtimeImportPath);
   if (userImportsCode.length > 0) {
     moduleLines.push(userImportsCode);
   }

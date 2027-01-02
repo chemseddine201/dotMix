@@ -2,7 +2,8 @@
  * @dotmix/interop — Light-DOM Custom Element Generator with Complex Prop Reflection
  */
 
-import { mount, signal, type Signal } from "@dotmix/runtime";
+import { mount } from "@dotmix/runtime/dom";
+import { signal, type Signal } from "@dotmix/runtime/core";
 import type { CustomElementOptions, MixComponent } from "../types.js";
 
 /**

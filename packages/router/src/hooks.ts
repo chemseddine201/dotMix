@@ -2,17 +2,9 @@
  * @dotmix/router — Reactive Router & Data Router Hooks
  */
 
-import {
-  createMemo,
-  useContext,
-  useHead,
-  type HeadInput,
-  type HeadHtmlAttrs,
-  type HeadMetaEntry,
-  type HeadLinkEntry,
-  type HeadJsonLdEntry,
-  type MaybeGetter
-} from "@dotmix/runtime";
+import { createMemo, useContext } from "@dotmix/runtime/core";
+import { useHead, type HeadInput, type HeadLinkEntry } from "@dotmix/runtime/dom";
+import { type HeadHtmlAttrs, type HeadMetaEntry, type HeadJsonLdEntry, type MaybeGetter } from "@dotmix/runtime";
 import type {
   Router,
   RouteLocation,

@@ -1,5 +1,5 @@
 import "./NavSection.css";
-import { createEffect, signal } from "@dotmix/runtime";
+import { createEffect, signal } from "@dotmix/runtime/core";
 import { NavLink } from "@dotmix/router";
 import type { NavEntry } from "../../layouts/navigation.js";
 

@@ -201,3 +201,14 @@ export interface AttrMatchCase {
   readonly token: string;
   readonly value: () => unknown;
 }
+
+/** Structural form contract used by compiled form directives; implemented by @dotmix/forms. */
+export interface DirectiveFormField {
+  touched(): boolean;
+  error(): string | null;
+  validating(): boolean;
+}
+export interface DirectiveFormController<F extends object = Record<string, unknown>> {
+  field(name: keyof F & string): DirectiveFormField;
+  errors(): Record<keyof F, string | null>;
+}

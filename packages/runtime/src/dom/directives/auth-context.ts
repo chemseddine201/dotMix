@@ -12,8 +12,6 @@ import {
   type Context as RuntimeContext
 } from "../../core/index.js";
 import { DiagnosticCodes, MixError } from "../../errors.js";
-import { useAbility } from "../../permissions/context.js";
-import type { Action } from "../../permissions/types.js";
 import { createConditional } from "../control-flow.js";
 import type {
   AuthCheckOptions,
@@ -174,35 +172,6 @@ export function __mixGuest(
         render: renderGuest
       }
     ],
-    elseRender,
-    anchor
-  );
-}
-
-export function __mixCanAny(
-  parent: Node,
-  actions: () => readonly Action[],
-  subject: () => unknown,
-  field: string | undefined,
-  renderAllowed: () => Node | readonly Node[],
-  elseRender?: (() => Node | readonly Node[]) | null,
-  anchor?: Node | null
-): Comment {
-  const ability = useAbility();
-  const allowedMemo = createMemo(() => {
-    const actionList = actions();
-    const target = (subject() ?? "all") as object;
-    for (let i = 0; i < actionList.length; i++) {
-      if (ability.can(actionList[i]!, target, field)) {
-        return true;
-      }
-    }
-    return false;
-  });
-
-  return createConditional(
-    parent,
-    [{ condition: allowedMemo, render: renderAllowed }],
     elseRender,
     anchor
   );

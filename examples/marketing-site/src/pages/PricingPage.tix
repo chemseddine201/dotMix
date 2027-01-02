@@ -1,4 +1,4 @@
-import { useHead } from "@dotmix/runtime";
+import { useHead } from "@dotmix/runtime/dom";
 import { useLocale } from "@dotmix/router";
 import SiteHeader from "../components/SiteHeader.tix";
 import SiteFooter from "../components/SiteFooter.tix";

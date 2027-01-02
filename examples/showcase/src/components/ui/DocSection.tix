@@ -1,5 +1,5 @@
 import "./DocSection.css";
-import { onCleanup, useContext } from "@dotmix/runtime";
+import { onCleanup, useContext } from "@dotmix/runtime/core";
 import { createSectionId, TocContext } from "./tocContext.js";
 
 interface DocSectionProps {

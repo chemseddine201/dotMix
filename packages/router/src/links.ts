@@ -2,11 +2,8 @@
  * @dotmix/router — Link & NavLink Navigation Anchor Components
  */
 
-import {
-  createEffect,
-  createMemo,
-  validateSafeUrl,
-} from "@dotmix/runtime";
+import { createEffect, createMemo } from "@dotmix/runtime/core";
+import { validateSafeUrl } from "@dotmix/runtime/security";
 import type { Router, To } from "./types.js";
 import { useRouter } from "./router.js";
 import { resolvePath } from "./match.js";

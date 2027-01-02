@@ -4,7 +4,7 @@
  * 100% zero external dependencies. Integrated with CancellationToken.
  */
 
-import type { CancellationToken } from "@dotmix/runtime";
+import type { CancellationToken } from "@dotmix/runtime/core";
 
 export function sleep(ms: number, cancelToken?: CancellationToken): Promise<void> {
   return new Promise((resolve, reject) => {

@@ -5,7 +5,7 @@ import { analyze, typecheckTix } from "../../packages/compiler-semantic/dist/ind
 import { generate } from "../../packages/compiler-codegen/dist/index.js";
 
 test("PermissionProvider used with template children in .tix does not require an explicit children prop", () => {
-  const sourceCode = `import { defineAbility, PermissionProvider } from "@dotmix/runtime/permissions";
+  const sourceCode = `import { defineAbility, PermissionProvider } from "@dotmix/permissions";
 const ability = defineAbility((can) => {
   can("read", "Post");
 });

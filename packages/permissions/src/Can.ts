@@ -1,11 +1,11 @@
 /**
- * @dotmix/runtime/permissions — <Can> Permission Gate Component
+ * @dotmix/permissions — <Can> Permission Gate Component
  *
  * Provides declarative, zero-VDOM fine-grained DOM gating based on RBAC + ABAC abilities.
  */
 
-import { createMemo } from "../core/index.js";
-import { createConditional } from "../dom/index.js";
+import { createMemo } from "@dotmix/runtime/core";
+import { createConditional } from "@dotmix/runtime/dom";
 import { useAbility } from "./context.js";
 import type { Ability, Action } from "./types.js";
 

@@ -1,4 +1,4 @@
-import { createContext, signal, type Signal } from "@dotmix/runtime";
+import { createContext, signal, type Signal } from "@dotmix/runtime/core";
 
 export interface TocEntry {
   id: string;

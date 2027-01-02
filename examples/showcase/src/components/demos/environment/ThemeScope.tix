@@ -1,4 +1,4 @@
-import { provideContext } from "@dotmix/runtime";
+import { provideContext } from "@dotmix/runtime/core";
 import { ThemeContext } from "../../../stores/themeContext.js";
 
 interface ThemeScopeProps {

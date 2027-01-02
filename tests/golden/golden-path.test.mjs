@@ -72,7 +72,7 @@ function collectFiles(dir, extFilter) {
 }
 
 function resolveWorkspaceExport(specifier) {
-  // e.g. @dotmix/runtime or @dotmix/runtime/permissions
+  // e.g. @dotmix/runtime or @dotmix/permissions
   const parts = specifier.split("/");
   if (parts.length < 2 || parts[0] !== "@dotmix") return false;
   const pkgName = parts[1];

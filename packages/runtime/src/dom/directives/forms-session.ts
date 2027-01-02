@@ -11,7 +11,6 @@ import {
   setContext,
   type Context as RuntimeContext
 } from "../../core/index.js";
-import type { FormController } from "../../forms/types.js";
 import { createConditional } from "../control-flow.js";
 import {
   createElement,
@@ -19,7 +18,7 @@ import {
   insertNode,
   setText
 } from "../nodes.js";
-import type { FormErrorItem, RequestContext } from "./contract-types.js";
+import type { DirectiveFormController as FormController, FormErrorItem, RequestContext } from "./contract-types.js";
 
 export const RequestContextKey: RuntimeContext<RequestContext | null> =
   createContext<RequestContext | null>(null);

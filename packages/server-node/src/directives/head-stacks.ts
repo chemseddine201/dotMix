@@ -2,8 +2,8 @@
  * @dotmix/server-node/directives/head-stacks — SSR StackCollector, HeadCollector, and HTML/stream injection.
  */
 
-import { isForbiddenAttribute } from "@dotmix/runtime";
-import type { HeadCollector, HeadTagRecord, StackCollector } from "@dotmix/runtime";
+import { isForbiddenAttribute } from "@dotmix/runtime/dom";
+import type { HeadCollector, HeadTagRecord, StackCollector } from "@dotmix/runtime/dom";
 
 export type { HeadCollector, HeadTagRecord, StackCollector };
 

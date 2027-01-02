@@ -2,7 +2,7 @@
  * @dotmix/sync — Local-First Reactive Signal Primitive
  */
 
-import { signal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 import type { Mutation, MutationId, SyncDriver, SyncSignal, SyncSignalOptions, SyncStatus } from "../types.js";
 import { formatMutationId } from "../crdt/clock.js";
 import { LWWRegister } from "../crdt/lww.js";

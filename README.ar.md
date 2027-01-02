@@ -183,7 +183,7 @@ code --install-extension vscode-mix-*.vsix --force
 ```tsx
 import "./UserProfile.scss";
 import { createSignal } from "@dotmix/runtime";
-import { Can } from "@dotmix/runtime/permissions";
+import { Can } from "@dotmix/permissions";
 import { http, useHttp } from "@dotmix/helpers/http";
 import { dateTime } from "@dotmix/helpers/datetime";
 import { dot } from "@dotmix/helpers/data";
@@ -262,7 +262,7 @@ export default function UserProfile(props: UserProps) {
 - **المتصفحات:** Chrome 100+ و Edge 100+ و Firefox 100+ (مختبرة)؛ Safari 15.4+ (متوقع أن يعمل، لم يُختبر بعد). المعيار ES2022.
 - **معايير الويب:** قنوات البث `BroadcastChannel`، التشفير الآمن Web Crypto (`crypto.getRandomValues`)، قواعد بيانات IndexedDB و OPFS، وإشارات الإلغاء `AbortSignal`.
 - **الخادم والحافة:** Node.js 22+ (مختبر في CI على 22 و24 و26). تستخدم `@dotmix/stream` واجهة Web Streams القياسية، لذا بيئات WinterCG (Cloudflare Workers و Deno و Bun) مستهدفة لكنها لم تُختبر بعد.
-- **تنبيه أمني:** قواعد الصلاحيات `@dotmix/runtime/permissions` تحمي تفاعلات واجهة المستخدم وتجربة الاستخدام؛ ويجب دائماً حماية وتوثيق واجهات الـ API في الخوادم بشكل مستقل.
+- **تنبيه أمني:** قواعد الصلاحيات `@dotmix/permissions` تحمي تفاعلات واجهة المستخدم وتجربة الاستخدام؛ ويجب دائماً حماية وتوثيق واجهات الـ API في الخوادم بشكل مستقل.
 
 ---
 

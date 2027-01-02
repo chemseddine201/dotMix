@@ -2,7 +2,7 @@
  * @dotmix/sync — Central Client Sync Coordinator Engine
  */
 
-import { signal, type Signal } from "@dotmix/runtime";
+import { signal, type Signal } from "@dotmix/runtime/core";
 import type { Mutation, SyncChannel, SyncDriver, SyncPacket, SyncStatus } from "../types.js";
 import { getDefaultClientId, LamportClock } from "../crdt/clock.js";
 import { MemoryDriver } from "../storage/memory.js";

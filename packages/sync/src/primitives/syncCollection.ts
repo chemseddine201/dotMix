@@ -2,7 +2,7 @@
  * @dotmix/sync — Local-First Reactive Collection Primitive (Replicable Array CRDT)
  */
 
-import { signal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 import type {
   CollectionDeletePayload,
   CollectionInsertPayload,

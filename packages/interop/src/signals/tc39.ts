@@ -2,7 +2,7 @@
  * @dotmix/interop — ECMAScript TC39 Signals Standard Interoperability Bridge
  */
 
-import { signal, createEffect, onCleanup, type Signal } from "@dotmix/runtime";
+import { signal, createEffect, onCleanup, type Signal } from "@dotmix/runtime/core";
 import type { TC39Signal, SignalRef } from "../types.js";
 
 /**

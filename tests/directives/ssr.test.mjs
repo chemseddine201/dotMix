@@ -322,7 +322,7 @@ describe("SSR directives server adapter, CLI mode/lint, and LSP directive toolin
     const componentSource = [
       "<script>",
       '  import { If } from "@dotmix/runtime/directives";',
-      '  import { Can } from "@dotmix/runtime/permissions";',
+      '  import { Can } from "@dotmix/permissions";',
       "  const ready = signal(true);",
       "  const task = { id: 1 };",
       "</script>",

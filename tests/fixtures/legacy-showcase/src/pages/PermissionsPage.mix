@@ -1,4 +1,4 @@
-import { defineAbility, subject, Can } from "@dotmix/runtime/permissions";
+import { defineAbility, subject, Can } from "@dotmix/permissions";
 import "./PermissionsPage.css";
 
 export default function PermissionsPage() {

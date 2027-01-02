@@ -1,4 +1,5 @@
-import { createAuth, signal } from "@dotmix/runtime";
+import { createAuth } from "@dotmix/runtime/directives";
+import { signal } from "@dotmix/runtime/core";
 
 export const currentAccount = signal<string | null>(null);
 

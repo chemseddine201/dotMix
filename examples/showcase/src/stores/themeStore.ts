@@ -1,4 +1,4 @@
-import { computed, signal } from "@dotmix/runtime";
+import { computed, signal } from "@dotmix/runtime/core";
 
 export type ThemeChoice = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";

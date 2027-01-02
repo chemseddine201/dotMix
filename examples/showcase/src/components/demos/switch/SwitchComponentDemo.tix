@@ -1,6 +1,6 @@
 import Badge from "../../ui/Badge.tix";
 import ActionButton from "../../ui/ActionButton.tix";
-import { signal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 import { Switch, Case, Default } from "@dotmix/runtime/directives";
 
 export default function SwitchComponentDemo() {

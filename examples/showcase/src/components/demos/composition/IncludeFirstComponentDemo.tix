@@ -1,5 +1,5 @@
 import ActionButton from "../../ui/ActionButton.tix";
-import { signal, computed } from "@dotmix/runtime";
+import { signal, computed } from "@dotmix/runtime/core";
 import StatusCard from "./StatusCard.tix";
 import AlternateCard from "./AlternateCard.tix";
 import { IncludeFirst, Else } from "@dotmix/runtime/directives";

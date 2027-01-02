@@ -1,11 +1,11 @@
 import Badge from "../../ui/Badge.tix";
 import ActionButton from "../../ui/ActionButton.tix";
-import { signal, computed, provideContext } from "@dotmix/runtime";
-import { PermissionContext } from "@dotmix/runtime/permissions";
+import { signal, computed, provideContext } from "@dotmix/runtime/core";
+import { PermissionContext } from "@dotmix/permissions";
 import { definePostAbility, samplePost } from "../../../permissions/postPolicy.js";
 import type { PostRole } from "../../../permissions/postPolicy.js";
 import { ElseCan, Else } from "@dotmix/runtime/directives";
-import { Can } from "@dotmix/runtime/permissions";
+import { Can } from "@dotmix/permissions";
 
 export default function CanComponentDemo() {
   const role = signal<PostRole>("viewer");

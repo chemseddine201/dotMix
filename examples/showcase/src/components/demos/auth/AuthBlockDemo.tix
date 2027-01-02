@@ -1,6 +1,6 @@
 import Badge from "../../ui/Badge.tix";
 import ActionButton from "../../ui/ActionButton.tix";
-import { AuthProvider } from "@dotmix/runtime";
+import { AuthProvider } from "@dotmix/runtime/directives";
 import { accountAuth, currentAccount } from "../../../permissions/accountAuth.js";
 
 export default function AuthBlockDemo() {

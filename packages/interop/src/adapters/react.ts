@@ -2,7 +2,8 @@
  * @dotmix/interop — React 19 / Next.js Adapter Bridge
  */
 
-import { mount, signal, type Signal } from "@dotmix/runtime";
+import { mount } from "@dotmix/runtime/dom";
+import { signal, type Signal } from "@dotmix/runtime/core";
 import type { MixComponent, ReactComponentAdapterOptions } from "../types.js";
 
 export interface ReactRefObject<T> {

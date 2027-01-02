@@ -1,4 +1,4 @@
-import { signal, type Signal } from '@dotmix/runtime';
+import { signal, type Signal } from "@dotmix/runtime/core";
 import type { ReplicationEngine } from '../protocol/engine.js';
 
 export interface DiagnosticEventRecord {

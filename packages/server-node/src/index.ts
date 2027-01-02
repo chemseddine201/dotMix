@@ -9,7 +9,7 @@
 
 import http from "node:http";
 import crypto from "node:crypto";
-import { setCspNonce } from "@dotmix/runtime";
+import { setCspNonce } from "@dotmix/runtime/dom";
 import {
   createRequestContext,
   createSsrHeadCollector,

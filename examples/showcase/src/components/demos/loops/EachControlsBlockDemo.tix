@@ -1,5 +1,5 @@
 import ActionButton from "../../ui/ActionButton.tix";
-import { signal } from "@dotmix/runtime";
+import { signal } from "@dotmix/runtime/core";
 
 export default function EachControlsBlockDemo() {
   const entries = signal<string[]>(["Draft", "Archived report", "Summary", "Appendix", "Notes"]);

@@ -293,7 +293,7 @@ export function build(options: BuildOptions = {}): BuildResult {
     const fbSpec = options.errors.fallback ? toRelEntrySpec(options.errors.fallback) : null;
     const repSpec = options.errors.report ? toRelEntrySpec(options.errors.report) : null;
     if (fbSpec || repSpec) {
-      const preamble: string[] = [`import { setRootErrorConfig as __mixSetRootErr } from "@dotmix/runtime";`];
+      const preamble: string[] = [`import { setRootErrorConfig as __mixSetRootErr } from "@dotmix/runtime/dom";`];
       const cfgParts: string[] = [];
       if (fbSpec) {
         preamble.push(`import __mixErrFallback from ${JSON.stringify(fbSpec)};`);

@@ -1,12 +1,12 @@
 /**
- * @dotmix/runtime/permissions — Core Ability Engine
+ * @dotmix/permissions — Core Ability Engine
  *
  * Implements isomorphic RBAC + ABAC with fine-grained signal reactivity,
  * signal-aware condition tracking, async cancellation, and field-level permissions.
  */
 
-import { signal, isSignal, type Signal, type CancellationToken } from "../core/index.js";
-import { MixError, DiagnosticCodes } from "../errors.js";
+import { signal, isSignal, type Signal, type CancellationToken } from "@dotmix/runtime/core";
+import { MixError, DiagnosticCodes } from "@dotmix/runtime";
 import type {
   Action,
   Rule,
@@ -77,7 +77,7 @@ export function detectSubjectType(
         return "all";
       }
       console.warn(
-        `[@dotmix/runtime/permissions] Implicit subject detection via constructor.name ("${obj.constructor.name}") is fragile under minification. Tag subjects explicitly with subject("${obj.constructor.name}", instance) or configure detectSubjectType / strictSubjects: true.`
+        `[@dotmix/permissions] Implicit subject detection via constructor.name ("${obj.constructor.name}") is fragile under minification. Tag subjects explicitly with subject("${obj.constructor.name}", instance) or configure detectSubjectType / strictSubjects: true.`
       );
       return obj.constructor.name;
     }

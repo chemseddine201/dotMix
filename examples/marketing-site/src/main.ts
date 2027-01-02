@@ -1,4 +1,4 @@
-import { mount } from "@dotmix/runtime";
+import { mount } from "@dotmix/runtime/dom";
 import { createBrowserRouter, RouterProvider } from "@dotmix/router";
 import { routes } from "./routes.js";
 

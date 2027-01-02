@@ -5,12 +5,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import {
-  createRoot,
-  createUniversalHeadCollector,
-  provideContext,
-  runWithHeadCollector
-} from "@dotmix/runtime";
+import { createRoot, provideContext } from "@dotmix/runtime/core";
+import { createUniversalHeadCollector, runWithHeadCollector } from "@dotmix/runtime/dom";
 import {
   createMemoryRouter,
   expandLocalizedRoutes,

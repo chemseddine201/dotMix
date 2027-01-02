@@ -49,7 +49,7 @@ Both modes lower to the **exact same Intermediate Representation (IR)** and emit
 
 - **Same IR, same output:** Directive components are resolved at compile time and lower to the same IR as block directives, producing byte-identical client and SSR code. (`<Can>`, `<KeepAlive>`, and `<AuthProvider>` are runtime components.)
 - **Same word:** Block keywords and component names match directly (`{each}` ↔ `<Each>`, `{for}` ↔ `<For>`). Only `{error}`/`{errors}`/`{valid}` use qualified names (`<FieldError>`, `<FormErrors>`, `<FieldValid>`) to avoid collisions.
-- **Import-binding recognition:** Directive components are recognized only when imported from `@dotmix/runtime/directives` (or `@dotmix/runtime/permissions` for `<Can>`). Local components with matching names are never hijacked.
+- **Import-binding recognition:** Directive components are recognized only when imported from `@dotmix/runtime/directives` (or `@dotmix/permissions` for `<Can>`). Local components with matching names are never hijacked.
 - **Optional branches:** `else`, `fallback`, `pending`, and `catch` are optional; never supply both a prop (`else={...}`) and a child branch (`<Else>`), which triggers `MIX_ERR_DIRECTIVE_ELSE_CONFLICT`.
 - **Reactive:** All block arguments and component props accept `Maybe<T>` (`T | (() => T)`) and are tracked reactively.
 - **Exposed values:** Exposed bindings use `as x` in block mode and typed child functions `{(x) => ...}` in component mode.

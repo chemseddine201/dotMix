@@ -120,7 +120,7 @@ function createMinimalProject(
 </html>
 `;
 
-  const mainSource = `import { mount } from "@dotmix/runtime";
+  const mainSource = `import { mount } from "@dotmix/runtime/dom";
 import App from "./App.${compExt}";
 
 const root = document.getElementById("app");
@@ -129,12 +129,17 @@ if (root) {
 }
 `;
 
-  const appComponent = `${stylesheetImportLine("App", styleExt)}
+  const appComponent = `${stylesheetImportLine("App", styleExt)}import { signal } from "@dotmix/runtime/core";
+
 export default function App() {
+  const count = signal${isTs ? "<number>" : ""}(0);
   return (
     <div class="app-container">
       <h1>Welcome to ${projectName}</h1>
       <p>Minimal dotMix application</p>
+      <button type="button" onClick={() => count.set(count() + 1)}>
+        Count: {count()}
+      </button>
     </div>
   );
 }

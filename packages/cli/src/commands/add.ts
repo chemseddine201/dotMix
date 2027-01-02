@@ -281,7 +281,7 @@ export default function ${layoutName}() {
       const storePath = path.join(cwd, `src/stores/${storeName}.${codeExt}`);
 
       fs.mkdirSync(path.dirname(storePath), { recursive: true });
-      const storeContent = `import { signal, computed } from "@dotmix/runtime";
+      const storeContent = `import { signal, computed } from "@dotmix/runtime/core";
 
 export function create${toPascal(storeName)}() {
   const value = signal(0);
@@ -308,11 +308,11 @@ export const ${storeName} = create${toPascal(storeName)}();
       const policyPath = path.join(cwd, `src/permissions/${policyName}.${codeExt}`);
 
       fs.mkdirSync(path.dirname(policyPath), { recursive: true });
-      const policyContent = `import { definePolicy } from "@dotmix/runtime/permissions";
+      const policyContent = `import { defineAbility } from "@dotmix/permissions";
 
-export const ${policyName} = definePolicy({
-  name: "${policyName}",
-  authorize: (context, user) => Boolean(user && user.roles?.includes("admin"))
+export const ${policyName} = defineAbility((can) => {
+  can("read", "all");
+  // Add write rules for the roles your backend authorizes.
 });
 `;
       fs.writeFileSync(policyPath, policyContent, "utf-8");

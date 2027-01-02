@@ -1,5 +1,5 @@
 import "./CodeBlock.css";
-import { computed, onCleanup, signal } from "@dotmix/runtime";
+import { computed, onCleanup, signal } from "@dotmix/runtime/core";
 import { inferLanguage, tokenizeCode, type CodeToken, type TokenKind } from "./codeTokenizer.js";
 
 interface CodeBlockProps {

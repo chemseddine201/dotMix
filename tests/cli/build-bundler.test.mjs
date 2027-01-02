@@ -139,4 +139,30 @@ describe(": Production Bundler, Lazy Route Code-Splitting, Minification, Hashed 
     }
   });
 
+  it("4. minimal counter uses narrow core/dom imports and excludes optional permissions/forms vendor code", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "mix-build-minimal-"));
+    const appDir = path.join(tmpDir, "minimal-app");
+    try {
+      create({ projectName: "minimal-app", targetDir: appDir, template: "minimal", typescript: true, styleFormat: "css" });
+      const main = fs.readFileSync(path.join(appDir, "src", "main.ts"), "utf-8");
+      const app = fs.readFileSync(path.join(appDir, "src", "App.tix"), "utf-8");
+      assert.ok(main.includes('from "@dotmix/runtime/dom"'));
+      assert.ok(app.includes('from "@dotmix/runtime/core"'));
+      assert.ok(app.includes("Count:"));
+      const outDir = path.join(appDir, "dist");
+      const res = build({ inDir: path.join(appDir, "src"), outDir });
+      assert.strictEqual(res.success, true);
+      const vendorFiles = fs.readdirSync(path.join(outDir, "vendor"), { recursive: true }).map(String);
+      assert.strictEqual(vendorFiles.some((f) => f.includes(`${path.sep}permissions${path.sep}`)), false);
+      assert.strictEqual(vendorFiles.some((f) => f.includes(`${path.sep}forms${path.sep}`)), false);
+      const emitted = fs.readdirSync(path.join(outDir, "assets"), { recursive: true }).filter((f) => String(f).endsWith(".js"));
+      const code = emitted.map((f) => fs.readFileSync(path.join(outDir, "assets", String(f)), "utf-8")).join("\n");
+      assert.equal(code.includes('from "@dotmix/runtime"'), false);
+      assert.ok(code.includes("@dotmix/runtime/core"));
+      assert.ok(code.includes("@dotmix/runtime/dom"));
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
 });

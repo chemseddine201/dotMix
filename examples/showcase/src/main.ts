@@ -1,7 +1,7 @@
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./stores/themeStore.js";
-import { mount } from "@dotmix/runtime";
+import { mount } from "@dotmix/runtime/dom";
 import { createHashRouter } from "@dotmix/router";
 import App from "./App.tix";
 import { routes } from "./routes.js";

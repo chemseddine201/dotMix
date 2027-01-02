@@ -1,5 +1,5 @@
 import "./SearchModal.css";
-import { computed, createEffect, createRef, signal } from "@dotmix/runtime";
+import { computed, createEffect, createRef, signal } from "@dotmix/runtime/core";
 import { useNavigate } from "@dotmix/router";
 import { filterNavigationRoutes, type NavEntry } from "../../layouts/navigation.js";
 import { routes } from "../../routes.js";

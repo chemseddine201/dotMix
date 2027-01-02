@@ -1,5 +1,5 @@
 import "./FormTabs.css";
-import { createRef, signal } from "@dotmix/runtime";
+import { createRef, signal } from "@dotmix/runtime/core";
 import SourceView from "./SourceView.tix";
 
 type FormTabKey = "block" | "component";

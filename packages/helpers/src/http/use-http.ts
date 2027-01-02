@@ -2,12 +2,7 @@
  * @dotmix/helpers/http — Reactive Signal Hook for HTTP Requests (`useHttp`)
  */
 
-import {
-  createSignal,
-  createEffect,
-  onCleanup,
-  createCancellationSource,
-} from "@dotmix/runtime";
+import { createSignal, createEffect, onCleanup, createCancellationSource } from "@dotmix/runtime/core";
 import {
   type HttpRequestConfig,
   type UseHttpOptions,

@@ -1,5 +1,5 @@
 /**
- * @dotmix/runtime/permissions — Permission Context & Provider
+ * @dotmix/permissions — Permission Context & Provider
  */
 
 import {
@@ -10,7 +10,7 @@ import {
   createRoot,
   type Context,
   type Signal
-} from "../core/index.js";
+} from "@dotmix/runtime/core";
 import { createAbility } from "./ability.js";
 import type { Ability, Action } from "./types.js";
 

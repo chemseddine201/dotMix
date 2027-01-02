@@ -8,7 +8,7 @@
  * - Per-request cryptographic CSP nonces via Web Crypto API
  */
 
-import { setCspNonce } from "@dotmix/runtime";
+import { setCspNonce } from "@dotmix/runtime/dom";
 import type {
   WebSsrOptions,
   WebSsrRenderContext,
