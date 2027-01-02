@@ -223,6 +223,20 @@ export function updateComputedIfNecessary<T>(c: ComputedNode<T>): void {
   }
 }
 
+function routeEffectError(
+  effect: EffectNode,
+  err: unknown,
+  deferredErrors: unknown[]
+): void {
+  const handler = findErrorHandler(effect);
+  if (handler) {
+    handler(err);
+  } else {
+    reportError(err, { source: "effect" }, effect);
+    deferredErrors.push(err);
+  }
+}
+
 export function runEffect(effect: EffectNode, deferredErrors: unknown[]): void {
   if (
     effect.ownerState === OwnerState.DISPOSED ||
@@ -243,15 +257,26 @@ export function runEffect(effect: EffectNode, deferredErrors: unknown[]): void {
   }
   effect.computations.clear();
 
-  // Execute previous effect cleanup
+  // Execute previous effect cleanup. A throwing cleanup must not leave the
+  // effect DIRTY and unqueued (which would freeze it forever) nor abort the
+  // flush: the error is routed to the owner's error handler and the effect
+  // body still runs.
   if (effect.effectCleanup) {
     const cleanup = effect.effectCleanup;
     effect.effectCleanup = null;
-    cleanup();
+    try {
+      cleanup();
+    } catch (err) {
+      routeEffectError(effect, err, deferredErrors);
+    }
   }
   const cleanups = effect.cleanups.splice(0, effect.cleanups.length);
   for (let i = cleanups.length - 1; i >= 0; i--) {
-    cleanups[i]!();
+    try {
+      cleanups[i]!();
+    } catch (err) {
+      routeEffectError(effect, err, deferredErrors);
+    }
   }
 
   const prevOwner = coreState.currentOwner;
@@ -295,13 +320,7 @@ export function runEffect(effect: EffectNode, deferredErrors: unknown[]): void {
           // ignore secondary cleanup error
         }
       }
-      const handler = findErrorHandler(effect);
-      if (handler) {
-        handler(thrownError.value);
-      } else {
-        reportError(thrownError.value, { source: "effect" }, effect);
-        deferredErrors.push(thrownError.value);
-      }
+      routeEffectError(effect, thrownError.value, deferredErrors);
     } else if (
       (effect.ownerState as OwnerStateValue) !== OwnerState.DISPOSED &&
       (effect.state as ComputationStateValue) !== ComputationState.DISPOSED
@@ -375,12 +394,44 @@ export function flushSync(): void {
           }
           continue;
         }
-        runEffect(effect, deferredErrors);
+        try {
+          runEffect(effect, deferredErrors);
+        } catch (err) {
+          // Only reachable when an error handler itself throws. Reset the
+          // effect so a later write can mark it again, and keep flushing.
+          if (
+            effect.state === ComputationState.DIRTY ||
+            effect.state === ComputationState.RUNNING
+          ) {
+            effect.state = ComputationState.CLEAN;
+          }
+          effect.pendingRerun = false;
+          effect.pendingState = ComputationState.CLEAN;
+          deferredErrors.push(err);
+        }
       }
     }
   } finally {
+    // If something escaped the loop (for example an error handler that
+    // throws), the effects that were queued but not processed keep their
+    // DIRTY/CHECK state. Dropping them from the queue while leaving them
+    // marked would make `mark` ignore them forever, so they stay queued for
+    // the next flush instead.
+    const pending = coreState.effectQueue.slice(coreState.queueIndex);
     coreState.effectQueue.length = 0;
     coreState.queueIndex = 0;
+    for (const eff of pending) {
+      if (
+        eff.ownerState !== OwnerState.DISPOSED &&
+        eff.state !== ComputationState.DISPOSED &&
+        eff.state !== ComputationState.CLEAN
+      ) {
+        eff.queued = true;
+        coreState.effectQueue.push(eff);
+      } else {
+        eff.queued = false;
+      }
+    }
     for (const eff of coreState.touchedEffectsInFlush) {
       eff.runsInFlush = 0;
     }
