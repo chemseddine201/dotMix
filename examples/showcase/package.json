@@ -1,7 +1,7 @@
 {
   "name": "dotmix-showcase",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.7.1",
   "type": "module",
   "scripts": {
     "dev": "node scripts/copy-demo-sources.mjs && mix dev",
@@ -9,17 +9,17 @@
     "check": "mix check src"
   },
   "dependencies": {
-    "@dotmix/forms": "0.7.0",
-    "@dotmix/helpers": "0.7.0",
-    "@dotmix/interop": "0.7.0",
-    "@dotmix/permissions": "0.7.0",
-    "@dotmix/router": "0.7.0",
-    "@dotmix/runtime": "0.7.0",
-    "@dotmix/server-node": "0.7.0",
-    "@dotmix/stream": "0.7.0",
-    "@dotmix/sync": "0.7.0"
+    "@dotmix/forms": "0.7.1",
+    "@dotmix/helpers": "0.7.1",
+    "@dotmix/interop": "0.7.1",
+    "@dotmix/permissions": "0.7.1",
+    "@dotmix/router": "0.7.1",
+    "@dotmix/runtime": "0.7.1",
+    "@dotmix/server-node": "0.7.1",
+    "@dotmix/stream": "0.7.1",
+    "@dotmix/sync": "0.7.1"
   },
   "devDependencies": {
-    "@dotmix/cli": "0.7.0"
+    "@dotmix/cli": "0.7.1"
   }
 }

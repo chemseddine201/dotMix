@@ -1,7 +1,7 @@
 # @dotmix/runtime
 
 **Classification:** Core.\
-**Version:** 0.7.0.\
+**Version:** 0.7.1.\
 **Dependencies:** none.
 
 Zero-dependency reactive runtime for compiled dotMix components: signals, direct DOM updates, control flow, hydration, platform helpers, security helpers, and directive contracts.
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install @dotmix/runtime@0.7.0
+npm install @dotmix/runtime@0.7.1
 ```
 
 ## Usage
@@ -33,7 +33,7 @@ Deep pattern entries (`@dotmix/runtime/core/*`, `@dotmix/runtime/dom/*`, `@dotmi
 
 ## Limits and stability
 
-Permissions and forms are separate optional packages and are not re-exported from the runtime root. Deep entries such as `@dotmix/runtime/core/primitives` are emitted for generated code and tree-shaking; they are not the primary hand-written API. Measured 0.7.0 minimal counter: 27 reachable JavaScript files, 127,538 raw bytes, 33,890 per-file gzip sum, 29,660 per-file brotli sum.
+Permissions and forms are separate optional packages and are not re-exported from the runtime root. Deep entries such as `@dotmix/runtime/core/primitives` are emitted for generated code and tree-shaking; they are not the primary hand-written API. Measured 0.7.1 minimal counter: 27 reachable JavaScript files, 127,538 raw bytes, 33,890 per-file gzip sum, 29,660 per-file brotli sum.
 
 This is a pre-1.0 package. Breaking changes are documented in the changelog with migration steps. Undocumented internals and compiler-generated deep entries are not a stable hand-written application API.
 

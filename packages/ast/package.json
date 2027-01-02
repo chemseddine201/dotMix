@@ -1,9 +1,10 @@
 {
   "name": "@dotmix/ast",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "AST node types, spans and template node definitions for the dotMix compiler",
   "files": [
     "dist",
+    "!dist/**/*.map",
     "README.md",
     "LICENSE"
   ],
@@ -25,7 +26,7 @@
     }
   },
   "dependencies": {
-    "@dotmix/diagnostics": "0.7.0"
+    "@dotmix/diagnostics": "0.7.1"
   },
   "license": "MIT"
 }

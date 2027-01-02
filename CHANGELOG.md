@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.7.1] - 2027-01-02
+
+All `@dotmix/*` packages move to 0.7.1 together. This is a corrected rebuild
+of 0.7.0: the published 0.7.0 tarballs contained stale build output from an
+older release, so do not use 0.7.0. No API changes from the intended 0.7.0.
+
+### Fixed
+- Release build cleans every package `dist` before compiling, so removed
+  modules (such as permissions and forms inside the runtime) cannot leak
+  into published tarballs.
+- Production vendor paths are flat and hosting-safe
+  (`vendor/<hash>/dotmix-runtime/...`), with no `@` scope folder and no
+  repeated `dist` segment.
+- One publish command builds first, then publishes only the public
+  packages, skipping the private editor package.
+- Published tarballs no longer ship source maps or package sources; maps
+  are still built locally for debugging. The runtime tarball drops from
+  212 files to 108.
+
+### Migration from 0.7.0
+1. Update every `@dotmix/*` dependency to `0.7.1` together.
+2. Rebuild; no code changes are required.
+
+---
+
 ## [0.7.0] - 2027-01-02
 
 All `@dotmix/*` packages move to 0.7.0 together. This is a large pre-1.0

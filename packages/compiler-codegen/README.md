@@ -1,8 +1,8 @@
 # @dotmix/compiler-codegen
 
 **Classification:** Development tool / published compiler internal.\
-**Version:** 0.7.0.\
-**Dependencies:** `@dotmix/diagnostics@0.7.0`, `@dotmix/ast@0.7.0`, `@dotmix/compiler-semantic@0.7.0`, `@dotmix/compiler-css@0.7.0`, `typescript@6.0.3`.
+**Version:** 0.7.1.\
+**Dependencies:** `@dotmix/diagnostics@0.7.1`, `@dotmix/ast@0.7.1`, `@dotmix/compiler-semantic@0.7.1`, `@dotmix/compiler-css@0.7.1`, `typescript@6.0.3`.
 
 Ahead-of-time code generator that compiles dotMix components to direct DOM operations.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install -D @dotmix/compiler-codegen@0.7.0
+npm install -D @dotmix/compiler-codegen@0.7.1
 ```
 
 ## Usage

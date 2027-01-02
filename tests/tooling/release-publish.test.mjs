@@ -19,12 +19,12 @@ function fixtureRoot() {
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
     fs.writeFileSync(filePath, content, "utf8");
   };
-  write("packages/runtime/package.json", JSON.stringify({ name: "@dotmix/runtime", version: "0.7.0" }));
+  write("packages/runtime/package.json", JSON.stringify({ name: "@dotmix/runtime", version: "0.7.1" }));
   write("packages/runtime/dist/index.js", "export {};\n");
   write("packages/runtime/dist/permissions/ability.js", "export class PureAbility {}\n");
   write("packages/runtime/src/index.ts", "export {};\n");
   write("packages/runtime/tsconfig.tsbuildinfo", "{}\n");
-  write("packages/permissions/package.json", JSON.stringify({ name: "@dotmix/permissions", version: "0.7.0" }));
+  write("packages/permissions/package.json", JSON.stringify({ name: "@dotmix/permissions", version: "0.7.1" }));
   write("editors/vscode-mix/package.json", JSON.stringify({ name: "vscode-mix", private: true }));
   write("editors/vscode-mix/dist/extension.js", "export {};\n");
   return root;
@@ -40,6 +40,26 @@ describe("cleanBuiltOutput", () => {
     assert.equal(fs.existsSync(path.join(root, "packages/runtime/tsconfig.tsbuildinfo")), false);
     assert.equal(fs.existsSync(path.join(root, "packages/runtime/src/index.ts")), true);
     assert.equal(fs.existsSync(path.join(root, "packages/runtime/package.json")), true);
+  });
+});
+
+describe("published package contents", () => {
+  it("ships no source maps and no package sources", () => {
+    const packagesDir = new URL("../../packages/", import.meta.url);
+    for (const entry of fs.readdirSync(packagesDir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const manifest = JSON.parse(
+        fs.readFileSync(new URL(`${entry.name}/package.json`, packagesDir), "utf8")
+      );
+      assert.ok(
+        manifest.files.includes("!dist/**/*.map"),
+        `${manifest.name} must exclude source maps from the tarball`
+      );
+      assert.ok(
+        !manifest.files.some((pattern) => pattern === "src" || pattern.startsWith("src/")),
+        `${manifest.name} must not ship its sources`
+      );
+    }
   });
 });
 

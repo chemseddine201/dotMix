@@ -1,8 +1,8 @@
 # @dotmix/router
 
 **Classification:** Core.\
-**Version:** 0.7.0.\
-**Dependencies:** `@dotmix/runtime@0.7.0`.
+**Version:** 0.7.1.\
+**Dependencies:** `@dotmix/runtime@0.7.1`.
 
 Client router for dotMix with Radix-Trie matching, loaders, actions, cancellation, locale routing, and reactive permission guards.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install @dotmix/router@0.7.0
+npm install @dotmix/router@0.7.1
 ```
 
 ## Usage

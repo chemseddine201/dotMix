@@ -35,7 +35,7 @@ Optional packages are not part of the minimal starter and should not enter a min
 dotMix compiles templates ahead of time into direct DOM updates, so a signal change touches only the dependent text or attribute instead of diffing a virtual DOM.
 
 ```bash
-npx -p @dotmix/cli@0.7.0 mix create my-app --template minimal --ts --css
+npx -p @dotmix/cli@0.7.1 mix create my-app --template minimal --ts --css
 ```
 
 The default template is already this core-only counter. Its `src/App.tix` is:
@@ -55,7 +55,7 @@ export default function App() {
 
 Run `cd my-app && npm install && npm run dev`.
 
-**Size, stated plainly:** the packed `@dotmix/runtime@0.7.0` tarball contains 643,716 unpacked bytes across 212 files; that is the published package (JavaScript, declarations, and maps), not what a browser downloads. In the measured default minimal counter build for 0.7.0, reachable JavaScript was 27 files, 127,538 raw bytes, 33,890 bytes as a per-file gzip sum, and 29,660 bytes as a per-file brotli sum. Permissions, forms, helpers, and CRDT sync were not in that vendor output. Treat any smaller runtime figure as a different measurement boundary, not as this app's entry cost.
+**Size, stated plainly:** the packed `@dotmix/runtime@0.7.1` tarball contains 325,948 unpacked bytes across 108 files; that is the published package (JavaScript and declarations; source maps are built locally but not shipped), not what a browser downloads. In the measured default minimal counter build for 0.7.1, reachable JavaScript was 27 files, 127,538 raw bytes, 33,890 bytes as a per-file gzip sum, and 29,660 bytes as a per-file brotli sum. Permissions, forms, helpers, and CRDT sync were not in that vendor output. Treat any smaller runtime figure as a different measurement boundary, not as this app's entry cost.
 
 ---
 
@@ -81,16 +81,16 @@ See [FEATURES.md](FEATURES.md) for details.
 
 ## Quick Start
 
-> **Status: release 0.7.0.** This is a large pre-1.0 identity release. Breaking changes from 0.6.1 are documented in the migration section; compiler-generated deep runtime entries and undocumented internals are not a stable application API. To work on the framework itself, build and test it from this repository (`npm install`, then `npm run build`, then `npm test`).
+> **Status: release 0.7.1.** This is a large pre-1.0 identity release. Breaking changes from 0.6.1 are documented in the migration section; compiler-generated deep runtime entries and undocumented internals are not a stable application API. To work on the framework itself, build and test it from this repository (`npm install`, then `npm run build`, then `npm test`).
 
 ### 1. Scaffold a New Project
 
 ```bash
 # Core-only minimal counter (the default), TypeScript with CSS
-npx -p @dotmix/cli@0.7.0 mix create my-app --ts --css
+npx -p @dotmix/cli@0.7.1 mix create my-app --ts --css
 
 # Full standard starter with optional packages, TypeScript with SCSS
-npx -p @dotmix/cli@0.7.0 mix create my-app --template standard --ts --scss
+npx -p @dotmix/cli@0.7.1 mix create my-app --template standard --ts --scss
 ```
 
 ### 2. Standard-template directory structure
@@ -276,13 +276,13 @@ export default function UserProfile(props: UserProps) {
 
 ## Migrating from 0.6.1
 
-- Update every `@dotmix/*` dependency to `0.7.0` together.
+- Update every `@dotmix/*` dependency to `0.7.1` together.
 - Replace `@dotmix/runtime/permissions` with `@dotmix/permissions` and `@dotmix/runtime/forms` with `@dotmix/forms`; install those optional packages only when used.
 - Import `Can` and other permission/form symbols from their owning optional package, not from the runtime root or `@dotmix/runtime/directives`.
 - `mix create` now defaults to `minimal`; add `--template standard` for the previous full starter.
 - Rebuild and inspect the bundle report. Vendor output follows reachable imports only.
 
-See [CHANGELOG.md](CHANGELOG.md) for the complete 0.7.0 migration notes.
+See [CHANGELOG.md](CHANGELOG.md) for the complete 0.7.1 migration notes.
 
 ---
 

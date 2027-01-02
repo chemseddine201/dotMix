@@ -2,7 +2,7 @@
   "name": "vscode-mix",
   "displayName": "Mix / Tix Language Support",
   "description": "Rich language support, syntax highlighting, live diagnostics, hover tooltips, completions, and navigation for dotMix (.mix, .tix) components",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "publisher": "dotmix",
   "license": "MIT",
   "repository": {
@@ -190,7 +190,7 @@
     ]
   },
   "dependencies": {
-    "@dotmix/language-server": "0.7.0"
+    "@dotmix/language-server": "0.7.1"
   },
   "private": true
 }

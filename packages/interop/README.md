@@ -1,8 +1,8 @@
 # @dotmix/interop
 
 **Classification:** Optional runtime addition.\
-**Version:** 0.7.0.\
-**Dependencies:** `@dotmix/runtime@0.7.0`.
+**Version:** 0.7.1.\
+**Dependencies:** `@dotmix/runtime@0.7.1`.
 
 Bridges for dotMix components and reactive signals in other frameworks and custom elements.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install @dotmix/interop@0.7.0
+npm install @dotmix/interop@0.7.1
 ```
 
 ## Usage

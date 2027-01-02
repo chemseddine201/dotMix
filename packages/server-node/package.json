@@ -1,9 +1,10 @@
 {
   "name": "@dotmix/server-node",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Node.js HTTP streaming SSR adapter for dotMix with error-recovery boundaries and CSP nonce support",
   "files": [
     "dist",
+    "!dist/**/*.map",
     "README.md",
     "LICENSE"
   ],
@@ -27,7 +28,7 @@
     }
   },
   "dependencies": {
-    "@dotmix/runtime": "0.7.0"
+    "@dotmix/runtime": "0.7.1"
   },
   "license": "MIT"
 }

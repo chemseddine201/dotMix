@@ -1,8 +1,8 @@
 # @dotmix/language-server
 
 **Classification:** Development tool.\
-**Version:** 0.7.0.\
-**Dependencies:** `@dotmix/compiler-frontend@0.7.0`, `@dotmix/compiler-semantic@0.7.0`, `@dotmix/diagnostics@0.7.0`, `@dotmix/ast@0.7.0`.
+**Version:** 0.7.1.\
+**Dependencies:** `@dotmix/compiler-frontend@0.7.1`, `@dotmix/compiler-semantic@0.7.1`, `@dotmix/diagnostics@0.7.1`, `@dotmix/ast@0.7.1`.
 
 Language Server Protocol implementation for dotMix `.mix` and `.tix` files.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install -D @dotmix/language-server@0.7.0
+npm install -D @dotmix/language-server@0.7.1
 ```
 
 ## Usage
