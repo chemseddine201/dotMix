@@ -90,9 +90,8 @@ export function fromTc39Signal<T>(foreign: unknown, defaultValue?: T): Signal<T>
     return internalSig();
   } as Signal<T>;
 
-  bridgedSig.set = (nextVal: T | ((prev: T) => T)) => {
-    const computedNext = typeof nextVal === "function" ? (nextVal as (prev: T) => T)(internalSig()) : nextVal;
-    internalSig.set(computedNext);
+  const writeThrough = (computedNext: T): T => {
+    internalSig.set.value(computedNext);
 
     if (typeof foreign === "function" && "set" in foreign && typeof (foreign as { set: (v: T) => void }).set === "function") {
       (foreign as { set: (v: T) => void }).set(computedNext);
@@ -105,6 +104,13 @@ export function fromTc39Signal<T>(foreign: unknown, defaultValue?: T): Signal<T>
     }
     return computedNext;
   };
+
+  const bridgedSet = ((nextVal: T | ((prev: T) => T)) =>
+    writeThrough(
+      typeof nextVal === "function" ? (nextVal as (prev: T) => T)(internalSig()) : nextVal
+    )) as Signal<T>["set"];
+  bridgedSet.value = (nextVal: T): T => writeThrough(nextVal);
+  bridgedSig.set = bridgedSet;
 
   return bridgedSig;
 }

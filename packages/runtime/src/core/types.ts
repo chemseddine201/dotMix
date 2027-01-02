@@ -29,9 +29,20 @@ export interface SignalOptions<T> {
   equals?: Equals<T>;
 }
 
+/**
+ * Writes a signal. A function argument is always treated as an updater and
+ * called with the previous value: `count.set(n => n + 1)`. To store a
+ * function itself, use `set.value(fn)` (or wrap it: `set(() => fn)`).
+ */
+export interface SignalSetter<T> {
+  (nextValue: T | ((prev: T) => T)): T;
+  /** Stores `nextValue` as is, even when it is a function. */
+  value(nextValue: T): T;
+}
+
 export interface Signal<T> {
   (): T;
-  set(nextValue: T | ((prev: T) => T)): T;
+  set: SignalSetter<T>;
   peek(): T;
 }
 

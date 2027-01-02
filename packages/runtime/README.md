@@ -18,6 +18,10 @@ npm install @dotmix/runtime@0.7.2
 
 Prefer narrow public entries in hand-written code: `@dotmix/runtime/core`, `@dotmix/runtime/dom`, `@dotmix/runtime/platform`, `@dotmix/runtime/security`, `@dotmix/runtime/directives`, `@dotmix/runtime/typecheck`, and `@dotmix/runtime/client` for types. The root entry remains available for convenience.
 
+`signal.set(fn)` treats a function argument as an updater (`count.set(n => n + 1)`). To store a function itself, use `signal.set.value(fn)`.
+
+`bind:value` on `<input type="number">` and `type="range"` writes `null` when the field is empty.
+
 ## Public entry points
 
 - `@dotmix/runtime` — convenience root entry.

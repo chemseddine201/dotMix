@@ -14,6 +14,7 @@ import {
   type Signal,
   type SignalNode,
   type SignalOptions,
+  type SignalSetter,
   type SourceNode
 } from "./types.js";
 import { coreState, untrack } from "./state.js";
@@ -49,7 +50,7 @@ export function signal<T>(initialValue: T, options?: SignalOptions<T>): Signal<T
     return node.value;
   };
 
-  read.set = (nextValue: T | ((prev: T) => T)): T => {
+  const assertWritable = (): void => {
     // I-5: Writing to a Signal inside a Computed evaluation is strictly forbidden
     if (coreState.inComputedDepth > 0) {
       throw new MixError(
@@ -57,11 +58,9 @@ export function signal<T>(initialValue: T, options?: SignalOptions<T>): Signal<T
         "Cannot write to a Signal inside a Computed evaluation (I-5)."
       );
     }
-    const resolved =
-      typeof nextValue === "function"
-        ? (nextValue as (prev: T) => T)(node.value)
-        : nextValue;
+  };
 
+  const write = (resolved: T): T => {
     if (node.equals !== false && node.equals(node.value, resolved)) {
       return node.value;
     }
@@ -76,6 +75,21 @@ export function signal<T>(initialValue: T, options?: SignalOptions<T>): Signal<T
     }
     return node.value;
   };
+
+  // A function argument is an updater. `set.value(fn)` stores a function as is.
+  const set = ((nextValue: T | ((prev: T) => T)): T => {
+    assertWritable();
+    return write(
+      typeof nextValue === "function"
+        ? (nextValue as (prev: T) => T)(node.value)
+        : nextValue
+    );
+  }) as SignalSetter<T>;
+  set.value = (nextValue: T): T => {
+    assertWritable();
+    return write(nextValue);
+  };
+  read.set = set;
 
   read.peek = (): T => node.value;
 
