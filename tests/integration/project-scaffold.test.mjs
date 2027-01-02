@@ -26,6 +26,7 @@ describe(": Project Scaffolding Architecture", () => {
       const res = create({
         projectName: "portal-app",
         targetDir: appDir,
+        template: "standard",
         typescript: true,
         styleFormat: "scss"
       });
@@ -99,6 +100,7 @@ describe(": Project Scaffolding Architecture", () => {
       const res = create({
         projectName: "lite-app",
         targetDir: appDir,
+        template: "standard",
         typescript: false,
         styleFormat: "less"
       });
@@ -130,6 +132,7 @@ describe(": Project Scaffolding Architecture", () => {
       create({
         projectName: "check-app",
         targetDir: appDir,
+        template: "standard",
         typescript: false,
         styleFormat: "scss"
       });
@@ -187,6 +190,7 @@ describe(": Project Scaffolding Architecture", () => {
       create({
         projectName: "ts-check-app",
         targetDir: appDir,
+        template: "standard",
         typescript: true,
         styleFormat: "scss"
       });

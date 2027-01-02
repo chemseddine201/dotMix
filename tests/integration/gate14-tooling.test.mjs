@@ -148,7 +148,7 @@ describe(": Build Tooling & Bundler Integration", () => {
     const appDir = path.join(tmpDir, "sample-app");
 
     try {
-      const res = create({ projectName: "sample-app", targetDir: appDir, typescript: false });
+      const res = create({ projectName: "sample-app", targetDir: appDir, template: "standard", typescript: false });
       assert.strictEqual(res.success, true);
       assert.ok(res.createdFiles.length >= 10, "Should scaffold all core blueprint files");
 

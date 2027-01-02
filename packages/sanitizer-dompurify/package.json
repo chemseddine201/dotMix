@@ -1,9 +1,11 @@
 {
   "name": "@dotmix/sanitizer-dompurify",
   "version": "0.6.1",
-  "description": "HTML sanitizer adapter for dotMix built on DOMPurify",
+  "description": "Optional HTML sanitizer adapter for dotMix built on DOMPurify",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "publishConfig": {
     "access": "public"

@@ -28,6 +28,7 @@ describe(": mix dev Server, @dotmix/vite-plugin Pipeline, HMR & SPA Fallback", (
       create({
         projectName: "app",
         targetDir: appDir,
+        template: "standard",
         typescript: variant.typescript,
         styleFormat: variant.styleFormat
       });
@@ -113,6 +114,7 @@ describe(": mix dev Server, @dotmix/vite-plugin Pipeline, HMR & SPA Fallback", (
     create({
       projectName: "hmr-app",
       targetDir: appDir,
+      template: "standard",
       typescript: true,
       styleFormat: "scss"
     });

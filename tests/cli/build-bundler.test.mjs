@@ -19,6 +19,7 @@ describe(": Production Bundler, Lazy Route Code-Splitting, Minification, Hashed 
       create({
         projectName: "bundle-app",
         targetDir: appDir,
+        template: "standard",
         typescript: true,
         styleFormat: "scss"
       });
@@ -139,11 +140,11 @@ describe(": Production Bundler, Lazy Route Code-Splitting, Minification, Hashed 
     }
   });
 
-  it("4. minimal counter uses narrow core/dom imports and excludes optional permissions/forms vendor code", () => {
+  it("4. default minimal counter uses narrow core/dom imports and excludes optional permissions/forms vendor code", () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "mix-build-minimal-"));
     const appDir = path.join(tmpDir, "minimal-app");
     try {
-      create({ projectName: "minimal-app", targetDir: appDir, template: "minimal", typescript: true, styleFormat: "css" });
+      create({ projectName: "minimal-app", targetDir: appDir, typescript: true, styleFormat: "css" }); // default template is minimal in 1.0
       const main = fs.readFileSync(path.join(appDir, "src", "main.ts"), "utf-8");
       const app = fs.readFileSync(path.join(appDir, "src", "App.tix"), "utf-8");
       assert.ok(main.includes('from "@dotmix/runtime/dom/mount"'));

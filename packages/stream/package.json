@@ -1,9 +1,11 @@
 {
   "name": "@dotmix/stream",
   "version": "0.6.1",
-  "description": "Resumable island streaming and progressive hydration for dotMix SSR",
+  "description": "Optional resumable island streaming and progressive hydration for dotMix SSR",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "publishConfig": {
     "access": "public"

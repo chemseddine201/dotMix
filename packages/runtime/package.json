@@ -4,7 +4,9 @@
   "description": "Zero-dependency reactive runtime for compiled dotMix components",
   "files": [
     "dist",
-    "client.d.ts"
+    "client.d.ts",
+    "README.md",
+    "LICENSE"
   ],
   "publishConfig": {
     "access": "public"

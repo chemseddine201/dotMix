@@ -63,8 +63,8 @@ mix create my-app --template standard --ts --scss --git --install
 #### Options:
 - `[name]`: Name of the directory and project to scaffold (default: `my-mix-app`).
 - `--template <minimal | standard | showcase | sync-crdt>`: Scaffold template variant.
-  - `minimal`: Single-page starter with counter component and basic style.
-  - `standard` (default): Full application architecture with layouts, pages, routing, and design system components.
+  - `minimal` (default): Core-only counter starter with `@dotmix/runtime` and the CLI; no router, permissions, forms, helpers, or CRDT sync.
+  - `standard`: Full application architecture with layouts, pages, routing, and design system components.
   - `showcase`: Comprehensive showcase demonstrating forms, permissions, async blocks, and analytics.
   - `sync-crdt`: Offline-first task app on `@dotmix/sync` (`syncCollection`). It runs on the default sync engine.
 - `--ts` / `--js`: Use TypeScript (`.tix`) or JavaScript (`.mix`). Default: `--ts`.

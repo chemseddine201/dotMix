@@ -1,6 +1,6 @@
 # {{projectName}}
 
-Built with **dotMix** — Compiler-Native UI with Zero Virtual DOM, Fine-Grained Reactivity, Built-in RBAC/ABAC Permissions, and Offline CRDT State.
+Built with **dotMix** using the **standard** template. This full template intentionally includes optional packages for routing, permissions, forms, helpers, and offline CRDT state; they are not part of the minimal core starter. Remove any optional package and its generated code if your application does not need it.
 
 ## Architecture Layout
 
@@ -11,11 +11,11 @@ src/
 ├── components/       # Reusable UI primitives
 │   ├── common/       # Design system primitives (Button, Input)
 │   └── domain/       # Feature components (TaskItem, SyncStatusPill)
-├── permissions/      # Native isomorphic RBAC/ABAC capability matrix
-├── stores/           # Reactive signals and offline CRDT sync collections
+├── permissions/      # Optional @dotmix/permissions capability rules
+├── stores/           # Reactive signals and optional offline CRDT sync collections
 ├── styles/           # Global tokens, resets, and typography
 ├── routes.ts         # Declarative route configuration with pre-loader security
-└── main.mix          # Application bootstrap and permission provider
+└── main.mix          # Application bootstrap and optional permission provider
 ```
 
 ## Getting Started

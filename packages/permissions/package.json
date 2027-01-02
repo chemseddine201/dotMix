@@ -3,7 +3,9 @@
   "version": "0.6.1",
   "description": "Optional RBAC/ABAC permissions for dotMix",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "publishConfig": {
     "access": "public"

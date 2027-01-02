@@ -7,5 +7,19 @@
     "dev": "node scripts/copy-demo-sources.mjs && mix dev",
     "build": "node scripts/copy-demo-sources.mjs && mix build src dist --clean",
     "check": "mix check src"
+  },
+  "dependencies": {
+    "@dotmix/forms": "0.6.1",
+    "@dotmix/helpers": "0.6.1",
+    "@dotmix/interop": "0.6.1",
+    "@dotmix/permissions": "0.6.1",
+    "@dotmix/router": "0.6.1",
+    "@dotmix/runtime": "0.6.1",
+    "@dotmix/server-node": "0.6.1",
+    "@dotmix/stream": "0.6.1",
+    "@dotmix/sync": "0.6.1"
+  },
+  "devDependencies": {
+    "@dotmix/cli": "0.6.1"
   }
 }

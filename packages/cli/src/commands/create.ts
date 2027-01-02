@@ -11,7 +11,7 @@ import { colors } from "../terminal.js";
 
 export async function createCommand(parsed: ParsedCliArgs): Promise<number> {
   let projectName = parsed.positional[0];
-  let template: TemplateVariant = "standard";
+  let template: TemplateVariant = "minimal";
   let typescript = !parsed.values.js;
   let styleFormat: CreateOptions["styleFormat"] = "scss";
   let git = Boolean(parsed.values.git);
@@ -25,9 +25,9 @@ export async function createCommand(parsed: ParsedCliArgs): Promise<number> {
       const nameAnswer = await rl.question(colors.bold("Project name (my-mix-app): "));
       projectName = nameAnswer.trim() || "my-mix-app";
 
-      const templateAnswer = await rl.question(colors.bold("Template [minimal | standard | showcase | sync-crdt] (standard): "));
+      const templateAnswer = await rl.question(colors.bold("Template [minimal | standard | showcase | sync-crdt] (minimal): "));
       const tNorm = templateAnswer.trim().toLowerCase();
-      if (tNorm === "minimal" || tNorm === "showcase" || tNorm === "sync-crdt") {
+      if (tNorm === "minimal" || tNorm === "standard" || tNorm === "showcase" || tNorm === "sync-crdt") {
         template = tNorm;
       }
 

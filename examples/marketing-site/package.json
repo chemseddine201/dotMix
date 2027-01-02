@@ -8,6 +8,13 @@
     "build": "mix build src dist --static --clean",
     "check": "mix check src",
     "preview": "mix preview dist"
+  },
+  "dependencies": {
+    "@dotmix/image": "0.6.1",
+    "@dotmix/router": "0.6.1",
+    "@dotmix/runtime": "0.6.1"
+  },
+  "devDependencies": {
+    "@dotmix/cli": "0.6.1"
   }
 }
-

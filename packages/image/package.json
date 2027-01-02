@@ -3,7 +3,9 @@
   "version": "0.6.1",
   "description": "Optional responsive image component (<Picture>) and build-time AVIF/WebP optimizer for dotMix",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "publishConfig": {
     "access": "public"

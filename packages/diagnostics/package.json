@@ -3,7 +3,9 @@
   "version": "0.6.1",
   "description": "Shared diagnostic classes, codes and source spans for the dotMix toolchain",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "publishConfig": {
     "access": "public"

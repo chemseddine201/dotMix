@@ -1,9 +1,11 @@
 {
   "name": "@dotmix/helpers",
   "version": "0.6.1",
-  "description": "Zero-dependency native standard library for dotMix (data, datetime, http, async, web)",
+  "description": "Optional standard-library helpers for dotMix with no external dependencies (data, datetime, http, async, web)",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "publishConfig": {
     "access": "public"

@@ -1,9 +1,11 @@
 {
   "name": "@dotmix/interop",
   "version": "0.6.1",
-  "description": "Bridges dotMix components and reactive signals into other frameworks",
+  "description": "Optional bridges for dotMix components and reactive signals in other frameworks",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "publishConfig": {
     "access": "public"

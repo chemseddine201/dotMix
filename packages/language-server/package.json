@@ -1,9 +1,12 @@
 {
   "name": "@dotmix/language-server",
   "version": "0.6.1",
-  "description": "Language Server Protocol implementation for Mix/Tix",
+  "description": "Language Server Protocol implementation for dotMix .mix and .tix files",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE",
+    "bin"
   ],
   "publishConfig": {
     "access": "public"
@@ -14,8 +17,8 @@
     "directory": "packages/language-server"
   },
   "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "bin": {
     "dotmix-lsp": "bin/dotmix-lsp.js",
     "mix-lsp": "bin/dotmix-lsp.js"
@@ -26,5 +29,11 @@
     "@dotmix/diagnostics": "0.6.1",
     "@dotmix/ast": "0.6.1"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
 }

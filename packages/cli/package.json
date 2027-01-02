@@ -1,10 +1,12 @@
 {
   "name": "@dotmix/cli",
   "version": "0.6.1",
-  "description": "Command-line interface for Mix/Tix framework",
+  "description": "Command-line interface for the dotMix compiler-native web framework",
   "files": [
     "dist",
-    "templates"
+    "templates",
+    "README.md",
+    "LICENSE"
   ],
   "publishConfig": {
     "access": "public"
@@ -19,8 +21,8 @@
     "mix": "dist/bin.js",
     "dotmix": "dist/bin.js"
   },
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "dependencies": {
     "@dotmix/compiler-frontend": "0.6.1",
     "@dotmix/compiler-semantic": "0.6.1",
@@ -33,5 +35,11 @@
     "@dotmix/vite-plugin": "0.6.1",
     "@dotmix/ast": "0.6.1"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
 }

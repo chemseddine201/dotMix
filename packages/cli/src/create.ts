@@ -2,7 +2,7 @@
  * @dotmix/cli — Comprehensive Project Template Generator (`mix create` / `mix init`)
  *
  * Implements &:
- * - Templates: `minimal`, `standard` (default), `showcase`, `sync-crdt`
+ * - Templates: `minimal` (default), `standard`, `showcase`, `sync-crdt`
  * - Stylesheet preprocessors: scss, sass, less, pcss, css
  * - Package managers: auto-detection or override (pnpm, npm, yarn, bun)
  * - Git repository initialization: `--git` (runs exclusively in target dir)
@@ -195,7 +195,7 @@ export function create(options: CreateOptions): CreateResult {
   const styleExt = options.styleFormat ?? "scss";
   const isTs = options.typescript !== false;
   const compExt = isTs ? "tix" : "mix";
-  const template = options.template ?? "standard";
+  const template = options.template ?? "minimal";
 
   if (!fs.existsSync(targetDir)) {
     fs.mkdirSync(targetDir, { recursive: true });

@@ -3,7 +3,9 @@
   "version": "0.6.1",
   "description": "Scoped CSS compiler for dotMix components (:global, :deep, preprocessors)",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "publishConfig": {
     "access": "public"

@@ -156,7 +156,7 @@ describe(" Golden-Path E2E Harness (All 10 Scaffold Variants)", () => {
           // 1. Run `mix create` via the real CLI binary
           const createRes = spawnSync(
             process.execPath,
-            [cliBin, "create", `app-${variantId}`, lang.flag, `--${style}`, "--target", projectDir],
+            [cliBin, "create", `app-${variantId}`, lang.flag, `--${style}`, "--template", "standard", "--target", projectDir],
             { encoding: "utf-8", cwd: tmpRoot }
           );
           assert.strictEqual(

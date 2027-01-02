@@ -1,9 +1,11 @@
 {
   "name": "@dotmix/server-node",
   "version": "0.6.1",
-  "description": "Node.js HTTP streaming SSR adapter with error-recovery boundaries and CSP nonce support",
+  "description": "Node.js HTTP streaming SSR adapter for dotMix with error-recovery boundaries and CSP nonce support",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "publishConfig": {
     "access": "public"
@@ -15,8 +17,8 @@
   },
   "type": "module",
   "sideEffects": false,
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

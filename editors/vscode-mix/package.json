@@ -191,5 +191,6 @@
   },
   "dependencies": {
     "@dotmix/language-server": "0.6.1"
-  }
+  },
+  "private": true
 }

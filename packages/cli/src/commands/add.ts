@@ -146,6 +146,7 @@ ${colors.green("✓")} Created sync '${rawName}':`);
   const stylesheetFormat = selectStylesheetFormat(parsed);
   const createdFiles: string[] = [];
   let routeNotRegistered = false;
+  let permissionDependency: boolean | undefined;
 
   switch (type) {
     case "component": {
@@ -317,6 +318,9 @@ export const ${policyName} = defineAbility((can) => {
 `;
       fs.writeFileSync(policyPath, policyContent, "utf-8");
       createdFiles.push(policyPath);
+      const pkgPath = path.join(cwd, "package.json");
+      const pkg = fs.existsSync(pkgPath) ? (JSON.parse(fs.readFileSync(pkgPath, "utf-8")) as { dependencies?: Record<string, string> }) : {};
+      permissionDependency = Boolean(pkg.dependencies?.["@dotmix/permissions"]);
       break;
     }
 
@@ -326,7 +330,7 @@ export const ${policyName} = defineAbility((can) => {
   }
 
   if (parsed.values.json) {
-    console.log(JSON.stringify({ success: !routeNotRegistered, type, name: rawName, files: createdFiles, routeRegistered: !routeNotRegistered }));
+    console.log(JSON.stringify({ success: !routeNotRegistered, type, name: rawName, files: createdFiles, routeRegistered: !routeNotRegistered, ...(permissionDependency === undefined ? {} : { permissionDependency }) }));
     return routeNotRegistered ? 1 : 0;
   }
 
@@ -334,6 +338,9 @@ export const ${policyName} = defineAbility((can) => {
     console.log(`\n${colors.green("✓")} Created ${type} '${rawName}':`);
     for (const f of createdFiles) {
       console.log(`  ${colors.dim("•")} ${path.relative(cwd, f)}`);
+    }
+    if (permissionDependency === false) {
+      console.log(colors.yellow('  ! Add "@dotmix/permissions" to "dependencies" in package.json.'));
     }
     console.log();
   }

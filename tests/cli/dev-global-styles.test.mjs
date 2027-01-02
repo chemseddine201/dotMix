@@ -21,7 +21,7 @@ describe("mix dev global styles", () => {
     const projectDir = path.join(workDir, "styled-app");
     let server;
     try {
-      const created = spawnSync(process.execPath, [binPath, "create", "styled-app", "--ts", "--scss", "--silent"], { cwd: workDir, encoding: "utf-8" });
+      const created = spawnSync(process.execPath, [binPath, "create", "styled-app", "--ts", "--scss", "--template", "standard", "--silent"], { cwd: workDir, encoding: "utf-8" });
       assert.equal(created.status, 0, created.stderr);
       fs.symlinkSync(path.join(repoRoot, "node_modules"), path.join(projectDir, "node_modules"), process.platform === "win32" ? "junction" : "dir");
 
