@@ -146,7 +146,7 @@ export default function App() {
 </body>
 </html>
 `,
-    [`src/main.${scriptExt}`]: `import { mount } from "@dotmix/runtime/dom";
+    [`src/main.${scriptExt}`]: `import { mount } from "@dotmix/runtime/dom/mount";
 import App from "./App.${compExt}";
 
 const root = document.getElementById("app");

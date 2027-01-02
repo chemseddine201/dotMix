@@ -112,7 +112,7 @@ export function writeProductionShell(options: ProductionShellOptions): Productio
     const vendorUrl = `${options.basePath}${VENDOR_DIRECTORY_NAME}/${packageHash}/${packageName}/`;
     Object.assign(
       importMapEntries,
-      createImportMapEntries(packageName, packageManifests.get(packageName)!, vendorUrl, importedSpecifiers.get(packageName)!)
+      createImportMapEntries(packageName, packageDirectory, packageManifests.get(packageName)!, vendorUrl, importedSpecifiers.get(packageName)!)
     );
   }
 
@@ -183,7 +183,22 @@ function resolvePackageSpecifier(
   const exportsField = manifest.exports;
   if (exportsField && typeof exportsField === "object" && Object.keys(exportsField).some((key) => key.startsWith("."))) {
     const exportKey = subpath === "" ? "." : `.${subpath}`;
-    const resolvedTarget = resolveExportTarget(exportsField[exportKey]);
+    let resolvedTarget = resolveExportTarget(exportsField[exportKey]);
+    if (!resolvedTarget) {
+      const patterns = Object.entries(exportsField)
+        .filter(([key]) => key.includes("*") && exportKey.startsWith(key.split("*")[0]!))
+        .sort((a, b) => b[0].length - a[0].length);
+      for (const [pattern, target] of patterns) {
+        const [prefix, suffix = ""] = pattern.split("*");
+        if (!exportKey.endsWith(suffix)) continue;
+        const captured = exportKey.slice(prefix!.length, suffix ? -suffix.length : undefined);
+        const patternTarget = resolveExportTarget(target);
+        if (patternTarget?.includes("*")) {
+          resolvedTarget = patternTarget.replace("*", captured);
+          break;
+        }
+      }
+    }
     if (!resolvedTarget) {
       throw new Error(`Package "${packageName}" does not export "${specifier}".`);
     }
@@ -284,6 +299,7 @@ function copyPackageModules(packageDirectory: string, vendorDirectory: string, r
 
 function createImportMapEntries(
   packageName: string,
+  packageDirectory: string,
   manifest: RuntimePackageManifest,
   vendorUrl: string,
   importedSpecifiers: ReadonlySet<string>
@@ -292,11 +308,9 @@ function createImportMapEntries(
   const toVendorUrl = (packageRelativePath: string): string => `${vendorUrl}${packageRelativePath.replace(/^\.?\//, "")}`;
   const exportsField = manifest.exports;
   if (exportsField && typeof exportsField === "object" && Object.keys(exportsField).some((key) => key.startsWith("."))) {
-    for (const [subpath, exportTarget] of Object.entries(exportsField)) {
-      const resolvedTarget = resolveExportTarget(exportTarget);
-      if (!resolvedTarget || subpath.includes("*") || subpath.endsWith(".json")) continue;
-      const specifier = subpath === "." ? packageName : `${packageName}/${subpath.replace(/^\.\//, "")}`;
-      if (importedSpecifiers.has(specifier)) importMapEntries[specifier] = toVendorUrl(resolvedTarget);
+    for (const specifier of importedSpecifiers) {
+      const entryFile = resolvePackageSpecifier(packageName, packageDirectory, manifest, specifier);
+      importMapEntries[specifier] = toVendorUrl(path.relative(packageDirectory, entryFile).split(path.sep).join("/"));
     }
     return importMapEntries;
   }

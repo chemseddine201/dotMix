@@ -31,8 +31,8 @@ for (const runtimeImportPath of [
   test(`codegen derives narrow runtime imports from: ${runtimeImportPath}`, () => {
     const compiledCode = compileWithRuntime(runtimeImportPath);
     const root = runtimeImportPath.slice(0, -"/index.js".length);
-    assert.ok(compiledCode.includes(`from ${JSON.stringify(`${root}/core/index.js`)}`));
-    assert.ok(compiledCode.includes(`from ${JSON.stringify(`${root}/dom/index.js`)}`));
+    assert.ok(compiledCode.includes(`from ${JSON.stringify(`${root}/core/primitives.js`)}`));
+    assert.ok(compiledCode.includes(`from ${JSON.stringify(`${root}/dom/nodes.js`)}`));
     assert.equal(compiledCode.includes(`from ${JSON.stringify(runtimeImportPath)}`), false);
     assert.equal(compiledCode.includes('"@dotmix/runtime"'), false, "the user's bare runtime import must be redirected too");
   });
@@ -40,8 +40,8 @@ for (const runtimeImportPath of [
 
 test("codegen emits narrow core/dom specifiers by default", () => {
   const compiledCode = compileWithRuntime(undefined);
-  assert.ok(compiledCode.includes('from "@dotmix/runtime/core"'));
-  assert.ok(compiledCode.includes('from "@dotmix/runtime/dom"'));
+  assert.ok(compiledCode.includes('from "@dotmix/runtime/core/primitives"'));
+  assert.ok(compiledCode.includes('from "@dotmix/runtime/dom/nodes"'));
   assert.equal(compiledCode.includes('from "@dotmix/runtime"'), false);
 });
 

@@ -7,8 +7,7 @@
  * pulling the runtime root (and, historically, optional code) into every app.
  */
 
-export type RuntimeEntry =
-  | "core"
+export type RuntimeEntry = string & {} | "core"
   | "dom"
   | "security"
   | "platform"
@@ -100,6 +99,37 @@ for (const name of ["AnyElement", "ElementOf", "SvgElementOf", "VerifyKey", "Ver
 for (const name of PERMISSIONS) ORIGINS.set(name, "permissions");
 for (const name of FORMS) ORIGINS.set(name, "forms");
 
+// Generated code uses deep entry points so a counter does not vendor hydration,
+// head management, auth, or directive helpers it never uses.
+const DEEP: Record<string, string> = {
+  signal: "core/primitives", createSignal: "core/primitives", computed: "core/primitives",
+  createMemo: "core/primitives", createEffect: "core/primitives", isSignal: "core/primitives",
+  batch: "core/scheduler", onCleanup: "core/owner", onMount: "core/owner", createRoot: "core/owner",
+  createRef: "core/resource", createResource: "core/resource", withComponentProps: "core/resource",
+  defineProps: "core/resource", createCancellationSource: "core/cancellation",
+  createContext: "core/context", useContext: "core/context", provideContext: "core/context",
+  setContext: "core/context", getContext: "core/context",
+  createTrustedHtml: "security/trusted-html", setSanitizerProvider: "security/trusted-html",
+  createElement: "dom/nodes", createSvgElement: "dom/nodes", createTextNode: "dom/nodes",
+  createComment: "dom/nodes", setText: "dom/nodes", insertNode: "dom/nodes",
+  setAttribute: "dom/attributes", addEventListener: "dom/attributes", bindRef: "dom/attributes",
+  bindValue: "dom/attributes", bindChecked: "dom/attributes", injectStylesheet: "dom/styles",
+  createConditional: "dom/control-flow", createDynamicElement: "dom/control-flow",
+  renderSlot: "dom/control-flow", createAwaitBlock: "dom/control-flow",
+  createKeyedEach: "dom/reconciler", mountComponent: "dom/mount", mount: "dom/mount",
+  hmrSeedSignal: "dom/hot/index", hmrTrackSignal: "dom/hot/index",
+  hmrSwapComponent: "dom/hot/index", getActiveInstanceKey: "dom/hot/index",
+  createErrorBoundary: "dom/error-boundary", setRootErrorConfig: "dom/error-boundary",
+  KeepAlive: "dom/keep-alive", createKeepAlive: "dom/keep-alive"
+};
+for (const [name, entry] of Object.entries(DEEP)) ORIGINS.set(name, entry);
+for (const name of [...ORIGINS.keys()]) {
+  if (name.startsWith("__mix") && name !== "__mixCanAny") ORIGINS.set(name, "dom/directives/contract");
+  if (["AuthContext", "AuthProvider", "createAuth", "useAuth"].includes(name)) {
+    ORIGINS.set(name, "dom/directives/contract");
+  }
+}
+
 export function runtimeEntryForSymbol(specifier: string): RuntimeEntry | undefined {
   const base = specifier.trim().replace(/^type\s+/, "").split(/\s+as\s+/)[0]?.trim();
   return base ? ORIGINS.get(base) : undefined;
@@ -114,7 +144,7 @@ export function runtimeSpecifierForEntry(
   if (entry === "forms") return "@dotmix/forms";
   if (runtimeImportPath === "@dotmix/runtime") return `@dotmix/runtime/${entry}`;
   if (runtimeImportPath.endsWith("/index.js")) {
-    return `${runtimeImportPath.slice(0, -"/index.js".length)}/${entry}/index.js`;
+    return `${runtimeImportPath.slice(0, -"/index.js".length)}/${entry}${entry.includes("/") ? ".js" : "/index.js"}`;
   }
   return `${runtimeImportPath.replace(/\/$/, "")}/${entry}`;
 }

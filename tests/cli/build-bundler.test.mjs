@@ -146,7 +146,7 @@ describe(": Production Bundler, Lazy Route Code-Splitting, Minification, Hashed 
       create({ projectName: "minimal-app", targetDir: appDir, template: "minimal", typescript: true, styleFormat: "css" });
       const main = fs.readFileSync(path.join(appDir, "src", "main.ts"), "utf-8");
       const app = fs.readFileSync(path.join(appDir, "src", "App.tix"), "utf-8");
-      assert.ok(main.includes('from "@dotmix/runtime/dom"'));
+      assert.ok(main.includes('from "@dotmix/runtime/dom/mount"'));
       assert.ok(app.includes('from "@dotmix/runtime/core"'));
       assert.ok(app.includes("Count:"));
       const outDir = path.join(appDir, "dist");
@@ -158,8 +158,8 @@ describe(": Production Bundler, Lazy Route Code-Splitting, Minification, Hashed 
       const emitted = fs.readdirSync(path.join(outDir, "assets"), { recursive: true }).filter((f) => String(f).endsWith(".js"));
       const code = emitted.map((f) => fs.readFileSync(path.join(outDir, "assets", String(f)), "utf-8")).join("\n");
       assert.equal(code.includes('from "@dotmix/runtime"'), false);
-      assert.ok(code.includes("@dotmix/runtime/core"));
-      assert.ok(code.includes("@dotmix/runtime/dom"));
+      assert.ok(code.includes("@dotmix/runtime/core/primitives"));
+      assert.ok(code.includes("@dotmix/runtime/dom/nodes"));
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

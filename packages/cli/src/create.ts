@@ -120,7 +120,7 @@ function createMinimalProject(
 </html>
 `;
 
-  const mainSource = `import { mount } from "@dotmix/runtime/dom";
+  const mainSource = `import { mount } from "@dotmix/runtime/dom/mount";
 import App from "./App.${compExt}";
 
 const root = document.getElementById("app");

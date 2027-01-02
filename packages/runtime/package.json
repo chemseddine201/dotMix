@@ -49,6 +49,18 @@
     },
     "./client": {
       "types": "./client.d.ts"
+    },
+    "./core/*": {
+      "types": "./dist/core/*.d.ts",
+      "default": "./dist/core/*.js"
+    },
+    "./dom/*": {
+      "types": "./dist/dom/*.d.ts",
+      "default": "./dist/dom/*.js"
+    },
+    "./security/*": {
+      "types": "./dist/security/*.d.ts",
+      "default": "./dist/security/*.js"
     }
   },
   "dependencies": {},
