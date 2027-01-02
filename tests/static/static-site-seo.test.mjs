@@ -66,7 +66,7 @@ describe("Gate 39: Static Site Generation, Hydration, i18n, SEO, Images, and CSP
     assert.ok(importMap.imports["@dotmix/runtime"]);
     assert.match(
       importMap.imports["@dotmix/runtime"],
-      /^\/vendor\/[a-f0-9]{8}\/@dotmix\/runtime\//,
+      /^\/vendor\/[a-f0-9]{8}\/dotmix-runtime\//,
       "Vendor URLs must be content-hashed so immutable Cache-Control never serves stale runtime releases (V1)"
     );
     assert.equal(Boolean(importMap.imports["@dotmix/router"]), false, "Islands page importmap must not pull @dotmix/router");

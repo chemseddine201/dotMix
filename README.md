@@ -55,7 +55,7 @@ export default function App() {
 
 Run `cd my-app && npm install && npm run dev`.
 
-**Size, stated plainly:** the packed `@dotmix/runtime@0.7.0` tarball contains 728,620 unpacked bytes across 252 files; that is the published package (JavaScript, declarations, and maps), not what a browser downloads. In the measured default minimal counter build for 0.7.0, reachable JavaScript was 27 files, 127,538 raw bytes, 33,890 bytes as a per-file gzip sum, and 29,660 bytes as a per-file brotli sum. Permissions, forms, helpers, and CRDT sync were not in that vendor output. Treat any smaller runtime figure as a different measurement boundary, not as this app's entry cost.
+**Size, stated plainly:** the packed `@dotmix/runtime@0.7.0` tarball contains 643,716 unpacked bytes across 212 files; that is the published package (JavaScript, declarations, and maps), not what a browser downloads. In the measured default minimal counter build for 0.7.0, reachable JavaScript was 27 files, 127,538 raw bytes, 33,890 bytes as a per-file gzip sum, and 29,660 bytes as a per-file brotli sum. Permissions, forms, helpers, and CRDT sync were not in that vendor output. Treat any smaller runtime figure as a different measurement boundary, not as this app's entry cost.
 
 ---
 
@@ -317,6 +317,18 @@ npm run test:golden
 npm run test:browser
 npm run test:e2e
 ```
+
+---
+
+## Publishing
+
+Publish every public `@dotmix/*` package with one command from the repository root:
+
+```bash
+npm run publish:packages
+```
+
+It builds fresh output first — the build cleans every `dist/` before compiling, so stale files from moved sources can never ship — then publishes only the public packages under `packages/` (the private editor extension is skipped). Rehearse a release without publishing with `npm run publish:packages -- --dry-run`.
 
 ---
 
