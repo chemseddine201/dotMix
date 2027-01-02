@@ -138,6 +138,8 @@ export function compileToSsr(
         parts.push(`{\n`);
         // Same resolution and tag-name check as the client createDynamicElement (getter read once, MIX_ERR_PARSE_SYNTAX).
         parts.push(`  const __tagValue = (${tagExpr});\n  const __tag = typeof __tagValue === "function" && __tagValue.length === 0 ? __tagValue() : __tagValue;\n  if (typeof __tag !== "string" || !/^[a-zA-Z][a-zA-Z0-9-]*$/.test(__tag)) throw Object.assign(new Error("[MIX_ERR_PARSE_SYNTAX] Invalid dynamic element tag name: \\"" + String(__tag) + "\\"."), { name: "MixError", code: "MIX_ERR_PARSE_SYNTAX" });\n`);
+        // Same blocked-tag policy as the client (@dotmix/runtime security/dynamic-tag-policy).
+        parts.push(`  if (__SSR_BLOCKED_DYNAMIC_TAGS.has(__tag.toLowerCase())) throw Object.assign(new Error("[MIX_ERR_PARSE_SYNTAX] Dynamic element tag \\"" + __tag + "\\" is not allowed: script, style, frame, object, embed, base, meta, link and noscript elements cannot be created from a dynamic tag."), { name: "MixError", code: "MIX_ERR_PARSE_SYNTAX" });\n`);
         parts.push(`  __html += "<" + __tag;\n`);
         if (scopeHash) {
           parts.push(`  __html += " ${scopeHash}";\n`);
@@ -196,7 +198,7 @@ export function compileToSsr(
         parts.push(`if (__props.slots && __props.slots[${slotName}]) {\n`);
         parts.push(`  __html += __ssrHtmlString(__props.slots[${slotName}](__props), "Slot " + ${slotName});\n`);
         parts.push(`} else if (${slotName} === "default" && __props.children) {\n`);
-        parts.push(`  __html += typeof __props.children === "function" ? __ssrHtmlString(__props.children(__props), "Children") : String(__props.children);\n`);
+        parts.push(`  __html += typeof __props.children === "function" ? __ssrHtmlString(__props.children(__props), "Children") : __escapeHtml(__props.children);\n`);
         parts.push(`} else {\n`);
         for (const child of slot.fallback) {
           generateNode(child, shadowed);
@@ -246,7 +248,11 @@ export function compileToSsr(
           propEntries.push(`slots: { default: ${childFn} }`);
         }
 
-        const propsLit = `{ ...props${propEntries.length > 0 ? ", " + propEntries.join(", ") : ""} }`;
+        // A child receives only the props written on its own call, as on the
+        // client. Spreading the parent's props leaked them into the child's
+        // markup and data-props, and made the child's slot render the
+        // parent's children.
+        const propsLit = `{ ${propEntries.join(", ")} }`;
         const overrideWhen = hydrateOverride?.when ?? null;
         const overrideMedia = hydrateOverride?.media ?? null;
         const mediaAttr = overrideMedia

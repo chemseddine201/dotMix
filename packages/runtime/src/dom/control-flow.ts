@@ -4,6 +4,7 @@
  */
 
 import { MixError, DiagnosticCodes } from "../errors.js";
+import { isBlockedDynamicTag } from "../security/dynamic-tag-policy.js";
 import {
   createEffect,
   createRoot,
@@ -316,6 +317,12 @@ export function createDynamicElement(
     throw new MixError(
       DiagnosticCodes.MIX_ERR_PARSE_SYNTAX,
       `Invalid dynamic element tag name: "${String(resolved)}".`
+    );
+  }
+  if (isBlockedDynamicTag(resolved)) {
+    throw new MixError(
+      DiagnosticCodes.MIX_ERR_PARSE_SYNTAX,
+      `Dynamic element tag "${resolved}" is not allowed: script, style, frame, object, embed, base, meta, link and noscript elements cannot be created from a dynamic tag.`
     );
   }
 

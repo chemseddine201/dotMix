@@ -69,8 +69,8 @@ const DOM = [
 ] as const;
 
 const SECURITY = [
-  "createTrustedHtml", "decodeCssEscapes", "formatSrcsetCandidates", "frozenSet",
-  "getSanitizerProvider", "isAsciiWhitespace", "isSafeUrl", "isTrustedHtml",
+  "BLOCKED_DYNAMIC_TAGS", "createTrustedHtml", "decodeCssEscapes", "formatSrcsetCandidates", "frozenSet",
+  "getSanitizerProvider", "isAsciiWhitespace", "isBlockedDynamicTag", "isSafeUrl", "isTrustedHtml",
   "normalizeStylePropertyName", "parseSrcsetCandidates", "setDynamicStyleProperty",
   "setSafeSrcset", "setSafeStyleObject", "setSafeStyleProperty", "setSafeUrlAttribute",
   "setSanitizerProvider", "setTrustedHtml", "setTrustedInnerHtml", "validateAndCommitSrcset",

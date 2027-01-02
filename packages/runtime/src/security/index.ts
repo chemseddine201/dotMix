@@ -6,3 +6,4 @@
 export * from "./url-policy.js";
 export * from "./css-policy.js";
 export * from "./trusted-html.js";
+export * from "./dynamic-tag-policy.js";
