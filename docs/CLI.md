@@ -146,6 +146,7 @@ mix build [src] [dist] --target client --clean --analyze
 - `--clean`: Wipes the destination `dist/` directory before compiling.
 - `--analyze`: Outputs visual chunk table with file sizes, gzip sizes, and asset relationships.
 - Emits `dist/mix-manifest.json` (target, entry module, and every hashed module and asset with its size) and `dist/bundle-report.json`.
+- Vendor output is flat and hosting-safe: only imported package modules are copied, under `dist/vendor/<hash>/dotmix-runtime/...` (no `@` scope folder, no repeated `dist` segment), and the bundle report counts that vendored JavaScript.
 
 ---
 

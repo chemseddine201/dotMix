@@ -1,7 +1,7 @@
 {
   "name": "dotmix-marketing-site-example",
   "private": true,
-  "version": "0.7.1",
+  "version": "0.7.2",
   "type": "module",
   "scripts": {
     "dev": "mix dev",
@@ -10,11 +10,11 @@
     "preview": "mix preview dist"
   },
   "dependencies": {
-    "@dotmix/image": "0.7.1",
-    "@dotmix/router": "0.7.1",
-    "@dotmix/runtime": "0.7.1"
+    "@dotmix/image": "0.7.2",
+    "@dotmix/router": "0.7.2",
+    "@dotmix/runtime": "0.7.2"
   },
   "devDependencies": {
-    "@dotmix/cli": "0.7.1"
+    "@dotmix/cli": "0.7.2"
   }
 }

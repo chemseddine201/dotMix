@@ -1,8 +1,8 @@
 # @dotmix/sanitizer-dompurify
 
 **Classification:** Optional runtime addition.\
-**Version:** 0.7.1.\
-**Dependencies:** `@dotmix/runtime@0.7.1`.\
+**Version:** 0.7.2.\
+**Dependencies:** `@dotmix/runtime@0.7.2`.\
 **Optional peers:** `dompurify@^3.2.4`.
 
 HTML sanitizer adapter for dotMix built on DOMPurify.
@@ -12,7 +12,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install @dotmix/sanitizer-dompurify@0.7.1
+npm install @dotmix/sanitizer-dompurify@0.7.2
 ```
 
 ## Usage

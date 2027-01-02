@@ -7,11 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.7.2] - 2027-01-02
+
+All `@dotmix/*` packages move to 0.7.2 together. **Every release before
+0.7.2 is deprecated and must not be used.** In particular, 0.7.1 is broken:
+its development server generated wrong URLs for deep runtime imports, so
+`mix dev` did not render at all. The published 0.7.0 tarballs contained stale
+build output from an older release. Use 0.7.2 or newer. No API changes.
+
+### Fixed
+- Development server module URLs for compiler-generated deep runtime entry
+  points now resolve to the real files (for example
+  `@dotmix/runtime/core/primitives` is served as `core/primitives.js`, not
+  `core/primitives/index.js`), so every generated import loads in `mix dev`.
+  Folder entry points keep their `index.js` URLs, and the dev resolver also
+  tolerates the old incorrect deep `.../index.js` URLs.
+
+### Migration from 0.7.1
+1. Update every `@dotmix/*` dependency to `0.7.2` together.
+2. Reinstall and rerun `npm run dev`; no code changes are required.
+
+---
+
 ## [0.7.1] - 2027-01-02
 
 All `@dotmix/*` packages move to 0.7.1 together. This is a corrected rebuild
 of 0.7.0: the published 0.7.0 tarballs contained stale build output from an
-older release, so do not use 0.7.0. No API changes from the intended 0.7.0.
+older release, so do not use 0.7.0. Note: 0.7.1 itself is superseded by 0.7.2 because its
+development server broke generated deep runtime imports. No API changes from
+the intended 0.7.0.
 
 ### Fixed
 - Release build cleans every package `dist` before compiling, so removed

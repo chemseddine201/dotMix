@@ -1,8 +1,8 @@
 # @dotmix/helpers
 
 **Classification:** Optional runtime addition.\
-**Version:** 0.7.1.\
-**Dependencies:** `@dotmix/runtime@0.7.1`.
+**Version:** 0.7.2.\
+**Dependencies:** `@dotmix/runtime@0.7.2`.
 
 Standard-library helpers for data, datetime, HTTP, async work, and web utilities.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install @dotmix/helpers@0.7.1
+npm install @dotmix/helpers@0.7.2
 ```
 
 ## Usage

@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/language-server",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Language Server Protocol implementation for dotMix .mix and .tix files",
   "files": [
     "dist",
@@ -25,10 +25,10 @@
     "mix-lsp": "bin/dotmix-lsp.js"
   },
   "dependencies": {
-    "@dotmix/compiler-frontend": "0.7.1",
-    "@dotmix/compiler-semantic": "0.7.1",
-    "@dotmix/diagnostics": "0.7.1",
-    "@dotmix/ast": "0.7.1"
+    "@dotmix/compiler-frontend": "0.7.2",
+    "@dotmix/compiler-semantic": "0.7.2",
+    "@dotmix/diagnostics": "0.7.2",
+    "@dotmix/ast": "0.7.2"
   },
   "license": "MIT",
   "exports": {

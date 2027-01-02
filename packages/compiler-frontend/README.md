@@ -1,8 +1,8 @@
 # @dotmix/compiler-frontend
 
 **Classification:** Development tool / published compiler internal.\
-**Version:** 0.7.1.\
-**Dependencies:** `@dotmix/diagnostics@0.7.1`, `@dotmix/ast@0.7.1`, `typescript@6.0.3`.
+**Version:** 0.7.2.\
+**Dependencies:** `@dotmix/diagnostics@0.7.2`, `@dotmix/ast@0.7.2`, `typescript@6.0.3`.
 
 Lexer and template parser for dotMix `.mix` and `.tix` components.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install -D @dotmix/compiler-frontend@0.7.1
+npm install -D @dotmix/compiler-frontend@0.7.2
 ```
 
 ## Usage

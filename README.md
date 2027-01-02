@@ -35,7 +35,7 @@ Optional packages are not part of the minimal starter and should not enter a min
 dotMix compiles templates ahead of time into direct DOM updates, so a signal change touches only the dependent text or attribute instead of diffing a virtual DOM.
 
 ```bash
-npx -p @dotmix/cli@0.7.1 mix create my-app --template minimal --ts --css
+npx -p @dotmix/cli@0.7.2 mix create my-app --template minimal --ts --css
 ```
 
 The default template is already this core-only counter. Its `src/App.tix` is:
@@ -55,7 +55,7 @@ export default function App() {
 
 Run `cd my-app && npm install && npm run dev`.
 
-**Size, stated plainly:** the packed `@dotmix/runtime@0.7.1` tarball contains 325,948 unpacked bytes across 108 files; that is the published package (JavaScript and declarations; source maps are built locally but not shipped), not what a browser downloads. In the measured default minimal counter build for 0.7.1, reachable JavaScript was 27 files, 127,538 raw bytes, 33,890 bytes as a per-file gzip sum, and 29,660 bytes as a per-file brotli sum. Permissions, forms, helpers, and CRDT sync were not in that vendor output. Treat any smaller runtime figure as a different measurement boundary, not as this app's entry cost.
+**Size, stated plainly:** the packed `@dotmix/runtime@0.7.2` tarball contains 325,948 unpacked bytes across 108 files; that is the published package (JavaScript and declarations; source maps are built locally but not shipped), not what a browser downloads. In the measured default minimal counter build for 0.7.2, reachable JavaScript was 27 files, 127,538 raw bytes, 33,890 bytes as a per-file gzip sum, and 29,660 bytes as a per-file brotli sum. Permissions, forms, helpers, and CRDT sync were not in that vendor output. Treat any smaller runtime figure as a different measurement boundary, not as this app's entry cost.
 
 ---
 
@@ -81,16 +81,18 @@ See [FEATURES.md](FEATURES.md) for details.
 
 ## Quick Start
 
-> **Status: release 0.7.1.** This is a large pre-1.0 identity release. Breaking changes from 0.6.1 are documented in the migration section; compiler-generated deep runtime entries and undocumented internals are not a stable application API. To work on the framework itself, build and test it from this repository (`npm install`, then `npm run build`, then `npm test`).
+> **Status: release 0.7.2.** This is a large pre-1.0 identity release. Breaking changes from 0.6.1 are documented in the migration section; compiler-generated deep runtime entries and undocumented internals are not a stable application API. To work on the framework itself, build and test it from this repository (`npm install`, then `npm run build`, then `npm test`).
+
+> **Deprecated:** every release before 0.7.2 is deprecated and must not be used. In particular, 0.7.1 is broken: its development server generated wrong URLs for deep runtime imports, so `mix dev` did not render at all. 0.7.0 was published with stale build output. Use 0.7.2 or newer.
 
 ### 1. Scaffold a New Project
 
 ```bash
 # Core-only minimal counter (the default), TypeScript with CSS
-npx -p @dotmix/cli@0.7.1 mix create my-app --ts --css
+npx -p @dotmix/cli@0.7.2 mix create my-app --ts --css
 
 # Full standard starter with optional packages, TypeScript with SCSS
-npx -p @dotmix/cli@0.7.1 mix create my-app --template standard --ts --scss
+npx -p @dotmix/cli@0.7.2 mix create my-app --template standard --ts --scss
 ```
 
 ### 2. Standard-template directory structure
@@ -146,6 +148,8 @@ npx mix upgrade --dry-run
 
 All commands and flags: [docs/CLI.md](docs/CLI.md).
 
+**Production output:** `mix build` copies only the package modules your application actually imports into a flat, hosting-safe `vendor/<hash>/dotmix-runtime/...` layout (no `@` scope folder, no repeated `dist` segment), and the size report counts that vendored JavaScript. With `--static --prerender`, prerendered routes ship their content in the HTML itself, visible before and without JavaScript; interactive parts hydrate as islands.
+
 ### 4. Editor Support (VS Code)
 
 The `vscode-mix` extension adds syntax highlighting, live diagnostics, completions, hover and go-to-definition (Ctrl+click) for `.mix` and `.tix` files. Its TypeScript plugin also handles component imports in `.ts` files: `import App from "./App.tix"` type-checks, and Ctrl+click on the path or on the imported name opens the component.
@@ -195,6 +199,8 @@ Full guide: [docs/VSCODE_EXTENSION_GUIDE.md](docs/VSCODE_EXTENSION_GUIDE.md).
 dotMix supports both **JavaScript** (`.mix`) and **strict TypeScript** (`.tix`) with a modern, functional component syntax:
 
 DotMix directives such as `{if}`, `{elseif}`, `{else}`, `{endif}`, and `{each}` are `.mix`/`.tix` syntax. They are not valid JSX/TSX syntax inside `.jsx`/`.tsx` files, and this release does not claim directive support inside JSX/TSX.
+
+Directive components (`<If>`, `<Each>`, `<Switch>`, …) are imported from `@dotmix/runtime/directives` and recognized at compile time only from that entry; the permission component `<Can>` lives in the optional `@dotmix/permissions` package, not in the runtime. Full reference: [docs/DIRECTIVES.md](docs/DIRECTIVES.md).
 
 `src/UserProfile.tix`:
 
@@ -276,13 +282,13 @@ export default function UserProfile(props: UserProps) {
 
 ## Migrating from 0.6.1
 
-- Update every `@dotmix/*` dependency to `0.7.1` together.
+- Update every `@dotmix/*` dependency to `0.7.2` together.
 - Replace `@dotmix/runtime/permissions` with `@dotmix/permissions` and `@dotmix/runtime/forms` with `@dotmix/forms`; install those optional packages only when used.
 - Import `Can` and other permission/form symbols from their owning optional package, not from the runtime root or `@dotmix/runtime/directives`.
 - `mix create` now defaults to `minimal`; add `--template standard` for the previous full starter.
 - Rebuild and inspect the bundle report. Vendor output follows reachable imports only.
 
-See [CHANGELOG.md](CHANGELOG.md) for the complete 0.7.1 migration notes.
+See [CHANGELOG.md](CHANGELOG.md) for the complete 0.7.2 migration notes.
 
 ---
 

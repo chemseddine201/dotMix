@@ -1,6 +1,6 @@
 {
   "name": "@dotmix/compiler-ssr",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Ahead-of-time server-side rendering compiler for dotMix",
   "files": [
     "dist",
@@ -20,10 +20,10 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "dependencies": {
-    "@dotmix/ast": "0.7.1",
-    "@dotmix/compiler-semantic": "0.7.1",
-    "@dotmix/compiler-css": "0.7.1",
-    "@dotmix/diagnostics": "0.7.1",
+    "@dotmix/ast": "0.7.2",
+    "@dotmix/compiler-semantic": "0.7.2",
+    "@dotmix/compiler-css": "0.7.2",
+    "@dotmix/diagnostics": "0.7.2",
     "typescript": "6.0.3"
   },
   "license": "MIT",

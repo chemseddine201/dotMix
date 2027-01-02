@@ -1,8 +1,8 @@
 # @dotmix/server-node
 
 **Classification:** Core SSR adapter.\
-**Version:** 0.7.1.\
-**Dependencies:** `@dotmix/runtime@0.7.1`.
+**Version:** 0.7.2.\
+**Dependencies:** `@dotmix/runtime@0.7.2`.
 
 Node.js HTTP streaming SSR adapter with error-recovery boundaries and CSP nonce support.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install @dotmix/server-node@0.7.1
+npm install @dotmix/server-node@0.7.2
 ```
 
 ## Usage

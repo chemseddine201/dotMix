@@ -1,8 +1,8 @@
 # @dotmix/forms
 
 **Classification:** Optional runtime addition.\
-**Version:** 0.7.1.\
-**Dependencies:** `@dotmix/runtime@0.7.1`.
+**Version:** 0.7.2.\
+**Dependencies:** `@dotmix/runtime@0.7.2`.
 
 Signal-backed forms and validation for dotMix.
 
@@ -11,7 +11,7 @@ Part of [dotMix](https://github.com/chemseddine201/dotMix), a compiler-native we
 ## Install
 
 ```bash
-npm install @dotmix/forms@0.7.1
+npm install @dotmix/forms@0.7.2
 ```
 
 ## Usage
