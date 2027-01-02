@@ -4,7 +4,7 @@
 
 import { DiagnosticCodes } from "../errors.js";
 import {
-  createEffect,
+  batch,
   findErrorHandler,
   getCurrentOwner,
   onCleanup,
@@ -21,6 +21,7 @@ import {
   setTrustedHtml,
   validateSafeUrl
 } from "../security/index.js";
+import { splitCssDeclarations } from "../security/css-syntax.js";
 
 // Every attribute whose value the browser dereferences as a URL. Values set
 // through setAttribute() are scheme-validated (see security/url-policy);
@@ -160,55 +161,9 @@ function warnDroppedAttribute(code: string, name: string, reason: string): void 
   );
 }
 
-export function bindValue(
-  el: HTMLElement,
-  getter: () => unknown,
-  setter: (val: unknown) => void
-): void {
-  const isInput = el.tagName === "INPUT";
-  const inputType = isInput ? (el as HTMLInputElement).type : "";
-  const isNumeric = inputType === "number" || inputType === "range";
-
-  createEffect(() => {
-    const val = getter();
-    const str = val === null || val === undefined ? "" : String(val);
-    if ((el as HTMLInputElement).value !== str) {
-      (el as HTMLInputElement).value = str;
-    }
-  });
-
-  const onInput = () => {
-    const raw = (el as HTMLInputElement).value;
-    if (isNumeric) {
-      const num = raw === "" ? 0 : Number(raw);
-      setter(Number.isNaN(num) ? raw : num);
-    } else {
-      setter(raw);
-    }
-  };
-
-  el.addEventListener("input", onInput);
-  el.addEventListener("change", onInput);
-}
-
-export function bindChecked(
-  el: HTMLElement,
-  getter: () => boolean,
-  setter: (val: boolean) => void
-): void {
-  createEffect(() => {
-    const checked = Boolean(getter());
-    if ((el as HTMLInputElement).checked !== checked) {
-      (el as HTMLInputElement).checked = checked;
-    }
-  });
-
-  const onChange = () => {
-    setter((el as HTMLInputElement).checked);
-  };
-
-  el.addEventListener("change", onChange);
-}
+// Two-way form bindings live in ./form-bindings.ts; re-exported here so the
+// deep entry "@dotmix/runtime/dom/attributes" keeps exporting them.
+export { bindValue, bindChecked } from "./form-bindings.js";
 
 export function setClassName(el: Element, value: unknown): void {
   if (value === null || value === undefined || value === false || value === "") {
@@ -343,22 +298,29 @@ export function setAttribute(el: Element, name: string, value: unknown): void {
       return;
     }
     if (typeof value === "string") {
-      // Parse declarations and validate each property/value pair via security boundary
-      const parts = value.split(";");
-      for (const part of parts) {
-        const trimmed = part.trim();
-        if (!trimmed) continue;
-        const colonIdx = trimmed.indexOf(":");
+      // Split on the `;` that end declarations only: a `;` inside a quoted
+      // string or url(data:...;base64,...) belongs to the value.
+      const declarations = splitCssDeclarations(value);
+      if (declarations === null) {
+        warnDroppedAttribute(
+          DiagnosticCodes.MIX_SEC_CSS_PROPERTY,
+          "style",
+          "the style string has an unterminated string or url()"
+        );
+        return;
+      }
+      for (const declaration of declarations) {
+        const colonIdx = declaration.indexOf(":");
         if (colonIdx === -1) {
           warnDroppedAttribute(
             DiagnosticCodes.MIX_SEC_CSS_PROPERTY,
             "style",
-            `malformed style declaration "${trimmed}"`
+            `malformed style declaration "${declaration}"`
           );
           continue;
         }
-        const prop = trimmed.slice(0, colonIdx).trim();
-        const val = trimmed.slice(colonIdx + 1).trim();
+        const prop = declaration.slice(0, colonIdx).trim();
+        const val = declaration.slice(colonIdx + 1).trim();
         try {
           setSafeStyleProperty(htmlEl, prop, val);
         } catch {
@@ -444,7 +406,10 @@ export function addEventListener(
   const owner = getCurrentOwner();
   const wrapped: EventListener = function (this: unknown, ev: Event) {
     try {
-      const res = (handler as (this: unknown, e: Event) => unknown).call(this, ev);
+      // One event is one update: signal writes made by the handler are
+      // flushed together, so effects run once and never see intermediate
+      // states.
+      const res = batch(() => (handler as (this: unknown, e: Event) => unknown).call(this, ev));
       if (res && typeof (res as Promise<unknown>).catch === "function") {
         (res as Promise<unknown>).catch((err: unknown) => {
           const eh = findErrorHandler(owner);

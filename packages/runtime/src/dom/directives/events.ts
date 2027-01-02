@@ -3,6 +3,7 @@
  */
 
 import {
+  batch,
   createEffect,
   findErrorHandler,
   getCurrentOwner,
@@ -106,7 +107,9 @@ function wrapEventListener(
 
   const invokeHandler = (ev: Event): void => {
     try {
-      handler(ev);
+      // One event is one update: signal writes made by the handler are
+      // flushed together, so effects see only the final state.
+      batch(() => handler(ev));
     } catch (err) {
       const eh = findErrorHandler(owner ?? null);
       if (eh) {
