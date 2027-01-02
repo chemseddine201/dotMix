@@ -77,6 +77,46 @@ export function resolveDevSourceFile(candidateBase: string): string | null {
 }
 
 /**
+ * Maps a bare `@dotmix/<pkg>/<subpath>` specifier to the dev-server URL of the
+ * real emitted file. Entry points (`@dotmix/runtime/core`) are folders with an
+ * `index.js`, but the deep entry points generated code imports
+ * (`@dotmix/runtime/core/primitives`, per the runtime `exports` map
+ * `./core/*` -> `./dist/core/*.js`) are files: appending `/index.js` to those
+ * 404s in the browser and the app never renders. Resolve against the files on
+ * disk when they are present; otherwise fall back to the same rule the
+ * compiler uses (deep subpath = file, single segment = folder entry point).
+ */
+export function dotmixDevModuleUrl(spec: string, rootDir: string): string {
+  const sub = spec.slice("@dotmix/".length);
+  if (sub.endsWith(".js")) {
+    return `/@modules/@dotmix/${sub}`;
+  }
+  const [pkgFolder, ...restParts] = sub.split("/");
+  const rest = restParts.join("/");
+  if (!pkgFolder || !rest) {
+    return `/@modules/@dotmix/${sub}/index.js`;
+  }
+  const normRootDir = normalizeDriveLetter(path.resolve(rootDir));
+  const candidatePkgDirs = [
+    path.join(normRootDir, "node_modules", "@dotmix", pkgFolder),
+    path.join(MONOREPO_PACKAGES_DIR, pkgFolder)
+  ];
+  for (const pkgDir of candidatePkgDirs) {
+    const distBase = normalizeDriveLetter(path.resolve(pkgDir, "dist", rest));
+    if (fs.existsSync(`${distBase}.js`) && fs.statSync(`${distBase}.js`).isFile()) {
+      return `/@modules/@dotmix/${sub}.js`;
+    }
+    const indexCandidate = normalizeDriveLetter(path.join(distBase, "index.js"));
+    if (fs.existsSync(indexCandidate) && fs.statSync(indexCandidate).isFile()) {
+      return `/@modules/@dotmix/${sub}/index.js`;
+    }
+  }
+  return rest.includes("/")
+    ? `/@modules/@dotmix/${sub}.js`
+    : `/@modules/@dotmix/${sub}/index.js`;
+}
+
+/**
  * Rewrites bare `@dotmix/*` specifiers and relative imports in served JS modules for direct browser ES module execution.
  */
 export function rewriteModuleImportsForDev(
@@ -105,11 +145,7 @@ export function rewriteModuleImportsForDev(
 
     // 2. Bare @dotmix/<pkg>/<subpath> specifier
     if (spec.startsWith("@dotmix/")) {
-      const sub = spec.slice("@dotmix/".length);
-      if (sub.endsWith(".js")) {
-        return `/@modules/@dotmix/${sub}`;
-      }
-      return `/@modules/@dotmix/${sub}/index.js`;
+      return dotmixDevModuleUrl(spec, normRootDir);
     }
 
     // 3. Relative imports inside project source files
@@ -179,8 +215,7 @@ export function rewriteModuleImportsForDevWithMap(
       return spec;
     }
     if (spec.startsWith("@dotmix/")) {
-      const sub = spec.slice("@dotmix/".length);
-      return sub.endsWith(".js") ? `/@modules/@dotmix/${sub}` : `/@modules/@dotmix/${sub}/index.js`;
+      return dotmixDevModuleUrl(spec, normRootDir);
     }
     if ((spec.startsWith("./") || spec.startsWith("../")) && normFromFileAbs) {
       const cleanSpec = spec.replace(/\.(tix|mix)\.js$/i, ".$1");
@@ -250,6 +285,16 @@ export function resolveMixModuleFile(moduleSubpath: string, rootDir: string): st
     const indexCandidate = normalizeDriveLetter(path.join(distCandidate, "index.js"));
     if (fs.existsSync(indexCandidate) && fs.statSync(indexCandidate).isFile()) {
       return indexCandidate;
+    }
+    // Tolerate `<deep-file>/index.js` URLs (older generated imports): the deep
+    // entry points are files (`core/primitives.js`), not folders.
+    if (rest.endsWith("/index.js")) {
+      const deepFile = normalizeDriveLetter(
+        path.resolve(pkgDir, "dist", `${rest.slice(0, -"/index.js".length)}.js`)
+      );
+      if (fs.existsSync(deepFile) && fs.statSync(deepFile).isFile()) {
+        return deepFile;
+      }
     }
   }
 

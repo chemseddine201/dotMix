@@ -243,4 +243,55 @@ describe(": mix dev Server, @dotmix/vite-plugin Pipeline, HMR & SPA Fallback", (
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it("5. Every /@modules import a compiled component emits resolves 200 in dev (deep entry points are files, not folders)", async () => {
+    const cliMod = await import("../../node_modules/@dotmix/cli/dist/index.js");
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "mix-dev-deep-imports-"));
+    try {
+      fs.mkdirSync(path.join(tmpDir, "src"), { recursive: true });
+      fs.writeFileSync(
+        path.join(tmpDir, "index.html"),
+        '<!DOCTYPE html><html><head><title>Test</title></head><body><div id="app"></div><script type="module" src="/src/main.ts"></script></body></html>',
+        "utf-8"
+      );
+      fs.writeFileSync(
+        path.join(tmpDir, "src/App.tix"),
+        'import { signal } from "@dotmix/runtime";\nconst count = signal(0);\nexport default function App() {\n  return <button onClick={() => count.set(count() + 1)}>{count()}</button>;\n}\n',
+        "utf-8"
+      );
+      fs.writeFileSync(
+        path.join(tmpDir, "src/main.ts"),
+        'import { mount } from "@dotmix/runtime";\nimport App from "./App.tix";\nmount(App, document.getElementById("app"));\n',
+        "utf-8"
+      );
+
+      const server = await cliMod.createDevServer({ rootDir: tmpDir, port: 0, silent: true });
+      try {
+        const baseUrl = `http://127.0.0.1:${server.port}`;
+        const appRes = await globalThis.fetch(`${baseUrl}/src/App.tix`);
+        assert.strictEqual(appRes.status, 200);
+        const appJs = await appRes.text();
+
+        // Generated code imports deep files such as
+        // @dotmix/runtime/core/primitives; the dev rewrite must point at
+        // primitives.js, never primitives/index.js (which 404s and the app
+        // renders nothing).
+        assert.ok(
+          !/\/@modules\/@dotmix\/runtime\/(core\/(primitives|scheduler|owner|resource|cancellation|context)|dom\/(nodes|attributes|styles|control-flow|reconciler|mount)|security\/trusted-html)\/index\.js/.test(appJs),
+          `Deep runtime imports must not gain /index.js, got:\n${appJs}`
+        );
+        const moduleUrls = [...appJs.matchAll(/from "(\/@modules\/[^"]+)"/g)].map((m) => m[1]);
+        assert.ok(moduleUrls.length > 0, `Expected /@modules imports, got:\n${appJs}`);
+        for (const moduleUrl of moduleUrls) {
+          const modRes = await globalThis.fetch(`${baseUrl}${moduleUrl}`);
+          assert.strictEqual(modRes.status, 200, `${moduleUrl} must resolve in dev`);
+          await modRes.text();
+        }
+      } finally {
+        await server.close();
+      }
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
 });
