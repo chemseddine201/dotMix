@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { RouteObject } from "@dotmix/router";
 import type { MixConfig } from "./config.js";
+import { writeApacheHtaccessFile } from "./apache-htaccess.js";
 import { generateRobotsTxt, generateSitemapXml, type SitemapEntry } from "./seo-files.js";
 import {
   buildCspPolicyString,
@@ -286,6 +287,8 @@ export function writeSeoAndCspArtifacts(options: {
 
     if (options.config.csp?.target === "cloudflare-pages") {
       headersPath = writeCloudflareHeadersFile(options.outDir, manifest, options.config.csp);
+    } else if (options.config.csp?.target === "apache") {
+      headersPath = writeApacheHtaccessFile(options.outDir, manifest, options.basePath, options.config.csp);
     }
   }
 

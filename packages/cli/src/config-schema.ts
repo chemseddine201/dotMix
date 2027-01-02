@@ -31,7 +31,7 @@ export interface SeoConfig {
 
 export interface CspConfig {
   readonly enabled?: boolean | undefined;
-  readonly target?: "cloudflare-pages" | "manifest-only" | undefined;
+  readonly target?: "cloudflare-pages" | "apache" | "manifest-only" | undefined;
   readonly scriptSrc?: readonly string[] | undefined;
   readonly styleSrc?: readonly string[] | undefined;
   readonly imgSrc?: readonly string[] | undefined;
@@ -166,9 +166,10 @@ export function validateCspConfig(raw: unknown, configPath: string): CspConfig {
   if (
     rec.target !== undefined &&
     rec.target !== "cloudflare-pages" &&
+    rec.target !== "apache" &&
     rec.target !== "manifest-only"
   ) {
-    throw configError(configPath, "csp.target: expected 'cloudflare-pages' | 'manifest-only'");
+    throw configError(configPath, "csp.target: expected 'cloudflare-pages' | 'apache' | 'manifest-only'");
   }
   return rec as unknown as CspConfig;
 }
